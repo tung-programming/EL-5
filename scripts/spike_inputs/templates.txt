@@ -1,0 +1,38 @@
+Correct. Both equations have the same real solution set.
+This step is incorrect because the two equations have different real solution sets.
+I cannot determine whether this step is correct.
+Correct. You added {operand} to both sides.
+Correct. You subtracted {operand} from both sides.
+Correct. You multiplied both sides by {operand}.
+Correct. You divided both sides by {operand}.
+Doing the same thing to both sides keeps the equation balanced, so the solution does not change.
+Correct. You swapped the two sides.
+An equation says the same thing whichever way round it is written.
+Correct. You expanded the brackets on the left side.
+Correct. You factorised the right side.
+Correct. You collected like terms on both sides.
+Correct. You reordered the terms on the left side.
+Correct. You simplified both sides.
+Writing a side in a different but equal form does not change its value.
+Correct. You did the same steps to both sides.
+This step is incorrect. You subtracted {operand} from the left side but not the right side. The right side should be {before} minus {operand}, which is {expected}, not {got}.
+Whatever you do to one side of an equation, you must do to the other side as well.
+This step is incorrect. Check the sign. You added {operand} to the left side, so the right side should be {before} plus {operand}, which is {expected}, not {got}.
+It looks like you subtracted {operand} on the right side instead. Both sides need the same operation, with the same sign.
+This step is incorrect. You divided the left side by {operand}, but on the right side you subtracted {operand} instead. The right side should be {before} divided by {operand}, which is {expected}, not {got}.
+Dividing and subtracting are different operations, even with the same number. Use the same one on both sides.
+This step is incorrect. You subtracted {operand} from both sides, which is the right idea, but {before} minus {operand} is {expected}, not {got}.
+Your method was right; only the calculation on the right side needs fixing.
+This step is incorrect. Check your arithmetic. The right side should be {expected}, not {got}.
+Work out the numbers again carefully.
+This step is incorrect. When you multiply out brackets, the number outside must multiply every term inside. The left side should be {expected}, not {got}.
+For example, 2(x + 3) means 2 times x plus 2 times 3, which is 2x + 6.
+This step is incorrect. When you combine the x terms, add or subtract the numbers in front of x. The left side should be {expected}, not {got}.
+For example, 2x + 3x is 5x, because 2 plus 3 is 5.
+This step is incorrect. A power of a bracket is not the same as the power of each term inside it. The left side should be {expected}, not {got}.
+For example, (x + 1) squared means (x + 1) times (x + 1), which is x squared + 2x + 1.
+This step is incorrect. You divided both sides by {operand}, which could be zero, so the step loses x = {lost}.
+This step is incorrect. It loses a solution: the previous equation has solutions x = {a} or x = {b}, but yours has solution x = {a}.
+This step is incorrect. It adds a solution: the previous equation has solution x = {a}, but yours has solutions x = {a} or x = {b}.
+The previous equation has solution x = {previous}; yours has solution x = {current}.
+Note: x cannot be 0 here, because the equation divides by x.

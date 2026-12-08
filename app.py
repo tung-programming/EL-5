@@ -14,6 +14,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
+from engine.explorer_speech import router as explorer_speech_router
 from engine.explain import explain_step
 from engine.explore import build_explorer_tree
 from engine.infer import infer_operation
@@ -33,6 +34,8 @@ app = FastAPI(
 	version="1.0.0",
 )
 
+
+app.include_router(explorer_speech_router)
 
 app.add_middleware(
 	CORSMiddleware,

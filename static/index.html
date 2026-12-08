@@ -4,18 +4,18 @@
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<title>Audio-First Algebra Step Checker</title>
-		<link rel="stylesheet" href="/static/style.css?v=3" />
+		<link rel="stylesheet" href="/static/style.css?v=4" />
 	</head>
 	<body>
 		<header class="topbar">
-			<h1>Audio-First Algebra Step Checker</h1>
-			<p class="tagline">Exact symbolic validation, step-by-step inference, and an accessible expression explorer.</p>
-		</header>
+            <a class="brand" href="/" aria-label="Algebra Studio home"><span class="brand-mark" aria-hidden="true">=</span> Algebra Studio</a>
+            <nav aria-label="Workspace navigation"><a href="#check-title">Checker</a><a href="#explorer-title">Explorer</a><a href="#voice-title">Voice samples</a></nav>
+        </header>
 
-		<main class="layout" aria-label="Algebra checker layout">
+        <main class="layout" aria-label="Algebra checker layout">
 			<section class="panel" aria-labelledby="check-title">
-				<h2 id="check-title">Check a step</h2>
-				<p id="check-help" class="field-hint">Type your next step and press Enter. When a step is correct it moves up to become the previous equation, so you can type the next step straight away.</p>
+				<h1 id="check-title">Check a step</h1>
+				<p id="check-help" class="field-hint">Enter two successive equations. A correct step becomes your starting point for the next one.</p>
 				<form id="check-step-form" novalidate>
 					<label for="previous-equation">Previous equation</label>
 					<input id="previous-equation" name="previous_equation" type="text" value="3x + 5 = 14" autocomplete="off" spellcheck="false" />
@@ -52,19 +52,22 @@
 				</div>
 			</section>
 
-			<section class="panel" aria-labelledby="explorer-title">
+			<aside class="side-column"><section class="panel" aria-labelledby="explorer-title">
 				<h2 id="explorer-title">Expression explorer</h2>
 				<form id="explorer-form" novalidate>
-					<label for="expression-input">Expression</label>
+					<label for="explorer-language">Explorer language</label>
+                    <select id="explorer-language" aria-describedby="language-keys"><option value="en-IN">English</option><option value="hi-IN" lang="hi-IN">हिन्दी (Hindi)</option><option value="kn-IN" lang="kn-IN">ಕನ್ನಡ (Kannada)</option></select>
+                    <p id="language-keys" class="field-hint">Press X outside an input to explore. Inside the explorer, press E for English, H for Hindi or K for Kannada. With a screen reader, use focus or forms mode.</p>
+                    <label for="expression-input">Expression</label>
 					<input id="expression-input" name="expression" type="text" value="2(x + 3) = 12" autocomplete="off" />
-					<button id="explore-button" type="submit">Explore</button>
+					<button id="explore-button" type="submit" aria-keyshortcuts="X">Explore (X)</button>
 				</form>
 
 				<fieldset class="announcement-mode">
 					<legend>Announcements</legend>
-					<p>Choose one audio channel. Screen-reader mode uses live announcements; browser speech reads aloud when no screen reader is active.</p>
-					<label><input type="radio" name="announcement-mode" value="screen-reader" checked /> Screen reader</label>
-					<label><input type="radio" name="announcement-mode" value="speech" /> Browser speech (no screen reader)</label>
+					<p>Choose one audio channel. Screen-reader mode uses live announcements; Read aloud plays Hindi and Kannada through Sarvam and English through your browser.</p>
+					<label><input type="radio" name="announcement-mode" value="screen-reader" /> Screen reader</label>
+					<label><input type="radio" name="announcement-mode" value="speech" checked /> Read aloud</label>
 				</fieldset>
 				<div id="explorer-status" class="explorer-status" aria-live="off">Enter an equation and select Explore.</div>
 				<div id="explorer-live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
@@ -73,9 +76,21 @@
 					<p>With NVDA or Orca, use focus mode while navigating. Browse mode may intercept the arrow and letter keys.</p>
 				</div>
 			</section>
-		</main>
+		<section class="panel voice-panel" aria-labelledby="voice-title">
+                <h2 id="voice-title">Multilingual voice samples</h2>
+                <p class="field-hint">Listen to six maths expressions in Hindi or Kannada. Live checker feedback is in English.</p>
+                <div class="voice-options">
+                    <label>Language<select id="sample-language"><option value="hi-IN" lang="hi-IN">Hindi · हिन्दी</option><option value="kn-IN" lang="kn-IN">Kannada · ಕನ್ನಡ</option></select></label>
+                    <label>Voice<select id="sample-model"><option value="v3">Bulbul v3</option><option value="v4-flash">Bulbul v4 Flash</option></select></label>
+                </div>
+                <p class="score" aria-label="Expressions in playback order">x = 3　 x = 10/3　 2.5　 √5　 3 × x　 −4</p>
+                <audio id="sample-player" controls preload="metadata" aria-label="Hindi maths recording" src="/static/voices/hi-IN-bulbul-v3.mp3"></audio>
+                <p id="sample-error" role="status" hidden>The recording could not be loaded. Try another voice or refresh the page.</p>
+            </section></aside>
+        </main>
 
-		<script src="/static/explorer_keys.js?v=2"></script>
-		<script src="/static/app.js?v=5"></script>
+		<script src="/static/explorer_language.js?v=2"></script>
+        <script src="/static/explorer_keys.js?v=3"></script>
+		<script src="/static/app.js?v=9"></script>
 	</body>
 </html>

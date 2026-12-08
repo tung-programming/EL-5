@@ -1,0 +1,1042 @@
+{
+  "baseline": "d17df37",
+  "cases": {
+    "FOUND_001": {
+      "concise": "Correct. You subtracted 5 from both sides.",
+      "detailed": "Correct. You subtracted 5 from both sides. Doing the same thing to both sides keeps the equation balanced, so the solution does not change."
+    },
+    "FOUND_002": {
+      "concise": "This step is incorrect. You subtracted 5 from both sides, which is the right idea, but 9 minus 5 is 4, not 5.",
+      "detailed": "This step is incorrect. You subtracted 5 from both sides, which is the right idea, but 9 minus 5 is 4, not 5. Your method was right; only the calculation on the right side needs fixing. The previous equation has solution x = 4; yours has solution x = 5."
+    },
+    "FOUND_003": {
+      "concise": "Correct. You divided both sides by 2.",
+      "detailed": "Correct. You divided both sides by 2. Doing the same thing to both sides keeps the equation balanced, so the solution does not change."
+    },
+    "FOUND_004": {
+      "concise": "This step is incorrect. You divided both sides by 2, which is the right idea, but 8 divided by 2 is 4, not 5.",
+      "detailed": "This step is incorrect. You divided both sides by 2, which is the right idea, but 8 divided by 2 is 4, not 5. Your method was right; only the calculation on the right side needs fixing. The previous equation has solution x = 4; yours has solution x = 5."
+    },
+    "FOUND_005": {
+      "concise": "Correct. You expanded the brackets on the left side.",
+      "detailed": "Correct. You expanded the brackets on the left side. Writing a side in a different but equal form does not change its value."
+    },
+    "FOUND_006": {
+      "concise": "Correct. You subtracted 6 from both sides.",
+      "detailed": "Correct. You subtracted 6 from both sides. Doing the same thing to both sides keeps the equation balanced, so the solution does not change."
+    },
+    "FOUND_007": {
+      "concise": "This step is incorrect. It loses a solution: the previous equation has solutions x = -1 or x = 1, but yours has solution x = 1.",
+      "detailed": "This step is incorrect. It loses a solution: the previous equation has solutions x = -1 or x = 1, but yours has solution x = 1. Check for a step that throws a solution away, such as taking a square root and keeping only the positive answer."
+    },
+    "FOUND_008": {
+      "concise": "Correct. You swapped the two sides.",
+      "detailed": "Correct. You swapped the two sides. An equation says the same thing whichever way round it is written."
+    },
+    "FOUND_009": {
+      "concise": "Correct. You multiplied both sides by 2.",
+      "detailed": "Correct. You multiplied both sides by 2. Doing the same thing to both sides keeps the equation balanced, so the solution does not change."
+    },
+    "FOUND_010": {
+      "concise": "This step is incorrect. You divided both sides by x, which could be zero, so the step loses x = 0.",
+      "detailed": "This step is incorrect. You divided both sides by x, which could be zero, so the step loses x = 0. Never divide both sides by something that could be zero. Instead, move everything to one side and factorise. The previous equation has solutions x = 0 or x = 1; yours has solution x = 1."
+    },
+    "FOUND_011": {
+      "concise": "This step is incorrect. When you multiply out brackets, the number outside must multiply every term inside. The left side should be 2x + 6, not 2x + 3.",
+      "detailed": "This step is incorrect. When you multiply out brackets, the number outside must multiply every term inside. The left side should be 2x + 6, not 2x + 3. For example, 2(x + 3) means 2 times x plus 2 times 3, which is 2x + 6. The previous equation has solution x = 2; yours has solution x = 7/2."
+    },
+    "FOUND_012": {
+      "concise": "This step is incorrect. Check the sign. You subtracted 5 from the left side, so the right side should be 9 minus 5, which is 4, not 14.",
+      "detailed": "This step is incorrect. Check the sign. You subtracted 5 from the left side, so the right side should be 9 minus 5, which is 4, not 14. It looks like you added 5 on the right side instead. Both sides need the same operation, with the same sign. The previous equation has solution x = 4; yours has solution x = 14."
+    },
+    "M3_001": {
+      "concise": "Correct. You added 5 to both sides.",
+      "detailed": "Correct. You added 5 to both sides. Doing the same thing to both sides keeps the equation balanced, so the solution does not change."
+    },
+    "M3_002": {
+      "concise": "Correct. You subtracted 5 from both sides.",
+      "detailed": "Correct. You subtracted 5 from both sides. Doing the same thing to both sides keeps the equation balanced, so the solution does not change."
+    },
+    "M3_003": {
+      "concise": "Correct. You added 4 to both sides.",
+      "detailed": "Correct. You added 4 to both sides. Doing the same thing to both sides keeps the equation balanced, so the solution does not change."
+    },
+    "M3_004": {
+      "concise": "This step is incorrect. You subtracted 4 from both sides, which is the right idea, but 13 minus 4 is 9, not 8.",
+      "detailed": "This step is incorrect. You subtracted 4 from both sides, which is the right idea, but 13 minus 4 is 9, not 8. Your method was right; only the calculation on the right side needs fixing. The previous equation has solution x = 3; yours has solution x = 8/3."
+    },
+    "M3_005": {
+      "concise": "Correct. You multiplied both sides by 6.",
+      "detailed": "Correct. You multiplied both sides by 6. Doing the same thing to both sides keeps the equation balanced, so the solution does not change."
+    },
+    "M3_006": {
+      "concise": "Correct. You divided both sides by -1/2.",
+      "detailed": "Correct. You divided both sides by -1/2. Doing the same thing to both sides keeps the equation balanced, so the solution does not change."
+    },
+    "M3_007": {
+      "concise": "Correct. You divided both sides by 3.",
+      "detailed": "Correct. You divided both sides by 3. Doing the same thing to both sides keeps the equation balanced, so the solution does not change."
+    },
+    "M3_008": {
+      "concise": "This step is incorrect. You divided both sides by 3, which is the right idea, but 12 divided by 3 is 4, not 3.",
+      "detailed": "This step is incorrect. You divided both sides by 3, which is the right idea, but 12 divided by 3 is 4, not 3. Your method was right; only the calculation on the right side needs fixing. The previous equation has solution x = 4; yours has solution x = 3."
+    },
+    "M3_009": {
+      "concise": "This step is incorrect because the two equations have different real solution sets.",
+      "detailed": "This step is incorrect because the two equations have different real solution sets. Note: x cannot be 0 here, because the equation divides by x."
+    },
+    "M3_010": {
+      "concise": "This step is incorrect. Check the sign. You added 6 to the left side, so the right side should be 2 plus 6, which is 8, not -4.",
+      "detailed": "This step is incorrect. Check the sign. You added 6 to the left side, so the right side should be 2 plus 6, which is 8, not -4. It looks like you subtracted 6 on the right side instead. Both sides need the same operation, with the same sign. The previous equation has solution x = 8; yours has solution x = -4."
+    },
+    "M3_011": {
+      "concise": "This step is incorrect because the two equations have different real solution sets. The previous equation has solution x = -4; the current equation has solution x = 4.",
+      "detailed": "This step is incorrect because the two equations have different real solution sets. The previous equation has solution x = -4; the current equation has solution x = 4."
+    },
+    "M3_012": {
+      "concise": "This step is incorrect. Check the sign. You added 5 to the left side, so the right side should be 2 plus 5, which is 7, not -3.",
+      "detailed": "This step is incorrect. Check the sign. You added 5 to the left side, so the right side should be 2 plus 5, which is 7, not -3. It looks like you subtracted 5 on the right side instead. Both sides need the same operation, with the same sign. The previous equation has solution x = 7; yours has solution x = -3."
+    },
+    "M3_013": {
+      "concise": "Correct. You expanded the brackets on the left side.",
+      "detailed": "Correct. You expanded the brackets on the left side. Writing a side in a different but equal form does not change its value."
+    },
+    "M3_014": {
+      "concise": "This step is incorrect. When you multiply out brackets, the number outside must multiply every term inside. The left side should be 3x + 6, not 3x + 2.",
+      "detailed": "This step is incorrect. When you multiply out brackets, the number outside must multiply every term inside. The left side should be 3x + 6, not 3x + 2. For example, 2(x + 3) means 2 times x plus 2 times 3, which is 2x + 6. The previous equation has solution x = 2; yours has solution x = 10/3."
+    },
+    "M3_015": {
+      "concise": "This step is incorrect. When you multiply out brackets, the number outside must multiply every term inside. The left side should be 2x - 8, not 2x - 4.",
+      "detailed": "This step is incorrect. When you multiply out brackets, the number outside must multiply every term inside. The left side should be 2x - 8, not 2x - 4. For example, 2(x + 3) means 2 times x plus 2 times 3, which is 2x + 6. The previous equation has solution x = 7; yours has solution x = 5."
+    },
+    "M3_016": {
+      "concise": "Correct. You collected like terms on the left side.",
+      "detailed": "Correct. You collected like terms on the left side. Writing a side in a different but equal form does not change its value."
+    },
+    "M3_017": {
+      "concise": "This step is incorrect. When you combine the x terms, add or subtract the numbers in front of x. The left side should be 5x, not 6x.",
+      "detailed": "This step is incorrect. When you combine the x terms, add or subtract the numbers in front of x. The left side should be 5x, not 6x. For example, 2x + 3x is 5x, because 2 plus 3 is 5. The previous equation has solution x = 4; yours has solution x = 10/3."
+    },
+    "M3_018": {
+      "concise": "This step is incorrect because the two equations have different real solution sets. The previous equation has solution x = 7; the current equation has solution x = 5/2.",
+      "detailed": "This step is incorrect because the two equations have different real solution sets. The previous equation has solution x = 7; the current equation has solution x = 5/2."
+    },
+    "M3_019": {
+      "concise": "Correct. You factorised the left side.",
+      "detailed": "Correct. You factorised the left side. Writing a side in a different but equal form does not change its value."
+    },
+    "M3_020": {
+      "concise": "This step is incorrect because the two equations have different real solution sets. The previous equation has solution x = 2; the current equation has solution x = -1.",
+      "detailed": "This step is incorrect because the two equations have different real solution sets. The previous equation has solution x = 2; the current equation has solution x = -1."
+    },
+    "M3_021": {
+      "concise": "Correct. You swapped the two sides.",
+      "detailed": "Correct. You swapped the two sides. An equation says the same thing whichever way round it is written."
+    },
+    "M3_022": {
+      "concise": "Correct. You reordered the terms on the left side.",
+      "detailed": "Correct. You reordered the terms on the left side. Writing a side in a different but equal form does not change its value."
+    },
+    "M3_023": {
+      "concise": "Correct. You simplified the left side.",
+      "detailed": "Correct. You simplified the left side. Writing a side in a different but equal form does not change its value."
+    },
+    "M3_024": {
+      "concise": "This step is incorrect. It loses a solution: the previous equation has solutions x = -2 or x = 2, but yours has solution x = 2.",
+      "detailed": "This step is incorrect. It loses a solution: the previous equation has solutions x = -2 or x = 2, but yours has solution x = 2. Check for a step that throws a solution away, such as taking a square root and keeping only the positive answer."
+    },
+    "M3_025": {
+      "concise": "This step is incorrect. It adds a solution: the previous equation has solution x = 2, but yours has solutions x = -2 or x = 2.",
+      "detailed": "This step is incorrect. It adds a solution: the previous equation has solution x = 2, but yours has solutions x = -2 or x = 2. Squaring both sides can add solutions that do not work in the original equation."
+    },
+    "M3_026": {
+      "concise": "This step is incorrect. It adds a solution: the previous equation has solution x = -2, but yours has solutions x = -2 or x = 2.",
+      "detailed": "This step is incorrect. It adds a solution: the previous equation has solution x = -2, but yours has solutions x = -2 or x = 2. Squaring both sides can add solutions that do not work in the original equation."
+    },
+    "M3_027": {
+      "concise": "This step is incorrect. You divided both sides by x, which could be zero, so the step loses x = 0.",
+      "detailed": "This step is incorrect. You divided both sides by x, which could be zero, so the step loses x = 0. Never divide both sides by something that could be zero. Instead, move everything to one side and factorise. The previous equation has solutions x = 0 or x = 4; yours has solution x = 4."
+    },
+    "M3_028": {
+      "concise": "Correct. You simplified the left side.",
+      "detailed": "Correct. You simplified the left side. Writing a side in a different but equal form does not change its value."
+    },
+    "M3_029": {
+      "concise": "Correct. You subtracted x from both sides.",
+      "detailed": "Correct. You subtracted x from both sides. Doing the same thing to both sides keeps the equation balanced, so the solution does not change."
+    },
+    "M3_030": {
+      "concise": "Correct. You subtracted x + 1 from both sides.",
+      "detailed": "Correct. You subtracted x + 1 from both sides. Doing the same thing to both sides keeps the equation balanced, so the solution does not change."
+    },
+    "M3_031": {
+      "concise": "This step is incorrect. A power of a bracket is not the same as the power of each term inside it. The left side should be x squared + 2x + 1, not x squared + 1.",
+      "detailed": "This step is incorrect. A power of a bracket is not the same as the power of each term inside it. The left side should be x squared + 2x + 1, not x squared + 1. For example, (x + 1) squared means (x + 1) times (x + 1), which is x squared + 2x + 1."
+    },
+    "M3_032": {
+      "concise": "I cannot determine whether this step is correct.",
+      "detailed": "I cannot determine whether this step is correct."
+    },
+    "M3_033": {
+      "concise": "This step is incorrect because the two equations have different real solution sets. The previous equation has solution x = 2; the current equation has solution x = 1/3.",
+      "detailed": "This step is incorrect because the two equations have different real solution sets. The previous equation has solution x = 2; the current equation has solution x = 1/3."
+    },
+    "M3_034": {
+      "concise": "This step is incorrect. You subtracted 5 from the left side but not the right side. The right side should be 14 minus 5, which is 9, not 14.",
+      "detailed": "This step is incorrect. You subtracted 5 from the left side but not the right side. The right side should be 14 minus 5, which is 9, not 14. Whatever you do to one side of an equation, you must do to the other side as well. The previous equation has solution x = 3; yours has solution x = 14/3."
+    },
+    "M3_035": {
+      "concise": "This step is incorrect. You divided the left side by 2, but on the right side you subtracted 2 instead. The right side should be 8 divided by 2, which is 4, not 6.",
+      "detailed": "This step is incorrect. You divided the left side by 2, but on the right side you subtracted 2 instead. The right side should be 8 divided by 2, which is 4, not 6. Dividing and subtracting are different operations, even with the same number. Use the same one on both sides. The previous equation has solution x = 4; yours has solution x = 6."
+    }
+  },
+  "fixtures": [
+    {
+      "test": "test_arithmetic_error_names_the_operation_and_numbers",
+      "function": "explain_step",
+      "arguments": {
+        "verification": {
+          "status": "invalid",
+          "previous_solutions": "{3}",
+          "current_solutions": "{2}",
+          "reason": "The equations have different real solution sets.",
+          "warnings": []
+        },
+        "inference": null,
+        "mistake": {
+          "label": "arithmetic_error",
+          "expected": "3",
+          "got": "2",
+          "location": "right_side",
+          "operation": "divide",
+          "operand": "3",
+          "before": "9"
+        }
+      },
+      "expected": {
+        "concise": "This step is incorrect. You divided both sides by 3, which is the right idea, but 9 divided by 3 is 3, not 2.",
+        "detailed": "This step is incorrect. You divided both sides by 3, which is the right idea, but 9 divided by 3 is 3, not 2. Your method was right; only the calculation on the right side needs fixing. The previous equation has solution x = 3; yours has solution x = 2."
+      }
+    },
+    {
+      "test": "test_explain_step_accepts_inference_none",
+      "function": "explain_step",
+      "arguments": {
+        "verification": {
+          "status": "valid",
+          "previous_solutions": "{3}",
+          "current_solutions": "{3}",
+          "reason": "same set",
+          "warnings": []
+        },
+        "inference": null
+      },
+      "expected": {
+        "concise": "Correct. Both equations have the same real solution set.",
+        "detailed": "Correct. Both equations have the same real solution set."
+      }
+    },
+    {
+      "test": "test_explain_step_accepts_inference_none",
+      "function": "build_explanation",
+      "arguments": {
+        "status": "valid",
+        "verification": {
+          "status": "valid",
+          "previous_solutions": "{3}",
+          "current_solutions": "{3}",
+          "reason": "same set",
+          "warnings": []
+        }
+      },
+      "expected": {
+        "concise": "Correct. Both equations have the same real solution set.",
+        "detailed": "Correct. Both equations have the same real solution set."
+      }
+    },
+    {
+      "test": "test_explain_step_accepts_status_dictionary",
+      "function": "explain_step",
+      "arguments": {
+        "verification": {
+          "status": "valid"
+        }
+      },
+      "expected": {
+        "concise": "Correct. Both equations have the same real solution set.",
+        "detailed": "Correct. Both equations have the same real solution set."
+      }
+    },
+    {
+      "test": "test_explain_step_accepts_status_dictionary",
+      "function": "build_explanation",
+      "arguments": {
+        "status": "valid"
+      },
+      "expected": {
+        "concise": "Correct. Both equations have the same real solution set.",
+        "detailed": "Correct. Both equations have the same real solution set."
+      }
+    },
+    {
+      "test": "test_explain_step_accepts_status_dictionary",
+      "function": "explain_step",
+      "arguments": {
+        "verification": {
+          "status": "invalid"
+        }
+      },
+      "expected": {
+        "concise": "This step is incorrect because the two equations have different real solution sets.",
+        "detailed": "This step is incorrect because the two equations have different real solution sets."
+      }
+    },
+    {
+      "test": "test_explain_step_accepts_status_dictionary",
+      "function": "build_explanation",
+      "arguments": {
+        "status": "invalid"
+      },
+      "expected": {
+        "concise": "This step is incorrect because the two equations have different real solution sets.",
+        "detailed": "This step is incorrect because the two equations have different real solution sets."
+      }
+    },
+    {
+      "test": "test_explain_step_adapts_invalid_verification_result",
+      "function": "explain_step",
+      "arguments": {
+        "verification": {
+          "status": "invalid",
+          "previous_solutions": "{3}",
+          "current_solutions": "{10/3}",
+          "reason": "different sets",
+          "warnings": []
+        }
+      },
+      "expected": {
+        "concise": "This step is incorrect because the two equations have different real solution sets. The previous equation has solution x = 3; the current equation has solution x = 10/3.",
+        "detailed": "This step is incorrect because the two equations have different real solution sets. The previous equation has solution x = 3; the current equation has solution x = 10/3."
+      }
+    },
+    {
+      "test": "test_explain_step_adapts_unknown_verification_result",
+      "function": "explain_step",
+      "arguments": {
+        "verification": {
+          "status": "unknown",
+          "previous_solutions": "unknown",
+          "current_solutions": "unknown",
+          "reason": "out of scope",
+          "warnings": []
+        }
+      },
+      "expected": {
+        "concise": "I cannot determine whether this step is correct.",
+        "detailed": "I cannot determine whether this step is correct."
+      }
+    },
+    {
+      "test": "test_explain_step_adapts_unknown_verification_result",
+      "function": "build_explanation",
+      "arguments": {
+        "status": "unknown"
+      },
+      "expected": {
+        "concise": "I cannot determine whether this step is correct.",
+        "detailed": "I cannot determine whether this step is correct."
+      }
+    },
+    {
+      "test": "test_explain_step_adapts_valid_verification_result",
+      "function": "explain_step",
+      "arguments": {
+        "verification": {
+          "status": "valid",
+          "previous_solutions": "{3}",
+          "current_solutions": "{3}",
+          "reason": "same set",
+          "warnings": []
+        }
+      },
+      "expected": {
+        "concise": "Correct. Both equations have the same real solution set.",
+        "detailed": "Correct. Both equations have the same real solution set."
+      }
+    },
+    {
+      "test": "test_explain_step_handles_missing_or_unsupported_verification",
+      "function": "explain_step",
+      "arguments": {
+        "verification": null
+      },
+      "expected": {
+        "concise": "I cannot determine whether this step is correct.",
+        "detailed": "I cannot determine whether this step is correct."
+      }
+    },
+    {
+      "test": "test_explain_step_handles_missing_or_unsupported_verification",
+      "function": "build_explanation",
+      "arguments": {
+        "status": "unknown"
+      },
+      "expected": {
+        "concise": "I cannot determine whether this step is correct.",
+        "detailed": "I cannot determine whether this step is correct."
+      }
+    },
+    {
+      "test": "test_explain_step_handles_missing_or_unsupported_verification",
+      "function": "explain_step",
+      "arguments": {
+        "verification": {
+          "status": "not-a-status"
+        }
+      },
+      "expected": {
+        "concise": "I cannot determine whether this step is correct.",
+        "detailed": "I cannot determine whether this step is correct."
+      }
+    },
+    {
+      "test": "test_explain_step_handles_missing_or_unsupported_verification",
+      "function": "build_explanation",
+      "arguments": {
+        "status": "unknown"
+      },
+      "expected": {
+        "concise": "I cannot determine whether this step is correct.",
+        "detailed": "I cannot determine whether this step is correct."
+      }
+    },
+    {
+      "test": "test_explain_step_matches_build_explanation_for_equivalent_inputs",
+      "function": "explain_step",
+      "arguments": {
+        "verification": {
+          "status": "valid"
+        },
+        "inference": {
+          "operation": "subtract",
+          "operand": "5",
+          "applied_to": "both_sides"
+        },
+        "mistake": null
+      },
+      "expected": {
+        "concise": "Correct. You subtracted 5 from both sides.",
+        "detailed": "Correct. You subtracted 5 from both sides. Doing the same thing to both sides keeps the equation balanced, so the solution does not change."
+      }
+    },
+    {
+      "test": "test_explain_step_matches_build_explanation_for_equivalent_inputs",
+      "function": "build_explanation",
+      "arguments": {
+        "status": "valid",
+        "verification": {
+          "status": "valid"
+        },
+        "inference": {
+          "operation": "subtract",
+          "operand": "5",
+          "applied_to": "both_sides"
+        },
+        "mistake": null
+      },
+      "expected": {
+        "concise": "Correct. You subtracted 5 from both sides.",
+        "detailed": "Correct. You subtracted 5 from both sides. Doing the same thing to both sides keeps the equation balanced, so the solution does not change."
+      }
+    },
+    {
+      "test": "test_inference_inconsistent_with_verification_is_not_used",
+      "function": "build_explanation",
+      "arguments": {
+        "status": "valid",
+        "verification": {
+          "status": "invalid"
+        },
+        "inference": {
+          "operation": "subtract",
+          "operand": 5,
+          "applied_to": "both sides"
+        }
+      },
+      "expected": {
+        "concise": "Correct. Both equations have the same real solution set.",
+        "detailed": "Correct. Both equations have the same real solution set."
+      }
+    },
+    {
+      "test": "test_invalid_explanation_uses_only_verified_solution_values",
+      "function": "build_explanation",
+      "arguments": {
+        "status": "invalid",
+        "verification": {
+          "status": "invalid",
+          "previous_solutions": "{3}",
+          "current_solutions": "{10/3}",
+          "reason": "different exact sets",
+          "warnings": []
+        }
+      },
+      "expected": {
+        "concise": "This step is incorrect because the two equations have different real solution sets. The previous equation has solution x = 3; the current equation has solution x = 10/3.",
+        "detailed": "This step is incorrect because the two equations have different real solution sets. The previous equation has solution x = 3; the current equation has solution x = 10/3."
+      }
+    },
+    {
+      "test": "test_invalid_explanation_without_mistake_classification",
+      "function": "build_explanation",
+      "arguments": {
+        "status": "invalid"
+      },
+      "expected": {
+        "concise": "This step is incorrect because the two equations have different real solution sets.",
+        "detailed": "This step is incorrect because the two equations have different real solution sets."
+      }
+    },
+    {
+      "test": "test_invalid_mistake_data_does_not_trigger_phase_two_template",
+      "function": "build_explanation",
+      "arguments": {
+        "status": "invalid",
+        "mistake": {
+          "label": "lost_solution"
+        }
+      },
+      "expected": {
+        "concise": "This step is incorrect because the two equations have different real solution sets.",
+        "detailed": "This step is incorrect because the two equations have different real solution sets."
+      }
+    },
+    {
+      "test": "test_missing_optional_fields_use_safe_fallbacks",
+      "function": "build_explanation",
+      "arguments": {
+        "status": "valid",
+        "inference": {}
+      },
+      "expected": {
+        "concise": "Correct. Both equations have the same real solution set.",
+        "detailed": "Correct. Both equations have the same real solution set."
+      }
+    },
+    {
+      "test": "test_missing_optional_fields_use_safe_fallbacks",
+      "function": "build_explanation",
+      "arguments": {
+        "status": "invalid",
+        "verification": {
+          "status": "invalid"
+        }
+      },
+      "expected": {
+        "concise": "This step is incorrect because the two equations have different real solution sets.",
+        "detailed": "This step is incorrect because the two equations have different real solution sets."
+      }
+    },
+    {
+      "test": "test_mistake_without_operation_evidence_still_gives_the_numbers",
+      "function": "build_explanation",
+      "arguments": {
+        "status": "invalid",
+        "mistake": {
+          "label": "arithmetic_error",
+          "expected": "9",
+          "got": "10",
+          "location": "right_side"
+        }
+      },
+      "expected": {
+        "concise": "This step is incorrect. Check your arithmetic. The right side should be 9, not 10.",
+        "detailed": "This step is incorrect. Check your arithmetic. The right side should be 9, not 10. Work out the numbers again carefully."
+      }
+    },
+    {
+      "test": "test_one_side_only_says_which_side_was_missed",
+      "function": "explain_step",
+      "arguments": {
+        "verification": {
+          "status": "invalid",
+          "previous_solutions": "{3}",
+          "current_solutions": "{14/3}",
+          "reason": "The equations have different real solution sets.",
+          "warnings": []
+        },
+        "inference": null,
+        "mistake": {
+          "label": "one_side_only",
+          "expected": "9",
+          "got": "14",
+          "location": "right_side",
+          "operation": "subtract",
+          "operand": "5",
+          "before": "14"
+        }
+      },
+      "expected": {
+        "concise": "This step is incorrect. You subtracted 5 from the left side but not the right side. The right side should be 14 minus 5, which is 9, not 14.",
+        "detailed": "This step is incorrect. You subtracted 5 from the left side but not the right side. The right side should be 14 minus 5, which is 9, not 14. Whatever you do to one side of an equation, you must do to the other side as well. The previous equation has solution x = 3; yours has solution x = 14/3."
+      }
+    },
+    {
+      "test": "test_shared_response_has_concise_and_detailed_strings",
+      "function": "build_explanation",
+      "arguments": {
+        "status": "unknown"
+      },
+      "expected": {
+        "concise": "I cannot determine whether this step is correct.",
+        "detailed": "I cannot determine whether this step is correct."
+      }
+    },
+    {
+      "test": "test_sign_error_points_at_the_sign",
+      "function": "explain_step",
+      "arguments": {
+        "verification": {
+          "status": "invalid",
+          "previous_solutions": "{4}",
+          "current_solutions": "{14}",
+          "reason": "The equations have different real solution sets.",
+          "warnings": []
+        },
+        "inference": null,
+        "mistake": {
+          "label": "sign_error",
+          "expected": "4",
+          "got": "14",
+          "location": "right_side",
+          "operation": "subtract",
+          "operand": "5",
+          "before": "9"
+        }
+      },
+      "expected": {
+        "concise": "This step is incorrect. Check the sign. You subtracted 5 from the left side, so the right side should be 9 minus 5, which is 4, not 14.",
+        "detailed": "This step is incorrect. Check the sign. You subtracted 5 from the left side, so the right side should be 9 minus 5, which is 4, not 14. It looks like you added 5 on the right side instead. Both sides need the same operation, with the same sign. The previous equation has solution x = 4; yours has solution x = 14."
+      }
+    },
+    {
+      "test": "test_solution_mistakes_name_the_solution",
+      "function": "explain_step",
+      "arguments": {
+        "verification": {
+          "status": "invalid",
+          "previous_solutions": "{0, 1}",
+          "current_solutions": "{1}",
+          "reason": "The equations have different real solution sets.",
+          "warnings": []
+        },
+        "inference": null,
+        "mistake": {
+          "label": "divide_by_variable",
+          "expected": "{0, 1}",
+          "got": "{1}",
+          "location": "unknown",
+          "operation": "divide",
+          "operand": "x",
+          "before": null
+        }
+      },
+      "expected": {
+        "concise": "This step is incorrect. You divided both sides by x, which could be zero, so the step loses x = 0.",
+        "detailed": "This step is incorrect. You divided both sides by x, which could be zero, so the step loses x = 0. Never divide both sides by something that could be zero. Instead, move everything to one side and factorise. The previous equation has solutions x = 0 or x = 1; yours has solution x = 1."
+      }
+    },
+    {
+      "test": "test_solution_mistakes_name_the_solution",
+      "function": "explain_step",
+      "arguments": {
+        "verification": {
+          "status": "invalid",
+          "previous_solutions": "{-2, 2}",
+          "current_solutions": "{2}",
+          "reason": "The equations have different real solution sets.",
+          "warnings": []
+        },
+        "inference": null,
+        "mistake": {
+          "label": "lost_solution",
+          "expected": "{-2, 2}",
+          "got": "{2}",
+          "location": "unknown",
+          "operation": null,
+          "operand": null,
+          "before": null
+        }
+      },
+      "expected": {
+        "concise": "This step is incorrect. It loses a solution: the previous equation has solutions x = -2 or x = 2, but yours has solution x = 2.",
+        "detailed": "This step is incorrect. It loses a solution: the previous equation has solutions x = -2 or x = 2, but yours has solution x = 2. Check for a step that throws a solution away, such as taking a square root and keeping only the positive answer."
+      }
+    },
+    {
+      "test": "test_solution_mistakes_name_the_solution",
+      "function": "explain_step",
+      "arguments": {
+        "verification": {
+          "status": "invalid",
+          "previous_solutions": "{2}",
+          "current_solutions": "{-2, 2}",
+          "reason": "The equations have different real solution sets.",
+          "warnings": []
+        },
+        "inference": null,
+        "mistake": {
+          "label": "extra_solution",
+          "expected": "{2}",
+          "got": "{-2, 2}",
+          "location": "unknown",
+          "operation": null,
+          "operand": null,
+          "before": null
+        }
+      },
+      "expected": {
+        "concise": "This step is incorrect. It adds a solution: the previous equation has solution x = 2, but yours has solutions x = -2 or x = 2.",
+        "detailed": "This step is incorrect. It adds a solution: the previous equation has solution x = 2, but yours has solutions x = -2 or x = 2. Squaring both sides can add solutions that do not work in the original equation."
+      }
+    },
+    {
+      "test": "test_structural_mistakes_show_the_correct_form",
+      "function": "explain_step",
+      "arguments": {
+        "verification": {
+          "status": "invalid",
+          "previous_solutions": "{2}",
+          "current_solutions": "{7/2}",
+          "reason": "The equations have different real solution sets.",
+          "warnings": []
+        },
+        "inference": null,
+        "mistake": {
+          "label": "partial_distribution",
+          "expected": "2*x + 6",
+          "got": "2*x + 3",
+          "location": "left_side",
+          "operation": null,
+          "operand": null,
+          "before": null
+        }
+      },
+      "expected": {
+        "concise": "This step is incorrect. When you multiply out brackets, the number outside must multiply every term inside. The left side should be 2x + 6, not 2x + 3.",
+        "detailed": "This step is incorrect. When you multiply out brackets, the number outside must multiply every term inside. The left side should be 2x + 6, not 2x + 3. For example, 2(x + 3) means 2 times x plus 2 times 3, which is 2x + 6. The previous equation has solution x = 2; yours has solution x = 7/2."
+      }
+    },
+    {
+      "test": "test_structural_mistakes_show_the_correct_form",
+      "function": "explain_step",
+      "arguments": {
+        "verification": {
+          "status": "invalid",
+          "previous_solutions": "{4}",
+          "current_solutions": "{10/3}",
+          "reason": "The equations have different real solution sets.",
+          "warnings": []
+        },
+        "inference": null,
+        "mistake": {
+          "label": "coefficient_error",
+          "expected": "5*x",
+          "got": "6*x",
+          "location": "left_side",
+          "operation": null,
+          "operand": null,
+          "before": null
+        }
+      },
+      "expected": {
+        "concise": "This step is incorrect. When you combine the x terms, add or subtract the numbers in front of x. The left side should be 5x, not 6x.",
+        "detailed": "This step is incorrect. When you combine the x terms, add or subtract the numbers in front of x. The left side should be 5x, not 6x. For example, 2x + 3x is 5x, because 2 plus 3 is 5. The previous equation has solution x = 4; yours has solution x = 10/3."
+      }
+    },
+    {
+      "test": "test_structural_mistakes_show_the_correct_form",
+      "function": "explain_step",
+      "arguments": {
+        "verification": {
+          "status": "invalid",
+          "previous_solutions": "{-4, 2}",
+          "current_solutions": "{-2*sqrt(2), 2*sqrt(2)}",
+          "reason": "The equations have different real solution sets.",
+          "warnings": []
+        },
+        "inference": null,
+        "mistake": {
+          "label": "exponent_error",
+          "expected": "x**2 + 2*x + 1",
+          "got": "x**2 + 1",
+          "location": "left_side",
+          "operation": null,
+          "operand": null,
+          "before": null
+        }
+      },
+      "expected": {
+        "concise": "This step is incorrect. A power of a bracket is not the same as the power of each term inside it. The left side should be x squared + 2x + 1, not x squared + 1.",
+        "detailed": "This step is incorrect. A power of a bracket is not the same as the power of each term inside it. The left side should be x squared + 2x + 1, not x squared + 1. For example, (x + 1) squared means (x + 1) times (x + 1), which is x squared + 2x + 1."
+      }
+    },
+    {
+      "test": "test_unknown_fallback_is_safe",
+      "function": "build_explanation",
+      "arguments": {
+        "status": "unknown"
+      },
+      "expected": {
+        "concise": "I cannot determine whether this step is correct.",
+        "detailed": "I cannot determine whether this step is correct."
+      }
+    },
+    {
+      "test": "test_unsupported_operation_is_not_invented",
+      "function": "build_explanation",
+      "arguments": {
+        "status": "valid",
+        "inference": {
+          "operation": "complete_the_square",
+          "operand": "x",
+          "applied_to": "both sides"
+        }
+      },
+      "expected": {
+        "concise": "Correct. Both equations have the same real solution set.",
+        "detailed": "Correct. Both equations have the same real solution set."
+      }
+    },
+    {
+      "test": "test_unverified_solution_values_are_not_included",
+      "function": "build_explanation",
+      "arguments": {
+        "status": "invalid",
+        "verification": {
+          "previous_solutions": "{3}",
+          "current_solutions": "{7}"
+        }
+      },
+      "expected": {
+        "concise": "This step is incorrect because the two equations have different real solution sets.",
+        "detailed": "This step is incorrect because the two equations have different real solution sets."
+      }
+    },
+    {
+      "test": "test_valid_explanation_uses_supplied_verified_inference",
+      "function": "build_explanation",
+      "arguments": {
+        "status": "valid",
+        "verification": {
+          "status": "valid"
+        },
+        "inference": {
+          "operation": "subtract",
+          "operand": 5,
+          "applied_to": "both sides"
+        }
+      },
+      "expected": {
+        "concise": "Correct. You subtracted 5 from both sides.",
+        "detailed": "Correct. You subtracted 5 from both sides. Doing the same thing to both sides keeps the equation balanced, so the solution does not change."
+      }
+    },
+    {
+      "test": "test_valid_explanation_without_inference",
+      "function": "build_explanation",
+      "arguments": {
+        "status": "valid"
+      },
+      "expected": {
+        "concise": "Correct. Both equations have the same real solution set.",
+        "detailed": "Correct. Both equations have the same real solution set."
+      }
+    },
+    {
+      "test": "test_valid_rewrites_swaps_and_combined_steps",
+      "function": "explain_step",
+      "arguments": {
+        "verification": {
+          "status": "valid",
+          "previous_solutions": "{2}",
+          "current_solutions": "{2}",
+          "reason": "Both equations have the same real solution set.",
+          "warnings": []
+        },
+        "inference": {
+          "operation": "rewrite",
+          "operand": null,
+          "applied_to": "left_side_only",
+          "expected": null,
+          "got": null,
+          "warnings": [],
+          "kind": "expand"
+        },
+        "mistake": null
+      },
+      "expected": {
+        "concise": "Correct. You expanded the brackets on the left side.",
+        "detailed": "Correct. You expanded the brackets on the left side. Writing a side in a different but equal form does not change its value."
+      }
+    },
+    {
+      "test": "test_valid_rewrites_swaps_and_combined_steps",
+      "function": "explain_step",
+      "arguments": {
+        "verification": {
+          "status": "valid",
+          "previous_solutions": "{3}",
+          "current_solutions": "{3}",
+          "reason": "Both equations have the same real solution set.",
+          "warnings": []
+        },
+        "inference": {
+          "operation": "swap_sides",
+          "operand": null,
+          "applied_to": "both_sides",
+          "expected": null,
+          "got": null,
+          "warnings": []
+        },
+        "mistake": null
+      },
+      "expected": {
+        "concise": "Correct. You swapped the two sides.",
+        "detailed": "Correct. You swapped the two sides. An equation says the same thing whichever way round it is written."
+      }
+    },
+    {
+      "test": "test_valid_rewrites_swaps_and_combined_steps",
+      "function": "explain_step",
+      "arguments": {
+        "verification": {
+          "status": "valid",
+          "previous_solutions": "{3}",
+          "current_solutions": "{3}",
+          "reason": "Both equations have the same real solution set.",
+          "warnings": []
+        },
+        "inference": {
+          "operation": "subtract",
+          "operand": "3*x + 2",
+          "applied_to": "both_sides",
+          "expected": null,
+          "got": null,
+          "warnings": []
+        },
+        "mistake": null
+      },
+      "expected": {
+        "concise": "Correct. You subtracted 3x + 2 from both sides.",
+        "detailed": "Correct. You subtracted 3x + 2 from both sides. Doing the same thing to both sides keeps the equation balanced, so the solution does not change."
+      }
+    },
+    {
+      "test": "test_valid_rewrites_swaps_and_combined_steps",
+      "function": "explain_step",
+      "arguments": {
+        "verification": {
+          "status": "valid",
+          "previous_solutions": "{3}",
+          "current_solutions": "{3}",
+          "reason": "Both equations have the same real solution set.",
+          "warnings": []
+        },
+        "inference": {
+          "operation": "combined",
+          "operand": null,
+          "applied_to": "both_sides",
+          "expected": null,
+          "got": null,
+          "warnings": []
+        },
+        "mistake": null
+      },
+      "expected": {
+        "concise": "Correct. You did the same steps to both sides.",
+        "detailed": "Correct. You did the same steps to both sides. Doing the same thing to both sides keeps the equation balanced, so the solution does not change."
+      }
+    },
+    {
+      "test": "test_wrong_inverse_op_names_both_operations",
+      "function": "explain_step",
+      "arguments": {
+        "verification": {
+          "status": "invalid",
+          "previous_solutions": "{4}",
+          "current_solutions": "{6}",
+          "reason": "The equations have different real solution sets.",
+          "warnings": []
+        },
+        "inference": null,
+        "mistake": {
+          "label": "wrong_inverse_op",
+          "expected": "4",
+          "got": "6",
+          "location": "right_side",
+          "operation": "divide",
+          "operand": "2",
+          "before": "8"
+        }
+      },
+      "expected": {
+        "concise": "This step is incorrect. You divided the left side by 2, but on the right side you subtracted 2 instead. The right side should be 8 divided by 2, which is 4, not 6.",
+        "detailed": "This step is incorrect. You divided the left side by 2, but on the right side you subtracted 2 instead. The right side should be 8 divided by 2, which is 4, not 6. Dividing and subtracting are different operations, even with the same number. Use the same one on both sides. The previous equation has solution x = 4; yours has solution x = 6."
+      }
+    },
+    {
+      "test": "test_zero_divisor_warning_is_in_the_detailed_text_only",
+      "function": "explain_step",
+      "arguments": {
+        "verification": {
+          "status": "valid",
+          "previous_solutions": "{1/2}",
+          "current_solutions": "{1/2}",
+          "reason": "Both equations have the same real solution set.",
+          "warnings": [
+            "x cannot be 0 here, because the equation divides by x."
+          ]
+        },
+        "inference": null,
+        "mistake": null
+      },
+      "expected": {
+        "concise": "Correct. Both equations have the same real solution set.",
+        "detailed": "Correct. Both equations have the same real solution set. Note: x cannot be 0 here, because the equation divides by x."
+      }
+    },
+    {
+      "test": "test_zero_multiplier_or_divisor_is_not_described_as_valid",
+      "function": "build_explanation",
+      "arguments": {
+        "status": "valid",
+        "inference": {
+          "operation": "multiply",
+          "operand": 0,
+          "applied_to": "both sides"
+        }
+      },
+      "expected": {
+        "concise": "Correct. Both equations have the same real solution set.",
+        "detailed": "Correct. Both equations have the same real solution set."
+      }
+    },
+    {
+      "test": "test_zero_multiplier_or_divisor_is_not_described_as_valid",
+      "function": "build_explanation",
+      "arguments": {
+        "status": "valid",
+        "inference": {
+          "operation": "divide",
+          "operand": 0,
+          "applied_to": "both sides"
+        }
+      },
+      "expected": {
+        "concise": "Correct. Both equations have the same real solution set.",
+        "detailed": "Correct. Both equations have the same real solution set."
+      }
+    }
+  ]
+}

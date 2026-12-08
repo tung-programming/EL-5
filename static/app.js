@@ -21,7 +21,22 @@ document.addEventListener("DOMContentLoaded", () => {
 	const historyList = document.getElementById("step-history-list");
 	const historyEmpty = document.getElementById("history-empty");
 
-	let explorerView = null;
+	const language = document.getElementById("explorer-language");
+    try {
+        const saved = localStorage.getItem("explorer-language");
+        if (["en-IN","hi-IN","kn-IN"].includes(saved)) language.value = saved;
+    } catch {}
+    const languageKeys = {e:"en-IN", h:"hi-IN", k:"kn-IN"};
+    function localizeAnnouncement(text) {
+        const p = ExplorerLanguage.packs[language.value];
+        if (!p) return text === ExplorerKeys.HELP_TEXT ? text+" "+document.getElementById("language-keys").textContent : text;
+        if (text === ExplorerKeys.HELP_TEXT) return p.help+" "+p.keys;
+        if (text.endsWith(" has nothing inside it.")) return p.leaf;
+        const keys = ["NO_PARENT","FIRST","LAST","ONLY","AT_ROOT","LEFT"];
+        const i = keys.findIndex(k=>ExplorerKeys.MESSAGES[k] === text);
+        return i < 0 ? text : p.bounds[i];
+    }
+    let explorerView = null;
 	let explorerTree = null;
 	let explorerNodes = new Map();
 	let latestAnnouncement = "";
@@ -58,23 +73,74 @@ document.addEventListener("DOMContentLoaded", () => {
 		return "speechSynthesis" in window && typeof window.SpeechSynthesisUtterance === "function";
 	}
 
-	function cancelSpeech() {
+    let pendingAudio = null;
+    let serverAudio = null;
+    let audioUrl = "";
+    function cancelSpeech() {
+        if (pendingAudio) pendingAudio.abort();
+        if (serverAudio) serverAudio.pause();
+        if (audioUrl) URL.revokeObjectURL(audioUrl);
+        pendingAudio = serverAudio = null;
+        audioUrl = "";
 		if (speechAvailable()) window.speechSynthesis.cancel();
 	}
 
-	function speak(text) {
-		if (!text || !speechAvailable()) return;
+	function speak(text, lang = "en-IN") {
+		if (!text) return;
 		rememberAnnouncement(text, "explorer");
+        if (lang !== "en-IN") {
+            playServerVoice(text, lang);
+            return;
+        }
+        if (!speechAvailable()) {
+            setExplorerStatus("error", "English browser speech is unavailable. Choose Screen reader for live announcements.");
+            return;
+        }
+        const voice = window.speechSynthesis.getVoices().find(v => v.lang.toLowerCase().split(/[-_]/)[0] === lang.slice(0,2));
 		const utterance = new window.SpeechSynthesisUtterance(text);
+		utterance.lang = lang;
+        if (voice) utterance.voice = voice;
 		utterance.rate = Number(speechRate.value);
 		window.speechSynthesis.speak(utterance);
 	}
 
+    async function playServerVoice(text, lang) {
+        const request = new AbortController();
+        pendingAudio = request;
+        try {
+            const response = await fetch("/api/explorer-speech", {method:"POST", signal:request.signal,
+                headers:{"Content-Type":"application/json"}, body:JSON.stringify({text,lang})});
+            if (!response.ok) {
+                const messages = {404:"Restart the local app to enable the speech endpoint.", 429:"Voice limit reached. Try again in a minute.", 503:"Check the server?s Sarvam key, connection and credits."};
+                throw new Error(messages[response.status] || "The speech request failed.");
+            }
+            const blob = await response.blob();
+            if (request.signal.aborted) return;
+            audioUrl = URL.createObjectURL(blob);
+            serverAudio = new Audio(audioUrl);
+            serverAudio.playbackRate = Number(speechRate.value);
+            await serverAudio.play();
+        } catch (error) {
+            if (!request.signal.aborted) {
+                const voice = speechAvailable() && window.speechSynthesis.getVoices().find(v => v.lang.toLowerCase().startsWith(lang.slice(0,2)));
+                if (voice) {
+                    const utterance = new SpeechSynthesisUtterance(text);
+                    utterance.lang = lang;
+                    utterance.voice = voice;
+                    utterance.rate = Number(speechRate.value);
+                    window.speechSynthesis.speak(utterance);
+                } else {
+                    setExplorerStatus("error", "Voice playback unavailable. " + error.message);
+                }
+            }
+        }
+    }
 	function writeLive(region, text) {
 		if (!region || !text) return;
 		region.textContent = "";
+		const spokenLang = region.lang;
 		window.setTimeout(() => {
-			region.textContent = text;
+			if (region.lang === spokenLang) region.textContent = text;
 		}, 40);
 	}
 
@@ -94,16 +160,9 @@ document.addEventListener("DOMContentLoaded", () => {
 		const screenReaderMode = announcementMode() === "screen-reader";
 		resultAnnouncement.setAttribute("aria-live", screenReaderMode ? "polite" : "off");
 		explorerLive.setAttribute("aria-live", screenReaderMode ? "polite" : "off");
-		const speechControlsEnabled = !screenReaderMode && speechAvailable();
+		const speechControlsEnabled = !screenReaderMode;
 		speechRate.disabled = !speechControlsEnabled;
 		stopButton.disabled = !speechControlsEnabled;
-		if (!screenReaderMode && !speechAvailable()) {
-			document.querySelector('input[name="announcement-mode"][value="screen-reader"]').checked = true;
-			resultAnnouncement.setAttribute("aria-live", "polite");
-			explorerLive.setAttribute("aria-live", "polite");
-			explorerStatus.textContent = "Browser speech is unavailable. Screen-reader announcements remain selected.";
-			return;
-		}
 		cancelSpeech();
 		if (explorerTree && !explorerContainer.hidden) renderExplorer(explorerTree);
 	}
@@ -139,6 +198,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
 	function renderExplorer(tree) {
 		if (explorerView) explorerView.destroy();
+		ExplorerLanguage.localize(tree, language.value);
+		explorerContainer.lang = explorerLive.lang = language.value;
 		explorerNodes = indexExplorerNodes(tree);
 		explorerContainer.hidden = false;
 		explorerView = window.ExplorerKeys.createView(explorerContainer, tree, {
@@ -150,7 +211,9 @@ document.addEventListener("DOMContentLoaded", () => {
 			liveRegion: explorerLive,
 			helpPanel,
 			mode: announcementMode() === "speech" ? "speech" : "screen-reader",
-			speak,
+            speak: text => speak(text, language.value),
+            localizeAnnouncement,
+            openingText: () => ExplorerLanguage.opening(tree, language.value),
 			cancelSpeech,
 			schedule: (fn) => window.setTimeout(fn, 25),
 		});
@@ -182,7 +245,7 @@ document.addEventListener("DOMContentLoaded", () => {
 		rememberAnnouncement(text, "explorer");
 		if (announcementMode() === "speech") {
 			cancelSpeech();
-			speak(text);
+			speak(text, explorerLive.lang || "en-IN");
 		} else {
 			writeLive(explorerLive, text);
 		}
@@ -339,7 +402,7 @@ document.addEventListener("DOMContentLoaded", () => {
 			cancelSpeech();
 			const text = latestAnnouncement;
 			const target = latestAnnouncementTarget;
-			speak(text);
+			speak(text, target === "explorer" ? explorerLive.lang : "en-IN");
 			rememberAnnouncement(text, target);
 			return;
 		}
@@ -413,6 +476,7 @@ document.addEventListener("DOMContentLoaded", () => {
 		} catch (error) {
 			if (requestId !== explorerRequest) return;
 			setExplorerStatus("error", `Could not explore this expression: ${error.message}`);
+			explorerLive.lang = "en-IN";
 			announceExplorerMessage(`Could not explore this expression. ${error.message}`);
 		} finally {
 			if (requestId === explorerRequest) exploreButton.disabled = false;
@@ -420,7 +484,10 @@ document.addEventListener("DOMContentLoaded", () => {
 	});
 
 	document.querySelectorAll('input[name="announcement-mode"]').forEach((input) => {
-		input.addEventListener("change", updateAnnouncementMode);
+		input.addEventListener("change", () => {
+            try { localStorage.setItem("announcement-mode", announcementMode()); } catch {}
+            updateAnnouncementMode();
+        });
 	});
 
 	repeatButton.addEventListener("click", repeatLastAnnouncement);
@@ -451,11 +518,67 @@ document.addEventListener("DOMContentLoaded", () => {
 		input.addEventListener("focus", cancelSpeech);
 	});
 
-	explorerContainer.addEventListener("focusin", selectedNodeFocused);
+    function switchExplorerLanguage() {
+        try { localStorage.setItem("explorer-language", language.value); } catch {}
+        if (!explorerView || explorerContainer.hidden) return;
+        cancelSpeech();
+        ExplorerLanguage.localize(explorerTree, language.value);
+        explorerContainer.lang = explorerLive.lang = language.value;
+        for (const item of explorerContainer.querySelectorAll("[data-node-id]")) {
+            const node = explorerNodes.get(item.dataset.nodeId);
+            item.setAttribute("aria-label", node.spoken_quick);
+            item.querySelector(".node-name").textContent = node.spoken_quick;
+        }
+        const current = explorerNodes.get(explorerView.controller.getFocusId());
+        latestDetail = current.spoken_detailed;
+        announceExplorerMessage(language.selectedOptions[0].textContent.split(" (")[0]+". "+current.spoken_quick);
+    }
+    language.addEventListener("change", switchExplorerLanguage);
+    explorerContainer.addEventListener("keydown", event => {
+        if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
+        const code = languageKeys[event.key.toLowerCase()];
+        if (!code) return;
+        event.preventDefault();
+        if (!event.repeat) { language.value = code; switchExplorerLanguage(); }
+    });
+    explorerContainer.setAttribute("aria-keyshortcuts","E H K");
+    explorerContainer.addEventListener("focusin", selectedNodeFocused);
 	new window.MutationObserver(() => {
 		const text = explorerLive.textContent.trim();
 		if (text) rememberAnnouncement(text, "explorer");
 	}).observe(explorerLive, { childList: true, characterData: true, subtree: true });
 
-	updateAnnouncementMode();
+    document.addEventListener("keydown", event => {
+        if (event.defaultPrevented || event.repeat || event.isComposing || event.ctrlKey || event.altKey || event.metaKey) return;
+        if (event.key.toLowerCase() !== "x" || event.target.isContentEditable || event.target.closest?.("input, textarea, select, [role=textbox]")) return;
+        event.preventDefault();
+        if (!exploreButton.disabled) explorerForm.requestSubmit(exploreButton);
+    });
+    try {
+        const mode = localStorage.getItem("announcement-mode");
+        if (mode === "speech" || mode === "screen-reader") document.querySelector('input[name="announcement-mode"][value="'+mode+'"]').checked = true;
+    } catch {}
+    updateAnnouncementMode();
+});
+document.addEventListener("DOMContentLoaded", () => {
+    const language = document.getElementById("sample-language");
+    const model = document.getElementById("sample-model");
+    const player = document.getElementById("sample-player");
+    const error = document.getElementById("sample-error");
+
+    function selectRecording() {
+        player.pause();
+        error.hidden = true;
+        player.src = "/static/voices/" + language.value + "-bulbul-" + model.value + ".mp3";
+        player.setAttribute("aria-label", language.selectedOptions[0].textContent + " maths recording, " + model.selectedOptions[0].textContent);
+        player.load();
+    }
+    language.addEventListener("change", selectRecording);
+    model.addEventListener("change", selectRecording);
+    player.addEventListener("error", () => { error.hidden = false; });
+    player.addEventListener("play", () => { if (window.speechSynthesis) window.speechSynthesis.cancel(); });
+    document.addEventListener("focusin", event => {
+        if (event.target.matches("input[type=text], [role=treeitem]")) player.pause();
+    });
+    document.getElementById("stop-speech").addEventListener("click", () => player.pause());
 });

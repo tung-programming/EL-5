@@ -2,6 +2,31 @@
 
 The full plan and PRD are in [plan.md](plan.md).
 
+## Run and verify on Windows
+
+In PowerShell at the project root, install the dependencies and run the offline tests.
+
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m uvicorn app:app --host 127.0.0.1 --port 8000
+```
+
+Open the checker at [localhost:8000](http://localhost:8000). In a second PowerShell window, check a live English response.
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:8000/api/health
+$step = @{ previous = '3x+5=14'; current = '3x=10' } | ConvertTo-Json
+$result = Invoke-RestMethod http://127.0.0.1:8000/api/check-step -Method Post -ContentType 'application/json' -Body $step
+$result.status
+$result.explanation.concise
+```
+
+Expect `invalid` and an explanation that says 14 minus 5 is 9. Replacing `3x=10` with `3x=9` gives `valid`. With Node.js installed, run the keyboard tests using `node --test tests/js/explorer_keys.test.js`.
+
+The multilingual experiment runs separately from the web app. For the Sarvam setup, offline English baseline, paid measurements and pronunciation samples, see [Multilingual experiment](docs/i18n_spike.md).
+
 ## Layout and owners
 | Path | What | Owner |
 |---|---|---|

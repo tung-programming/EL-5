@@ -324,3 +324,9 @@ function openExplorer(tree) {
 | Escape | `exit` | "Left the explorer.", `onExit()` |
 
 Anything else is unhandled and not prevented. Missing text fields are announced from the role as described under Phase 3 clarifications, never as silence.
+
+### Live explorer language
+
+Press **X** outside an input to open the explorer, or select **Explore (X)**. Choose **Explorer language** before opening it, or type **E** (English), **H** (Hindi) or **K** (Kannada) while an equation part has focus. A braille keyboard can send the same letters in text-entry mode. In a screen reader, switch to focus/forms mode if it intercepts single-letter shortcuts. The current part stays selected. Space reads its name, I gives its detail, C describes its position and R reads the equation. The choice is remembered in this browser.
+
+The explorer builds Hindi and Kannada descriptions from the parsed equation locally. In screen-reader mode the tree and live region carry the selected language. In browser speech mode a missing Hindi or Kannada system voice uses the server’s Sarvam voice, which requires SARVAM_API_KEY and network access.

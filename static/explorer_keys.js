@@ -561,13 +561,15 @@
     function writeLive(t) {
       // Clear first so identical text (Space twice) is announced again.
       live.textContent = "";
+      var spokenLang = live.lang;
       schedule(function () {
-        if (!destroyed) live.textContent = t;
+        if (!destroyed && live.lang === spokenLang) live.textContent = t;
       });
     }
 
     // Exactly one channel per announcement.
     function say(t) {
+      if (options.localizeAnnouncement) t = options.localizeAnnouncement(t);
       if (!t || destroyed) return;
       if (mode === "speech") {
         try {
@@ -659,7 +661,7 @@
         var el = items.get(res.focusId);
         if (el) focusItem(el);
         res.focused = !!el && doc.activeElement === el;
-        say(controller.openAnnouncement());
+        say(options.openingText ? options.openingText() : controller.openAnnouncement());
         return res;
       },
       isDestroyed: function () {

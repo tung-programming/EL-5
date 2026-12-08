@@ -1,0 +1,26 @@
+{
+  "hi-IN": {
+    "equation": "समीकरण",
+    "coefficient": "गुणांक",
+    "constant term": "अचर पद",
+    "variable": "चर",
+    "exponent": "घातांक",
+    "base": "आधार",
+    "fraction": "भिन्न",
+    "numerator": "अंश",
+    "denominator": "हर",
+    "solution": "हल"
+  },
+  "kn-IN": {
+    "equation": "ಸಮೀಕರಣ",
+    "coefficient": "ಸಹಗುಣಕ",
+    "constant term": "ಸ್ಥಿರ ಪದ",
+    "variable": "ಚರಾಕ್ಷರ",
+    "exponent": "ಘಾತಾಂಕ",
+    "base": "ಆಧಾರ",
+    "fraction": "ಭಿನ್ನರಾಶಿ",
+    "numerator": "ಅಂಶ",
+    "denominator": "ಛೇದ",
+    "solution": "ಪರಿಹಾರ"
+  }
+}
