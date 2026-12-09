@@ -23,7 +23,7 @@ $result.status
 $result.explanation.concise
 ```
 
-Expect `invalid` and an explanation that says 14 minus 5 is 9. Replacing `3x=10` with `3x=9` gives `valid`. With Node.js installed, run the keyboard tests using `node --test tests/js/explorer_keys.test.js`.
+Expect `invalid` and an explanation that says 14 minus 5 is 9. Replacing `3x=10` with `3x=9` gives `valid`. With Node.js installed, run the explorer's browser-side tests using `node --test tests/js/`.
 
 The multilingual experiment runs separately from the web app. For the Sarvam setup, offline English baseline, paid measurements and pronunciation samples, see [Multilingual experiment](docs/i18n_spike.md).
 
@@ -33,7 +33,7 @@ The multilingual experiment runs separately from the web app. For the Sarvam set
 | `engine/parser.py`, `engine/speak.py` | Parser, math → words | Member 1 |
 | `engine/infer.py`, `engine/mistakes.py` (operation checks), `cli.py` | Inference, operation mistakes, CLI | Member 2 |
 | `engine/verifier.py`, `engine/mistakes.py` (solution checks), `engine/explain.py`, `tests/cases.csv` | Verification, explanations, test catalogue | Member 3 |
-| `engine/explore.py`, `docs/keyboard_guide.md` | Expression explorer, accessibility | Member 4 |
+| `engine/explore.py`, `engine/explore_i18n.py`, `static/explorer_page.js`, `docs/keyboard_guide.md` | Expression explorer (English, Hindi, Kannada), accessibility | Member 4 |
 | `app.py`, `static/`, `docs/api.md` | API, page, speech, integration | Member 5 |
 | `tests/` | One test file per module, owned by that module's member | — |
 | `docs/` | Each member's docs (see the owner line in each file) | — |

@@ -1,89 +1,127 @@
-/* Generate spoken maths from the live tree; node IDs and navigation stay stable. */
+/* Explorer messages in English, Hindi and Kannada.
+ *
+ * The equation text (spoken_quick / spoken_detailed / spoken_context) comes from
+ * the server in the chosen language: POST /api/parse-expression with "lang"
+ * (engine/explore_i18n.py). This file holds only the fixed messages the keyboard
+ * module announces (help, boundaries, exit, missing text) and the opening
+ * announcement. Messages are looked up by the id the keyboard module attaches to
+ * them (result.announceKey), never by matching English wording.
+ * See docs/explorer_audit.md (B9, C1, C3).
+ */
 (function (root) {
-  const hi = {
-    equation:"समीकरण", left_side:"बायाँ पक्ष", right_side:"दायाँ पक्ष", coefficient:"गुणांक", variable:"चर", constant:"अचर पद", operator:"संक्रिया", group:"कोष्ठक", group_multiplier:"बाहरी गुणक", power:"घात", base:"आधार", exponent:"घातांक", fraction:"भिन्न", numerator:"अंश", denominator:"हर", number:"संख्या",
-    Equation:"बराबर", Add:"जोड़", Sub:"घटाव", Mul:"गुणा", Div:"भाग", Pow:"घात", Neg:"ऋणात्मक", Group:"कोष्ठक", x:"एक्स",
-    phrase:{Equation:"{a} बराबर {b}",Add:"{a} जोड़ {b}",Sub:"{a} घटा {b}",Mul:"{a} गुणा {b}",Div:"{a} बटा {b}",Pow:"{a} की घात {b}",Neg:"ऋणात्मक {a}",Group:"कोष्ठक शुरू {a} कोष्ठक समाप्त"},
-    context:(part,parent,i,total)=>parent ? part+"। "+parent+" के "+total+" भागों में से भाग "+i+"।" : "यह पूरा समीकरण है।",
-    open:"समीकरण अन्वेषक।", keys:"भाषा बदलने के लिए E अंग्रेज़ी, H हिन्दी, K कन्नड़ दबाएँ।", leaf:"इस भाग के अंदर कोई और भाग नहीं है।",
-    bounds:["यह पूरा समीकरण है।","यह पहला भाग है।","यह अंतिम भाग है।","यह इस स्तर का एकमात्र भाग है।","आप पूरे समीकरण पर हैं।","अन्वेषक बंद हुआ।"],
-    help:"ऊपर मूल भाग, नीचे पहला उपभाग, बाएँ और दाएँ पास के भाग। स्पेस परिचय, I विवरण, C संदर्भ, R पूरा समीकरण। Home शुरुआत, Escape बाहर।"
-  };
-  const kn = {
-    equation:"ಸಮೀಕರಣ", left_side:"ಎಡಭಾಗ", right_side:"ಬಲಭಾಗ", coefficient:"ಸಹಗುಣಕ", variable:"ಚರಾಕ್ಷರ", constant:"ಸ್ಥಿರ ಪದ", operator:"ಕ್ರಿಯೆ", group:"ಆವರಣ", group_multiplier:"ಹೊರಗಿನ ಗುಣಕ", power:"ಘಾತ", base:"ಆಧಾರ", exponent:"ಘಾತಾಂಕ", fraction:"ಭಿನ್ನರಾಶಿ", numerator:"ಅಂಶ", denominator:"ಛೇದ", number:"ಸಂಖ್ಯೆ",
-    Equation:"ಸಮ", Add:"ಸಂಕಲನ", Sub:"ವ್ಯವಕಲನ", Mul:"ಗುಣಾಕಾರ", Div:"ಭಾಗಾಕಾರ", Pow:"ಘಾತ", Neg:"ಋಣ", Group:"ಆವರಣ", x:"ಎಕ್ಸ್",
-    phrase:{Equation:"{a} ಸಮ {b}",Add:"{a} ಕೂಡಿಸು {b}",Sub:"{a} ಕಳೆ {b}",Mul:"{a} ಗುಣಿಸು {b}",Div:"{a} ಭಾಗಿಸು {b}",Pow:"{a} ಘಾತ {b}",Neg:"ಋಣ {a}",Group:"ಆವರಣ ಪ್ರಾರಂಭ {a} ಆವರಣ ಅಂತ್ಯ"},
-    context:(part,parent,i,total)=>parent ? part+". "+parent+" ಎಂಬ ಭಾಗದ "+total+" ಉಪಭಾಗಗಳಲ್ಲಿ ಇದು "+i+" ನೇ ಉಪಭಾಗ." : "ಇದು ಸಂಪೂರ್ಣ ಸಮೀಕರಣ.",
-    open:"ಸಮೀಕರಣ ಅನ್ವೇಷಕ.", keys:"ಭಾಷೆ ಬದಲಿಸಲು E ಇಂಗ್ಲಿಷ್, H ಹಿಂದಿ, K ಕನ್ನಡ ಒತ್ತಿ.", leaf:"ಈ ಭಾಗದಲ್ಲಿ ಯಾವುದೇ ಉಪಭಾಗ ಇಲ್ಲ.",
-    bounds:["ಇದು ಸಂಪೂರ್ಣ ಸಮೀಕರಣ.","ಇದು ಮೊದಲ ಭಾಗ.","ಇದು ಕೊನೆಯ ಭಾಗ.","ಈ ಹಂತದಲ್ಲಿ ಇದೊಂದೇ ಭಾಗ.","ನೀವು ಸಂಪೂರ್ಣ ಸಮೀಕರಣದಲ್ಲಿದ್ದೀರಿ.","ಅನ್ವೇಷಕ ಮುಚ್ಚಿದೆ."],
-    help:"ಮೇಲಿನ ಬಾಣ ಮೂಲ ಭಾಗಕ್ಕೆ, ಕೆಳಗಿನ ಬಾಣ ಮೊದಲ ಉಪಭಾಗಕ್ಕೆ. ಎಡ ಮತ್ತು ಬಲ ಬಾಣ ಪಕ್ಕದ ಭಾಗಕ್ಕೆ. ಸ್ಪೇಸ್ ಪರಿಚಯ, I ವಿವರ, C ಸಂದರ್ಭ, R ಸಂಪೂರ್ಣ ಸಮೀಕರಣ. Home ಆರಂಭಕ್ಕೆ, Escape ಹೊರಗೆ."
-  };
-  const packs = {"hi-IN":hi,"kn-IN":kn};
-  // Noun phrases describe a subtree as one quantity, including when it is
-  // used as an operand of a different operation.
-  const lessons = {
+  "use strict";
+
+  var LANGUAGES = ["en-IN", "hi-IN", "kn-IN"];
+  var KEYS = { e: "en-IN", h: "hi-IN", k: "kn-IN" };
+
+  // The page's own keys, appended to the visible key list of the explorer.
+  var EXTRA_HELP = [
+    ["E", "switch the explorer to English"],
+    ["H", "switch the explorer to Hindi"],
+    ["K", "switch the explorer to Kannada"],
+  ];
+
+  var packs = {
+    "en-IN": {
+      NAME: "English",
+      LANGUAGE_KEYS: "E: English. H: Hindi. K: Kannada.",
+    },
     "hi-IN": {
-      noun:{Add:"({a} और {b} का योग)", Sub:"({a} में से {b} घटाने पर मिली संख्या)", Mul:"({a} और {b} का गुणनफल)", Div:"({a} को {b} से भाग देने पर मिली संख्या)", Pow:"({a} की घात {b})", Neg:"({a} की विपरीत संख्या)", Group:"{a}"},
-      action:{Add:"{a} में {b} जोड़ने पर इस भाग का मान मिलता है।", Sub:"यहाँ {a} से शुरू करें और उसमें से {b} घटाएँ।", Mul:"यहाँ {a} और {b} को आपस में गुणा किया जाता है।", Div:"यहाँ {a} को {b} से बाँटा जाता है। भाजक शून्य नहीं हो सकता।", Pow:"आधार {a} है। घातांक {b} बताता है कि आधार की कौन सी घात लेनी है।", Neg:"यह चिह्न {a} का मान उलट देता है। धनात्मक मान ऋणात्मक हो जाता है और ऋणात्मक मान धनात्मक।", Group:"कोष्ठक {a} को एक साथ रखते हैं। बाहर की क्रिया इस पूरे मान पर होती है।", Variable:"एक्स उस संख्या की जगह है जिसका मान हमें खोजना है।", Number:"यहाँ {v} एक निश्चित संख्या है।"},
-      grouped:"पहले कोष्ठक के अंदर {inside} का मान लें। फिर उस पूरे मान को {factor} से गुणा करें।",
-      whole:"आप पूरे समीकरण पर हैं। बाईं ओर, {left} बराबर का चिह्न बताता है कि इसका मान दाईं ओर के {right} के बराबर है।",
-      guide:"बायाँ पक्ष देखने के लिए नीचे का तीर दबाएँ। फिर दायाँ पक्ष देखने के लिए दायाँ तीर दबाएँ। I दबाने पर चुने हुए भाग की व्याख्या सुनेंगे।",
-      relation:{Equation:["यह बराबर के चिह्न का बायाँ पक्ष है। इसका मान दाएँ पक्ष के {other} के बराबर है।","यह दायाँ पक्ष है। बाएँ पक्ष का मान इसके बराबर होना चाहिए।"], Add:["इसमें {other} जोड़ा जाता है।","इसे {other} में जोड़ा जाता है।"], Sub:["इसमें से {other} घटाया जाता है।","इसे {other} में से घटाया जाता है।"], Mul:["इसका पूरे {other} से गुणा होता है।","इसका पूरे {other} से गुणा होता है।"], Div:["यह अंश है। इसे {other} से बाँटा जाता है।","यह हर है। {other} को इससे बाँटा जाता है।"], Pow:["यह आधार है। इसकी घात {other} है।","यह {other} का घातांक है।"], Neg:["बाहर का ऋण चिह्न इस भाग का चिह्न बदलता है।"], Group:["यह कोष्ठक के अंदर है। इसका मान बाहर की क्रिया में एक संख्या की तरह इस्तेमाल होता है।"]},
-      rootContext:"बराबर का चिह्न समीकरण को दो पक्षों में बाँटता है। दोनों का मान एक होना चाहिए।"
+      NAME: "हिन्दी",
+      OPEN: "समीकरण अन्वेषक।",
+      GUIDE: "बायाँ पक्ष सुनने के लिए नीचे का तीर दबाएँ, फिर दायाँ पक्ष सुनने के लिए दायाँ तीर। चुने हुए भाग की व्याख्या के लिए I दबाएँ, और सभी कुंजियों के लिए प्रश्नचिह्न।",
+      HELP: "समीकरण अन्वेषक की कुंजियाँ। ऊपर का तीर: बड़ा भाग। नीचे का तीर: अंदर का पहला भाग। बायाँ और दायाँ तीर: पिछला और अगला भाग। स्पेस: यह भाग सुनें। I: विस्तृत व्याख्या। C: यह भाग बाकी समीकरण से कैसे जुड़ा है। R: पूरा समीकरण फिर से। Home: पूरे समीकरण पर लौटें। प्रश्नचिह्न: ये कुंजियाँ फिर से। Escape: अन्वेषक से बाहर। E अंग्रेज़ी, H हिन्दी, K कन्नड़।",
+      NO_PARENT: "यह पूरा समीकरण है। इससे बड़ा कोई भाग नहीं है।",
+      FIRST: "यह इस स्तर का पहला भाग है।",
+      LAST: "यह इस स्तर का अंतिम भाग है।",
+      ONLY: "यह इस स्तर का एकमात्र भाग है।",
+      AT_ROOT: "आप पहले से पूरे समीकरण पर हैं।",
+      LEFT: "अन्वेषक बंद हुआ।",
+      LEAF: "{name} के अंदर कोई और भाग नहीं है।",
+      MISSING_DETAILED: "{name} की कोई विस्तृत व्याख्या नहीं है।",
+      MISSING_CONTEXT: "{name} का कोई संदर्भ नहीं है।",
     },
     "kn-IN": {
-      noun:{Add:"({a} ಮತ್ತು {b} ಇವುಗಳ ಮೊತ್ತ)", Sub:"({a} ನಿಂದ {b} ಕಳೆದಾಗ ಸಿಗುವ ಸಂಖ್ಯೆ)", Mul:"({a} ಮತ್ತು {b} ಇವುಗಳ ಗುಣಲಬ್ಧ)", Div:"({a} ಅನ್ನು {b} ರಿಂದ ಭಾಗಿಸಿದಾಗ ಸಿಗುವ ಸಂಖ್ಯೆ)", Pow:"({a} ನ {b} ನೇ ಘಾತ)", Neg:"({a} ನ ವಿರುದ್ಧ ಸಂಖ್ಯೆ)", Group:"{a}"},
-      action:{Add:"ಇಲ್ಲಿ {a} ಮತ್ತು {b} ಅನ್ನು ಸೇರಿಸಿದಾಗ ಈ ಭಾಗದ ಮೌಲ್ಯ ಸಿಗುತ್ತದೆ.", Sub:"ಇಲ್ಲಿ {a} ನಿಂದ ಪ್ರಾರಂಭಿಸಿ ಅದರಲ್ಲಿ {b} ಅನ್ನು ಕಳೆಯಿರಿ.", Mul:"ಇಲ್ಲಿ {a} ಮತ್ತು {b} ಅನ್ನು ಪರಸ್ಪರ ಗುಣಿಸಬೇಕು.", Div:"ಇಲ್ಲಿ {a} ಅನ್ನು {b} ರಿಂದ ಭಾಗಿಸಬೇಕು. ಭಾಗಿಸುವ ಸಂಖ್ಯೆ ಸೊನ್ನೆಯಾಗಬಾರದು.", Pow:"ಇಲ್ಲಿ ಆಧಾರ {a}. ಅದರ ಘಾತಾಂಕ {b}.", Neg:"ಈ ಚಿಹ್ನೆಯು {a} ನ ಚಿಹ್ನೆಯನ್ನು ಬದಲಿಸುತ್ತದೆ. ಧನ ಸಂಖ್ಯೆ ಋಣವಾಗುತ್ತದೆ, ಋಣ ಸಂಖ್ಯೆ ಧನವಾಗುತ್ತದೆ.", Group:"ಆವರಣವು {a} ಅನ್ನು ಒಟ್ಟಿಗೆ ಇಡುತ್ತದೆ. ಹೊರಗಿನ ಕ್ರಿಯೆಯು ಈ ಇಡೀ ಮೌಲ್ಯಕ್ಕೆ ಅನ್ವಯಿಸುತ್ತದೆ.", Variable:"ಎಕ್ಸ್ ಎಂಬುದು ನಾವು ಕಂಡುಹಿಡಿಯಬೇಕಾದ ಸಂಖ್ಯೆಯನ್ನು ಸೂಚಿಸುತ್ತದೆ.", Number:"ಇಲ್ಲಿ {v} ಒಂದು ನಿಶ್ಚಿತ ಸಂಖ್ಯೆ."},
-      grouped:"ಮೊದಲು ಆವರಣದ ಒಳಗಿನ {inside} ಕಂಡುಕೊಳ್ಳಿ. ನಂತರ ಆ ಇಡೀ ಮೌಲ್ಯವನ್ನು {factor} ರಿಂದ ಗುಣಿಸಿ.",
-      whole:"ಈಗ ನೀವು ಇಡೀ ಸಮೀಕರಣದಲ್ಲಿದ್ದೀರಿ. ಎಡಭಾಗದಲ್ಲಿ, {left} ಸಮ ಚಿಹ್ನೆಯ ಪ್ರಕಾರ ಈ ಮೌಲ್ಯವು ಬಲಭಾಗದ {right} ಗೆ ಸಮವಾಗಿರಬೇಕು.",
-      guide:"ಎಡಭಾಗಕ್ಕೆ ಹೋಗಲು ಕೆಳ ಬಾಣ ಒತ್ತಿ. ಅಲ್ಲಿಂದ ಬಲಭಾಗಕ್ಕೆ ಹೋಗಲು ಬಲ ಬಾಣ ಒತ್ತಿ. ಆಯ್ದ ಭಾಗದ ವಿವರಣೆ ಕೇಳಲು I ಒತ್ತಿ.",
-      relation:{Equation:["ಇದು ಸಮ ಚಿಹ್ನೆಯ ಎಡಭಾಗ. ಇದರ ಮೌಲ್ಯವು ಬಲಭಾಗದ {other} ಗೆ ಸಮ.", "ಇದು ಬಲಭಾಗ. ಎಡಭಾಗದ ಮೌಲ್ಯ ಇದಕ್ಕೆ ಸಮವಾಗಿರಬೇಕು."], Add:["ಇದಕ್ಕೆ {other} ಅನ್ನು ಸೇರಿಸಲಾಗುತ್ತದೆ.","ಇದನ್ನು {other} ಗೆ ಸೇರಿಸಲಾಗುತ್ತದೆ."], Sub:["ಇದರಿಂದ {other} ಅನ್ನು ಕಳೆಯಲಾಗುತ್ತದೆ.","ಇದನ್ನು {other} ನಿಂದ ಕಳೆಯಲಾಗುತ್ತದೆ."], Mul:["ಇದನ್ನು {other} ಎಂಬ ಇಡೀ ಮೌಲ್ಯದೊಂದಿಗೆ ಗುಣಿಸಲಾಗುತ್ತದೆ.","ಇದನ್ನು {other} ಎಂಬ ಇಡೀ ಮೌಲ್ಯದೊಂದಿಗೆ ಗುಣಿಸಲಾಗುತ್ತದೆ."], Div:["ಇದು ಅಂಶ. ಇದನ್ನು {other} ರಿಂದ ಭಾಗಿಸಲಾಗುತ್ತದೆ.","ಇದು ಛೇದ. {other} ಅನ್ನು ಇದರಿಂದ ಭಾಗಿಸಲಾಗುತ್ತದೆ."], Pow:["ಇದು ಆಧಾರ. ಇದರ ಘಾತಾಂಕ {other}.","ಇದು {other} ನ ಘಾತಾಂಕ."], Neg:["ಹೊರಗಿನ ಋಣ ಚಿಹ್ನೆಯು ಈ ಭಾಗದ ಚಿಹ್ನೆಯನ್ನು ಬದಲಿಸುತ್ತದೆ."], Group:["ಇದು ಆವರಣದ ಒಳಗಿದೆ. ಇದರ ಮೌಲ್ಯವನ್ನು ಹೊರಗಿನ ಕ್ರಿಯೆಯಲ್ಲಿ ಒಂದೇ ಸಂಖ್ಯೆಯಂತೆ ಬಳಸಲಾಗುತ್ತದೆ."]},
-      rootContext:"ಸಮ ಚಿಹ್ನೆಯು ಸಮೀಕರಣವನ್ನು ಎರಡು ಭಾಗಗಳಾಗಿ ವಿಂಗಡಿಸುತ್ತದೆ. ಎರಡೂ ಭಾಗಗಳ ಮೌಲ್ಯ ಸಮವಾಗಿರಬೇಕು."
-    }
+      NAME: "ಕನ್ನಡ",
+      OPEN: "ಸಮೀಕರಣ ಅನ್ವೇಷಕ.",
+      GUIDE: "ಎಡಭಾಗ ಕೇಳಲು ಕೆಳಗಿನ ಬಾಣ ಒತ್ತಿ, ನಂತರ ಬಲಭಾಗಕ್ಕೆ ಬಲ ಬಾಣ ಒತ್ತಿ. ಆಯ್ದ ಭಾಗದ ವಿವರಣೆಗೆ I ಒತ್ತಿ; ಎಲ್ಲಾ ಕೀಲಿಗಳಿಗೆ ಪ್ರಶ್ನಾರ್ಥಕ ಚಿಹ್ನೆ ಒತ್ತಿ.",
+      HELP: "ಸಮೀಕರಣ ಅನ್ವೇಷಕದ ಕೀಲಿಗಳು. ಮೇಲಿನ ಬಾಣ: ದೊಡ್ಡ ಭಾಗ. ಕೆಳಗಿನ ಬಾಣ: ಒಳಗಿನ ಮೊದಲ ಭಾಗ. ಎಡ ಮತ್ತು ಬಲ ಬಾಣ: ಹಿಂದಿನ ಮತ್ತು ಮುಂದಿನ ಭಾಗ. ಸ್ಪೇಸ್: ಈ ಭಾಗವನ್ನು ಕೇಳಿ. I: ವಿವರವಾದ ವಿವರಣೆ. C: ಈ ಭಾಗ ಉಳಿದ ಸಮೀಕರಣದೊಂದಿಗೆ ಹೇಗೆ ಸೇರಿದೆ. R: ಸಂಪೂರ್ಣ ಸಮೀಕರಣ ಮತ್ತೆ. Home: ಸಂಪೂರ್ಣ ಸಮೀಕರಣಕ್ಕೆ ಹಿಂತಿರುಗಿ. ಪ್ರಶ್ನಾರ್ಥಕ ಚಿಹ್ನೆ: ಈ ಕೀಲಿಗಳು ಮತ್ತೆ. Escape: ಅನ್ವೇಷಕದಿಂದ ಹೊರಗೆ. E ಇಂಗ್ಲಿಷ್, H ಹಿಂದಿ, K ಕನ್ನಡ.",
+      NO_PARENT: "ಇದು ಸಂಪೂರ್ಣ ಸಮೀಕರಣ. ಇದಕ್ಕಿಂತ ದೊಡ್ಡ ಭಾಗ ಇಲ್ಲ.",
+      FIRST: "ಇದು ಈ ಹಂತದ ಮೊದಲ ಭಾಗ.",
+      LAST: "ಇದು ಈ ಹಂತದ ಕೊನೆಯ ಭಾಗ.",
+      ONLY: "ಈ ಹಂತದಲ್ಲಿ ಇದೊಂದೇ ಭಾಗ.",
+      AT_ROOT: "ನೀವು ಈಗಾಗಲೇ ಸಂಪೂರ್ಣ ಸಮೀಕರಣದಲ್ಲಿದ್ದೀರಿ.",
+      LEFT: "ಅನ್ವೇಷಕ ಮುಚ್ಚಿದೆ.",
+      LEAF: "{name} ಒಳಗೆ ಬೇರೆ ಯಾವುದೇ ಭಾಗ ಇಲ್ಲ.",
+      MISSING_DETAILED: "{name} ಎಂಬುದಕ್ಕೆ ವಿವರವಾದ ವಿವರಣೆ ಇಲ್ಲ.",
+      MISSING_CONTEXT: "{name} ಎಂಬುದಕ್ಕೆ ಸಂದರ್ಭ ಇಲ್ಲ.",
+    },
   };
-  const originals = new WeakMap();
-  const fill = (pattern, values) => pattern.replace(/\{(\w+)\}/g, (_, key) => values[key]);
-  function localize(tree, lang) {
-    const p = packs[lang], lesson = lessons[lang];
-    function visit(node) {
-      if (!originals.has(node)) originals.set(node, Object.fromEntries(["spoken_quick","spoken_detailed","spoken_context"].map(k=>[k,node[k]])));
-      const kids = node.children.map(visit);
-      if (!p) { Object.assign(node, originals.get(node)); return ""; }
-      const [a,b] = kids;
-      const name = node.role === "operator" ? p[node.type] : p[node.role];
-      const leaf = node.type === "Variable" ? p.x : node.value;
-      const phrase = kids.length ? (node.type === "Equation" ? name : fill(lesson.noun[node.type], {a,b})) : String(leaf);
-      // Deep expressions can be explored one level at a time.
-      const short = phrase.length > 140 ? (p[node.type] || name) : phrase;
-      node.spoken_quick = name + (kids.length ? "" : " "+phrase);
-      if (node.type === "Equation") {
-        node.spoken_detailed = fill(lesson.whole, {left:node.children[0].spoken_detailed, right:b});
-        node.spoken_context = lesson.rootContext;
-      } else {
-        const group = node.type === "Mul" ? node.children.findIndex(n=>n.type === "Group") : -1;
-        node.spoken_detailed = group >= 0 ? fill(lesson.grouped,{inside:kids[group],factor:kids[1-group]}) :
-          fill(lesson.action[node.type], {a,b,v:leaf});
-      }
-      node.children.forEach((child,i) => {
-        child.spoken_context = fill(lesson.relation[node.type][i], {other:kids[1-i]});
-        if (!child.children.length) child.spoken_detailed += " "+child.spoken_context;
-      });
-      return short;
-    }
-    visit(tree);
+
+  function fill(pattern, values) {
+    return pattern.replace(/\{(\w+)\}/g, function (_, key) {
+      return values && values[key] != null ? String(values[key]) : "";
+    });
   }
-  function opening(tree,lang) {
-    const lesson = lessons[lang];
-    if (lesson) return tree.spoken_detailed+" "+lesson.guide;
-    const [left,right] = tree.children;
-    const group = left.type === "Mul" ? left.children.findIndex(n=>n.type === "Group") : -1;
-    let explanation = left.spoken_detailed;
-    if (group >= 0 && left.children[1-group].value != null) {
-      const inner = left.children[group].children[0];
-      const factor = left.children[1-group];
-      explanation = "Start inside the brackets. "+inner.spoken_detailed+" The whole bracketed value is multiplied by "+(factor.value || factor.spoken_quick)+".";
-    }
-    return "You are at the whole equation. "+explanation+" The equals sign tells us both sides have the same value. "+(right.value != null ? "Here the right side is "+right.value+"." : right.spoken_detailed)+" Press Down to explore the left side, then Right for the other side. Press I to hear what the selected part does.";
+
+  /** The translated message `id` in `lang`, or null when there is none. */
+  function message(lang, id, values) {
+    var pack = packs[lang];
+    return pack && typeof pack[id] === "string" ? fill(pack[id], values) : null;
   }
-  root.ExplorerLanguage = {localize,packs,opening};
-})(globalThis);
+
+  /** The text to announce for a keyboard-module message in `lang`. `key` is the
+   *  result's announceKey ({id, name}) or null for the node's own text. */
+  function announce(lang, text, key) {
+    if (!key) return text;
+    if (lang === "en-IN" || !packs[lang]) {
+      return key.id === "HELP" ? text + " " + packs["en-IN"].LANGUAGE_KEYS : text;
+    }
+    return message(lang, key.id, key) || text;
+  }
+
+  function name(lang) {
+    return (packs[lang] || packs["en-IN"]).NAME;
+  }
+
+  function languageForKey(key) {
+    return typeof key === "string" && key.length === 1 ? KEYS[key.toLowerCase()] || null : null;
+  }
+
+  /** Opening announcement. Hindi and Kannada: the whole equation (the root's
+   *  detailed text, already in that language) and how to start. */
+  function opening(tree, lang) {
+    if (lang !== "en-IN" && packs[lang]) {
+      var p = packs[lang];
+      return [p.OPEN, tree.spoken_detailed, p.GUIDE].filter(Boolean).join(" ");
+    }
+    var left = tree.children[0];
+    var right = tree.children[1];
+    var group = left.type === "Mul" ? left.children.findIndex(function (n) { return n.type === "Group"; }) : -1;
+    var explanation = left.spoken_detailed;
+    if (group >= 0 && left.children[1 - group].value != null) {
+      var inner = left.children[group].children[0];
+      var factor = left.children[1 - group];
+      explanation = "Start inside the brackets. " + inner.spoken_detailed +
+        " The whole bracketed value is multiplied by " + (factor.value || factor.spoken_quick) + ".";
+    }
+    return "You are at the whole equation. " + explanation +
+      " The equals sign tells us both sides have the same value. " +
+      (right.value != null ? "Here the right side is " + right.value + "." : right.spoken_detailed) +
+      " Press Down to explore the left side, then Right for the other side." +
+      " Press I to hear what the selected part does. Press question mark for all keys.";
+  }
+
+  var api = {
+    LANGUAGES: LANGUAGES,
+    EXTRA_HELP: EXTRA_HELP,
+    packs: packs,
+    message: message,
+    announce: announce,
+    name: name,
+    languageForKey: languageForKey,
+    opening: opening,
+  };
+  root.ExplorerLanguage = api;
+  if (typeof module === "object" && module.exports) module.exports = api;
+})(typeof globalThis !== "undefined" ? globalThis : this);

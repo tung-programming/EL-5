@@ -4,7 +4,7 @@
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<title>Audio-First Algebra Step Checker</title>
-		<link rel="stylesheet" href="/static/style.css?v=4" />
+		<link rel="stylesheet" href="/static/style.css?v=5" />
 	</head>
 	<body>
 		<header class="topbar">
@@ -57,7 +57,9 @@
 				<form id="explorer-form" novalidate>
 					<label for="explorer-language">Explorer language</label>
                     <select id="explorer-language" aria-describedby="language-keys"><option value="en-IN">English</option><option value="hi-IN" lang="hi-IN">हिन्दी (Hindi)</option><option value="kn-IN" lang="kn-IN">ಕನ್ನಡ (Kannada)</option></select>
-                    <p id="language-keys" class="field-hint">Press X outside an input to explore. Inside the explorer, press E for English, H for Hindi or K for Kannada. With a screen reader, use focus or forms mode.</p>
+                    <p id="language-keys" class="field-hint">Inside the explorer, press E for English, H for Hindi or K for Kannada. With a screen reader, use focus or forms mode.</p>
+                    <label class="shortcut-option"><input id="explore-shortcut" type="checkbox" checked aria-describedby="shortcut-hint" /> Press X to open the explorer</label>
+                    <p id="shortcut-hint" class="field-hint">Works anywhere outside a text box, including the language menu. Turn it off if X is needed by your screen reader or another tool.</p>
                     <label for="expression-input">Expression</label>
 					<input id="expression-input" name="expression" type="text" value="2(x + 3) = 12" autocomplete="off" />
 					<button id="explore-button" type="submit" aria-keyshortcuts="X">Explore (X)</button>
@@ -70,8 +72,9 @@
 					<label><input type="radio" name="announcement-mode" value="speech" checked /> Read aloud</label>
 				</fieldset>
 				<div id="explorer-status" class="explorer-status" aria-live="off">Enter an equation and select Explore.</div>
-				<div id="explorer-live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
-				<div id="explorer" class="explorer" aria-label="Equation explorer" hidden></div>
+				<p id="explorer-voice" class="field-hint" hidden></p>
+				<div id="explorer-live" class="sr-only notranslate" translate="no" aria-live="polite" aria-atomic="true"></div>
+				<div id="explorer" class="explorer notranslate" translate="no" aria-label="Equation explorer" hidden></div>
 				<div id="explorer-help" class="explorer-help" hidden>
 					<p>With NVDA or Orca, use focus mode while navigating. Browse mode may intercept the arrow and letter keys.</p>
 				</div>
@@ -89,8 +92,9 @@
             </section></aside>
         </main>
 
-		<script src="/static/explorer_language.js?v=2"></script>
-        <script src="/static/explorer_keys.js?v=3"></script>
-		<script src="/static/app.js?v=9"></script>
+		<script src="/static/explorer_language.js?v=3"></script>
+		<script src="/static/explorer_page.js?v=2"></script>
+		<script src="/static/explorer_keys.js?v=4"></script>
+		<script src="/static/app.js?v=15"></script>
 	</body>
 </html>

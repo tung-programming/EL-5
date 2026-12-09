@@ -17,6 +17,7 @@ from fastapi.staticfiles import StaticFiles
 from engine.explorer_speech import router as explorer_speech_router
 from engine.explain import explain_step
 from engine.explore import build_explorer_tree
+from engine.explore_i18n import LANGUAGES as EXPLORER_TRANSLATIONS, localize_tree
 from engine.infer import infer_operation
 from engine.mistakes import detect_mistake
 from engine.parser import ParseError, parse
@@ -175,6 +176,12 @@ async def parse_expression(request: Request) -> dict[str, Any]:
 	if expression is None:
 		raise HTTPException(status_code=400, detail="Request body must include an expression or equation string.")
 
+	# Optional explorer language. English is built by engine/explore.py; Hindi
+	# and Kannada are written from the English tree's roles (engine/explore_i18n.py).
+	lang = payload.get("lang") or "en-IN"
+	if lang != "en-IN" and lang not in EXPLORER_TRANSLATIONS:
+		raise HTTPException(status_code=400, detail="lang must be one of: en-IN, " + ", ".join(EXPLORER_TRANSLATIONS) + ".")
+
 	try:
 		ast = _parse_equation_text(str(expression), "expression")
 	except ValueError as exc:
@@ -182,6 +189,8 @@ async def parse_expression(request: Request) -> dict[str, Any]:
 
 	tree = build_explorer_tree(ast.to_dict())
 	_add_group_quick_text(tree, ast)
+	if lang != "en-IN":
+		tree = localize_tree(tree, lang)
 	return tree
 
 

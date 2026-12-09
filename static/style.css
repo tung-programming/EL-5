@@ -402,3 +402,7 @@ select {display:block;width:100%;padding:.65rem .4rem;margin-top:.3rem;backgroun
 .score {font:1.12rem/1.8 Georgia,serif;padding:.65rem 0;border-block:1px solid var(--panel-border)}
 audio {width:100%;display:block} :focus-visible{outline:3px solid #38765c;outline-offset:3px}
 @media(max-width:800px){.layout{grid-template-columns:minmax(0,1fr);margin:.4rem auto}.topbar{padding:1rem}.panel h1{font-size:2.75rem}}
+
+/* "Press X to open the explorer" setting (docs/explorer_audit.md D1) */
+.shortcut-option {display:flex;align-items:center;gap:.5rem;font-weight:400;margin-top:.4rem}
+.shortcut-option input {width:auto;margin:0}

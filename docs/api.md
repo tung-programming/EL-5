@@ -54,3 +54,12 @@ keyboard explorer.
 The request also accepts `equation`, `text`, or `expression_text`. The response
 is the root explorer node directly, with `id`, `type`, `role`, `value`, the
 three `spoken_*` fields, and recursive `children`.
+
+Optional `lang` chooses the language of the three `spoken_*` fields: `en-IN`
+(default), `hi-IN` or `kn-IN`. Everything else in the tree (ids, types, roles,
+values, children) is the same in every language, so the page can swap the text
+without moving focus. Any other value is a 400.
+
+```json
+{"expression":"2(x + 3) = 12","lang":"hi-IN"}
+```

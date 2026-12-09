@@ -121,6 +121,41 @@ def test_parse_expression_reports_parser_errors_as_bad_requests():
 	assert "missing" in response.json()["detail"].lower()
 
 
+# ---- explorer language (docs/explorer_audit.md C1; added by Member 4) ----------
+
+
+def _explorer_nodes(tree):
+	yield tree
+	for child in tree["children"]:
+		yield from _explorer_nodes(child)
+
+
+def test_parse_expression_defaults_to_english():
+	default = client.post("/api/parse-expression", json={"expression": "3x + 5 = 14"}).json()
+	explicit = client.post("/api/parse-expression", json={"expression": "3x + 5 = 14", "lang": "en-IN"}).json()
+
+	assert default == explicit
+	assert default["children"][0]["children"][0]["children"][0]["spoken_quick"] == "Coefficient 3"
+
+
+def test_parse_expression_returns_hindi_and_kannada_with_the_same_ids():
+	english = client.post("/api/parse-expression", json={"expression": "2(x + 3) = 12"}).json()
+	for lang, script in (("hi-IN", "ऀ"), ("kn-IN", "ಀ")):
+		response = client.post("/api/parse-expression", json={"expression": "2(x + 3) = 12", "lang": lang})
+		assert response.status_code == 200
+		tree = response.json()
+		assert [n["id"] for n in _explorer_nodes(tree)] == [n["id"] for n in _explorer_nodes(english)]
+		for node in _explorer_nodes(tree):
+			assert any(script <= ch <= chr(ord(script) + 0x7F) for ch in node["spoken_quick"]), node
+
+
+def test_parse_expression_rejects_an_unknown_language():
+	response = client.post("/api/parse-expression", json={"expression": "3x + 5 = 14", "lang": "fr-FR"})
+
+	assert response.status_code == 400
+	assert "lang" in response.json()["detail"]
+
+
 def test_required_invalid_step_is_decided_by_verifier():
 	response = client.post(
 		"/api/check-step",
