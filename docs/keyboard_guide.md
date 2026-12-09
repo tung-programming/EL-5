@@ -46,6 +46,9 @@ From plan.md §7.6. A number is a coefficient only when it multiplies `x`. In `3
 | `Home` | Jump back to the whole equation |
 | `?` | List the keys |
 | Esc | Leave the explorer |
+| `E` / `H` / `K` | Switch the explorer to English / Hindi / Kannada (handled by the page, see "Explorer language") |
+
+Outside the explorer, **X** opens it from anywhere that is not a text box (see "Explorer language").
 
 ### Rules that apply to every key
 
@@ -325,8 +328,30 @@ function openExplorer(tree) {
 
 Anything else is unhandled and not prevented. Missing text fields are announced from the role as described under Phase 3 clarifications, never as silence.
 
-### Live explorer language
+### Explorer language
 
-Press **X** outside an input to open the explorer, or select **Explore (X)**. Choose **Explorer language** before opening it, or type **E** (English), **H** (Hindi) or **K** (Kannada) while an equation part has focus. A braille keyboard can send the same letters in text-entry mode. In a screen reader, switch to focus/forms mode if it intercepts single-letter shortcuts. The current part stays selected. Space reads its name, I gives its detail, C describes its position and R reads the equation. The choice is remembered in this browser.
+Decided in December 2026 (docs/explorer_audit.md, A3–A5, B9, C1, C3, D1).
 
-The explorer builds Hindi and Kannada descriptions from the parsed equation locally. In screen-reader mode the tree and live region carry the selected language. In browser speech mode a missing Hindi or Kannada system voice uses the server’s Sarvam voice, which requires SARVAM_API_KEY and network access.
+**Where the text comes from.** `POST /api/parse-expression` takes an optional `lang` (`en-IN`, `hi-IN` or `kn-IN`). English is written by `engine/explore.py`. Hindi and Kannada are written by `engine/explore_i18n.py` from the same roles, so a coefficient, a group multiplier and an exponent are explained the same way in all three languages. Node ids, roles and the shape of the tree are identical in every language.
+
+**E, H and K** (handled by the page, `static/app.js`, not by `explorer_keys.js`):
+
+- They work only while a part of the equation has focus, so they meet WCAG 2.1.4 without a setting.
+- The first time a language is used for an expression, the page fetches its tree and swaps the text of every node in place. Focus, the selected part and the open/closed state do not change.
+- The switch is announced in the new language: its name, then the selected part ("हिन्दी. गुणांक 3").
+- A held key does nothing more. Pressing the key of the language already in use does nothing.
+- In screen-reader mode the tree, its labels and the live region carry the new `lang`. In speech mode the new language's voice is used.
+- If the switch fails (network error), the language menu goes back to the language on screen and the error is announced.
+
+**Fixed messages.** Every boundary, help, exit and missing-text message from the keyboard module carries an id in `result.announceKey` (`NO_PARENT`, `FIRST`, `LAST`, `ONLY`, `AT_ROOT`, `LEFT`, `LEAF`, `HELP`, `MISSING_DETAILED`, `MISSING_CONTEXT`). The page translates by id (`static/explorer_language.js`), never by English wording, so changing an English message cannot silently break a translation. The node's own text has no id: it is already in the explorer language.
+
+**Help.** `?` speaks the help in the explorer language and includes E, H and K. The visible key list adds them through the view option `extraHelpItems`.
+
+**X opens the explorer** (option (b) of decision D1):
+
+- It works from anywhere outside a text box, including the Explorer language menu, so a student can choose a language and press X.
+- It is ignored inside the explorer, so it never throws away the student's place.
+- The setting "Press X to open the explorer" turns it off (WCAG 2.1.4). The choice is remembered in this browser, and the button then reads "Explore" without "(X)".
+- In NVDA and JAWS browse mode the screen reader keeps X for its own navigation, so screen-reader users should use the Explore button or turn the setting off. Inside the tree, screen readers normally switch to focus mode, so E, H and K reach the page. This still has to be confirmed in a real NVDA session (§7).
+
+**Speech.** A voice on the computer is used first, in every language, preferring an exact match (hi-IN) and a voice installed on the computer over a network voice. The page waits up to 1.5 s for the browser to load its voices. The server's Sarvam voice is used only for Hindi or Kannada when the computer has no such voice. Its requests wait 250 ms so that fast arrowing only fetches where the student stops, and its audio is cached. After a 404 or 503 the page stops asking for the rest of the visit, and the status line says which voice is missing.

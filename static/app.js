@@ -22,27 +22,30 @@ document.addEventListener("DOMContentLoaded", () => {
 	const historyEmpty = document.getElementById("history-empty");
 
 	const language = document.getElementById("explorer-language");
-    try {
-        const saved = localStorage.getItem("explorer-language");
-        if (["en-IN","hi-IN","kn-IN"].includes(saved)) language.value = saved;
-    } catch {}
-    const languageKeys = {e:"en-IN", h:"hi-IN", k:"kn-IN"};
-    function localizeAnnouncement(text) {
-        const p = ExplorerLanguage.packs[language.value];
-        if (!p) return text === ExplorerKeys.HELP_TEXT ? text+" "+document.getElementById("language-keys").textContent : text;
-        if (text === ExplorerKeys.HELP_TEXT) return p.help+" "+p.keys;
-        if (text.endsWith(" has nothing inside it.")) return p.leaf;
-        const keys = ["NO_PARENT","FIRST","LAST","ONLY","AT_ROOT","LEFT"];
-        const i = keys.findIndex(k=>ExplorerKeys.MESSAGES[k] === text);
-        return i < 0 ? text : p.bounds[i];
-    }
-    let explorerView = null;
+	const shortcutToggle = document.getElementById("explore-shortcut");
+	try {
+		const saved = localStorage.getItem("explorer-language");
+		if (ExplorerLanguage.LANGUAGES.includes(saved)) language.value = saved;
+		if (localStorage.getItem("explore-shortcut") === "off") shortcutToggle.checked = false;
+	} catch {}
+	// The language of the tree on screen. The menu can differ from it while a
+	// switch is still loading.
+	let explorerLang = language.value;
+	let explorerView = null;
 	let explorerTree = null;
 	let explorerNodes = new Map();
 	let latestAnnouncement = "";
 	let latestDetail = "";
+	// Where latestDetail came from: "explorer" text is in the explorer language
+	// and must be spoken in it, even after the explorer is closed (audit H3).
+	let latestDetailTarget = "result";
 	let latestAnnouncementTarget = "result";
 	let explorerRequest = 0;
+	// The expression on screen in the explorer, and its text in each language
+	// loaded so far (lang -> Map of node id -> spoken text).
+	let explorerExpression = "";
+	let explorerTexts = new Map();
+	let languageSwitchRequest = 0;
 	// The correct steps of the current problem, oldest first: {equation, note}.
 	let stepHistory = [];
 
@@ -73,68 +76,136 @@ document.addEventListener("DOMContentLoaded", () => {
 		return "speechSynthesis" in window && typeof window.SpeechSynthesisUtterance === "function";
 	}
 
-    let pendingAudio = null;
-    let serverAudio = null;
-    let audioUrl = "";
-    function cancelSpeech() {
-        if (pendingAudio) pendingAudio.abort();
-        if (serverAudio) serverAudio.pause();
-        if (audioUrl) URL.revokeObjectURL(audioUrl);
-        pendingAudio = serverAudio = null;
-        audioUrl = "";
+	// ---- Speech ---------------------------------------------------------------
+	// A voice on this computer is used first, in every language. The server's
+	// Sarvam voice is only for Hindi or Kannada when the computer has no such
+	// voice (docs/explorer_audit.md A1, A2).
+	const SERVER_VOICE_DELAY = 250; // ms; rapid arrow presses fetch only where the student stops
+	const AUDIO_CACHE_SIZE = 64;
+	let speechToken = 0; // bumped by every cancel and every new announcement
+	let voicesPromise = null;
+	let serverVoiceUnavailable = false; // set after a 404 or 503, for this visit
+	let serverTimer = 0;
+	let pendingAudio = null;
+	let serverAudio = null;
+	let audioUrl = "";
+	const audioCache = new Map(); // "lang|text" -> Blob, oldest first
+
+	function cancelSpeech() {
+		speechToken++;
+		window.clearTimeout(serverTimer);
+		if (pendingAudio) pendingAudio.abort();
+		if (serverAudio) serverAudio.pause();
+		if (audioUrl) URL.revokeObjectURL(audioUrl);
+		pendingAudio = serverAudio = null;
+		audioUrl = "";
 		if (speechAvailable()) window.speechSynthesis.cancel();
+	}
+
+	// Chrome lists no voices until it has loaded them (A1): wait for them once.
+	function voicesReady() {
+		if (!speechAvailable()) return Promise.resolve([]);
+		const now = window.speechSynthesis.getVoices();
+		if (now.length) return Promise.resolve(now);
+		if (!voicesPromise) voicesPromise = ExplorerPage.waitForVoices(window.speechSynthesis, 1500);
+		return voicesPromise;
 	}
 
 	function speak(text, lang = "en-IN") {
 		if (!text) return;
 		rememberAnnouncement(text, "explorer");
-        if (lang !== "en-IN") {
-            playServerVoice(text, lang);
-            return;
-        }
-        if (!speechAvailable()) {
-            setExplorerStatus("error", "English browser speech is unavailable. Choose Screen reader for live announcements.");
-            return;
-        }
-        const voice = window.speechSynthesis.getVoices().find(v => v.lang.toLowerCase().split(/[-_]/)[0] === lang.slice(0,2));
+		// Safety net: Hindi or Kannada script never goes to an English voice,
+		// which would read only the digits and punctuation (audit H3).
+		lang = ExplorerPage.speechLanguage(text, lang);
+		const token = ++speechToken;
+		voicesReady().then((voices) => {
+			if (token !== speechToken) return; // cancelled, or a newer announcement started
+			const voice = ExplorerPage.pickVoice(voices, lang);
+			if (voice || (lang === "en-IN" && speechAvailable())) {
+				speakInBrowser(text, lang, voice);
+			} else if (lang !== "en-IN" && !serverVoiceUnavailable) {
+				scheduleServerVoice(text, lang, token);
+			} else {
+				voiceUnavailable(lang, lang === "en-IN" ? "" : "The server voice is not available either.");
+			}
+		});
+	}
+
+	// Shows which voice is reading, so a wrong voice is easy to spot.
+	const voiceNote = document.getElementById("explorer-voice");
+	function showVoice(description) {
+		voiceNote.textContent = "Reading aloud with " + description + ".";
+		voiceNote.hidden = false;
+	}
+
+	function speakInBrowser(text, lang, voice) {
+		showVoice(voice ? `${voice.name} (${voice.lang}, ${voice.localService === false ? "online voice" : "on this computer"})` : "the browser's default voice");
 		const utterance = new window.SpeechSynthesisUtterance(text);
 		utterance.lang = lang;
-        if (voice) utterance.voice = voice;
+		if (voice) utterance.voice = voice;
 		utterance.rate = Number(speechRate.value);
 		window.speechSynthesis.speak(utterance);
 	}
 
-    async function playServerVoice(text, lang) {
-        const request = new AbortController();
-        pendingAudio = request;
-        try {
-            const response = await fetch("/api/explorer-speech", {method:"POST", signal:request.signal,
-                headers:{"Content-Type":"application/json"}, body:JSON.stringify({text,lang})});
-            if (!response.ok) {
-                const messages = {404:"Restart the local app to enable the speech endpoint.", 429:"Voice limit reached. Try again in a minute.", 503:"Check the server?s Sarvam key, connection and credits."};
-                throw new Error(messages[response.status] || "The speech request failed.");
-            }
-            const blob = await response.blob();
-            if (request.signal.aborted) return;
-            audioUrl = URL.createObjectURL(blob);
-            serverAudio = new Audio(audioUrl);
-            serverAudio.playbackRate = Number(speechRate.value);
-            await serverAudio.play();
-        } catch (error) {
-            if (!request.signal.aborted) {
-                const voice = speechAvailable() && window.speechSynthesis.getVoices().find(v => v.lang.toLowerCase().startsWith(lang.slice(0,2)));
-                if (voice) {
-                    const utterance = new SpeechSynthesisUtterance(text);
-                    utterance.lang = lang;
-                    utterance.voice = voice;
-                    utterance.rate = Number(speechRate.value);
-                    window.speechSynthesis.speak(utterance);
-                } else {
-                    setExplorerStatus("error", "Voice playback unavailable. " + error.message);
-                }
-            }
-        }
-    }
+	function voiceUnavailable(lang, detail = "") {
+		const name = lang === "en-IN" ? "English" : lang === "hi-IN" ? "Hindi" : "Kannada";
+		setExplorerStatus("error",
+			`No ${name} voice is available. ${detail ? detail + " " : ""}` +
+			`Install a ${name} voice on this computer, or choose Screen reader under Announcements.`);
+	}
+
+	function scheduleServerVoice(text, lang, token) {
+		const key = lang + "|" + text;
+		if (audioCache.has(key)) {
+			playServerAudio(audioCache.get(key), lang, token);
+			return;
+		}
+		window.clearTimeout(serverTimer);
+		serverTimer = window.setTimeout(() => fetchServerVoice(text, lang, token, key), SERVER_VOICE_DELAY);
+	}
+
+	async function fetchServerVoice(text, lang, token, key) {
+		if (token !== speechToken) return;
+		const request = new AbortController();
+		pendingAudio = request;
+		try {
+			const response = await fetch("/api/explorer-speech", {
+				method: "POST",
+				signal: request.signal,
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ text, lang }),
+			});
+			if (!response.ok) {
+				if (response.status === 404 || response.status === 503) serverVoiceUnavailable = true;
+				const messages = {
+					404: "The server has no speech endpoint; restart the app.",
+					429: "The server voice limit was reached; wait a minute.",
+					503: "The server voice is not set up (it needs SARVAM_API_KEY).",
+				};
+				throw new Error(messages[response.status] || "The server voice request failed.");
+			}
+			const blob = await response.blob();
+			audioCache.set(key, blob);
+			while (audioCache.size > AUDIO_CACHE_SIZE) audioCache.delete(audioCache.keys().next().value);
+			if (token === speechToken) playServerAudio(blob, lang, token);
+		} catch (error) {
+			if (!request.signal.aborted && token === speechToken) voiceUnavailable(lang, error.message);
+		} finally {
+			if (pendingAudio === request) pendingAudio = null;
+		}
+	}
+
+	function playServerAudio(blob, lang, token) {
+		if (token !== speechToken) return;
+		if (audioUrl) URL.revokeObjectURL(audioUrl);
+		audioUrl = URL.createObjectURL(blob);
+		serverAudio = new Audio(audioUrl);
+		showVoice(`the server's Sarvam voice (${lang})`);
+		serverAudio.playbackRate = Number(speechRate.value);
+		serverAudio.play().catch(() => {
+			if (token === speechToken) voiceUnavailable(lang, "The browser blocked audio playback.");
+		});
+	}
 	function writeLive(region, text) {
 		if (!region || !text) return;
 		region.textContent = "";
@@ -164,7 +235,7 @@ document.addEventListener("DOMContentLoaded", () => {
 		speechRate.disabled = !speechControlsEnabled;
 		stopButton.disabled = !speechControlsEnabled;
 		cancelSpeech();
-		if (explorerTree && !explorerContainer.hidden) renderExplorer(explorerTree);
+		if (explorerTree && !explorerContainer.hidden) renderExplorer(explorerTree, explorerLang);
 	}
 
 	function setStatus(status, message) {
@@ -196,10 +267,37 @@ document.addEventListener("DOMContentLoaded", () => {
 		return data;
 	}
 
-	function renderExplorer(tree) {
+	// An explorer tree in `lang`. A server started before Hindi and Kannada were
+	// added ignores "lang" and answers in English: say so instead of reading
+	// English text with a Hindi or Kannada voice.
+	const SCRIPTS = { "hi-IN": /[\u0900-\u097f]/, "kn-IN": /[\u0c80-\u0cff]/ };
+	async function fetchExplorerTree(expression, lang) {
+		const tree = await fetchJson("/api/parse-expression", { expression, lang });
+		if (SCRIPTS[lang] && !SCRIPTS[lang].test(tree.spoken_quick || "")) {
+			throw new Error(
+				"The server answered in English, so it is running old code. " +
+				"Stop it, start it again with: uvicorn app:app --reload, then refresh this page.");
+		}
+		return tree;
+	}
+
+	// The spoken text of every node of a tree, by node id.
+	function explorerTextsOf(tree) {
+		const texts = new Map();
+		indexExplorerNodes(tree).forEach((node, id) => {
+			texts.set(id, {
+				spoken_quick: node.spoken_quick,
+				spoken_detailed: node.spoken_detailed,
+				spoken_context: node.spoken_context,
+			});
+		});
+		return texts;
+	}
+
+	function renderExplorer(tree, lang) {
 		if (explorerView) explorerView.destroy();
-		ExplorerLanguage.localize(tree, language.value);
-		explorerContainer.lang = explorerLive.lang = language.value;
+		explorerLang = lang;
+		explorerContainer.lang = explorerLive.lang = lang;
 		explorerNodes = indexExplorerNodes(tree);
 		explorerContainer.hidden = false;
 		explorerView = window.ExplorerKeys.createView(explorerContainer, tree, {
@@ -211,9 +309,10 @@ document.addEventListener("DOMContentLoaded", () => {
 			liveRegion: explorerLive,
 			helpPanel,
 			mode: announcementMode() === "speech" ? "speech" : "screen-reader",
-            speak: text => speak(text, language.value),
-            localizeAnnouncement,
-            openingText: () => ExplorerLanguage.opening(tree, language.value),
+			speak: (text) => speak(text, explorerLang),
+			localizeAnnouncement: (text, key) => ExplorerLanguage.announce(explorerLang, text, key),
+			openingText: () => ExplorerLanguage.opening(tree, lang),
+			extraHelpItems: ExplorerLanguage.EXTRA_HELP,
 			cancelSpeech,
 			schedule: (fn) => window.setTimeout(fn, 25),
 		});
@@ -334,6 +433,7 @@ document.addEventListener("DOMContentLoaded", () => {
 		setStatus(data.status, `${data.status.toUpperCase()}: ${message}`);
 		resultJson.textContent = JSON.stringify(data, null, 2);
 		latestDetail = data.explanation?.detailed || concise;
+		latestDetailTarget = "result";
 		repeatButton.disabled = !latestAnnouncement && !concise;
 		detailButton.disabled = !latestDetail;
 		announceResult(message);
@@ -419,6 +519,7 @@ document.addEventListener("DOMContentLoaded", () => {
 		if (!node) return;
 		rememberAnnouncement(node.spoken_quick || node.role || "Equation part", "explorer");
 		latestDetail = node.spoken_detailed || "";
+		latestDetailTarget = "explorer";
 		detailButton.disabled = !latestDetail;
 	}
 
@@ -467,12 +568,15 @@ document.addEventListener("DOMContentLoaded", () => {
 		exploreButton.disabled = true;
 
 		try {
-			const payload = { expression: expressionInput.value };
-			const tree = await fetchJson("/api/parse-expression", payload);
+			const lang = language.value;
+			const expression = expressionInput.value;
+			const tree = await fetchExplorerTree(expression, lang);
 			if (requestId !== explorerRequest) return;
 			explorerTree = tree;
+			explorerExpression = expression;
+			explorerTexts = new Map([[lang, explorerTextsOf(tree)]]);
 			setExplorerStatus("success", "Expression parsed. Explorer is ready.");
-			renderExplorer(tree);
+			renderExplorer(tree, lang);
 		} catch (error) {
 			if (requestId !== explorerRequest) return;
 			setExplorerStatus("error", `Could not explore this expression: ${error.message}`);
@@ -503,7 +607,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 	detailButton.addEventListener("click", () => {
 		if (!latestDetail) return;
-		if (explorerView && !explorerContainer.hidden) announceExplorerMessage(latestDetail);
+		if (latestDetailTarget === "explorer") announceExplorerMessage(latestDetail);
 		else announceResult(latestDetail);
 	});
 
@@ -518,42 +622,98 @@ document.addEventListener("DOMContentLoaded", () => {
 		input.addEventListener("focus", cancelSpeech);
 	});
 
-    function switchExplorerLanguage() {
-        try { localStorage.setItem("explorer-language", language.value); } catch {}
-        if (!explorerView || explorerContainer.hidden) return;
-        cancelSpeech();
-        ExplorerLanguage.localize(explorerTree, language.value);
-        explorerContainer.lang = explorerLive.lang = language.value;
-        for (const item of explorerContainer.querySelectorAll("[data-node-id]")) {
-            const node = explorerNodes.get(item.dataset.nodeId);
-            item.setAttribute("aria-label", node.spoken_quick);
-            item.querySelector(".node-name").textContent = node.spoken_quick;
-        }
-        const current = explorerNodes.get(explorerView.controller.getFocusId());
-        latestDetail = current.spoken_detailed;
-        announceExplorerMessage(language.selectedOptions[0].textContent.split(" (")[0]+". "+current.spoken_quick);
-    }
-    language.addEventListener("change", switchExplorerLanguage);
-    explorerContainer.addEventListener("keydown", event => {
-        if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
-        const code = languageKeys[event.key.toLowerCase()];
-        if (!code) return;
-        event.preventDefault();
-        if (!event.repeat) { language.value = code; switchExplorerLanguage(); }
-    });
-    explorerContainer.setAttribute("aria-keyshortcuts","E H K");
+	async function loadExplorerTexts(lang) {
+		if (!explorerTexts.has(lang)) {
+			const tree = await fetchExplorerTree(explorerExpression, lang);
+			explorerTexts.set(lang, explorerTextsOf(tree));
+		}
+		return explorerTexts.get(lang);
+	}
+
+	// Swap the text of every node in place. The keyboard module reads the text
+	// from the same node objects, so focus and navigation are untouched.
+	function applyExplorerTexts(texts) {
+		texts.forEach((text, id) => {
+			const node = explorerNodes.get(id);
+			if (!node) return;
+			Object.assign(node, text);
+			const item = explorerContainer.querySelector(`[data-node-id="${CSS.escape(id)}"]`);
+			if (!item) return;
+			item.setAttribute("aria-label", node.spoken_quick);
+			const label = item.querySelector(".node-name");
+			if (label) label.textContent = node.spoken_quick;
+		});
+	}
+
+	async function switchExplorerLanguage() {
+		const lang = language.value;
+		try { localStorage.setItem("explorer-language", lang); } catch {}
+		if (!explorerView || explorerContainer.hidden || lang === explorerLang) return;
+		const request = ++languageSwitchRequest;
+		cancelSpeech();
+		let texts;
+		try {
+			texts = await loadExplorerTexts(lang);
+		} catch (error) {
+			if (request !== languageSwitchRequest) return;
+			language.value = explorerLang;
+			setExplorerStatus("error", `Could not switch the explorer language: ${error.message}`);
+			announceExplorerMessage(`Could not switch the explorer language. ${error.message}`);
+			return;
+		}
+		if (request !== languageSwitchRequest || !explorerView || explorerContainer.hidden) return;
+		applyExplorerTexts(texts);
+		explorerLang = lang;
+		explorerContainer.lang = explorerLive.lang = lang;
+		const current = explorerNodes.get(explorerView.controller.getFocusId());
+		latestDetail = current.spoken_detailed;
+		latestDetailTarget = "explorer";
+		detailButton.disabled = !latestDetail;
+		announceExplorerMessage(ExplorerLanguage.name(lang) + ". " + current.spoken_quick);
+	}
+	language.addEventListener("change", switchExplorerLanguage);
+	// E, H and K switch language while a part of the equation has focus.
+	explorerContainer.addEventListener("keydown", (event) => {
+		if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
+		const code = ExplorerLanguage.languageForKey(event.key);
+		if (!code) return;
+		event.preventDefault();
+		if (!event.repeat && code !== language.value) {
+			language.value = code;
+			switchExplorerLanguage();
+		}
+	});
+	explorerContainer.setAttribute("aria-keyshortcuts", "E H K");
     explorerContainer.addEventListener("focusin", selectedNodeFocused);
 	new window.MutationObserver(() => {
 		const text = explorerLive.textContent.trim();
 		if (text) rememberAnnouncement(text, "explorer");
 	}).observe(explorerLive, { childList: true, characterData: true, subtree: true });
 
-    document.addEventListener("keydown", event => {
-        if (event.defaultPrevented || event.repeat || event.isComposing || event.ctrlKey || event.altKey || event.metaKey) return;
-        if (event.key.toLowerCase() !== "x" || event.target.isContentEditable || event.target.closest?.("input, textarea, select, [role=textbox]")) return;
-        event.preventDefault();
-        if (!exploreButton.disabled) explorerForm.requestSubmit(exploreButton);
-    });
+	// X opens the explorer from outside a text box (docs/explorer_audit.md D1).
+	// It is ignored inside the explorer, works on the language menu, and can be
+	// turned off (WCAG 2.1.4).
+	function updateShortcutHint() {
+		const on = shortcutToggle.checked;
+		exploreButton.textContent = on ? "Explore (X)" : "Explore";
+		if (on) exploreButton.setAttribute("aria-keyshortcuts", "X");
+		else exploreButton.removeAttribute("aria-keyshortcuts");
+	}
+	shortcutToggle.addEventListener("change", () => {
+		try { localStorage.setItem("explore-shortcut", shortcutToggle.checked ? "on" : "off"); } catch {}
+		updateShortcutHint();
+	});
+	updateShortcutHint();
+	document.addEventListener("keydown", (event) => {
+		const opens = ExplorerPage.isExploreShortcut(event, {
+			enabled: shortcutToggle.checked,
+			explorer: explorerContainer,
+			allow: [language],
+		});
+		if (!opens) return;
+		event.preventDefault();
+		if (!exploreButton.disabled) explorerForm.requestSubmit(exploreButton);
+	});
     try {
         const mode = localStorage.getItem("announcement-mode");
         if (mode === "speech" || mode === "screen-reader") document.querySelector('input[name="announcement-mode"][value="'+mode+'"]').checked = true;

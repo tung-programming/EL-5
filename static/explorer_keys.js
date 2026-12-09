@@ -241,6 +241,10 @@
         moved: false,
         exit: false,
         announce: null, // text for the live region / page speech
+        // {id, name} for a fixed message (boundary, help, exit, missing text), so the
+        // page can translate it by id instead of by its English wording. null when
+        // the announcement is the node's own text (already in the explorer language).
+        announceKey: null,
         focusText: null, // text of the newly focused node (spoken by focus, see header)
         focusId: focusId,
         selection: null,
@@ -261,6 +265,7 @@
         moved: false,
         exit: false,
         announce: null,
+        announceKey: null,
         focusText: null,
         focusId: focusId,
         selection: selection(),
@@ -276,6 +281,7 @@
         moved: false,
         exit: false,
         announce: null,
+        announceKey: null,
         focusText: null,
         focusId: focusId,
         selection: selection(),
@@ -292,16 +298,23 @@
       });
     }
 
-    function stay(action, message) {
-      return result({ action: action, announce: message });
+    function stay(action, message, key) {
+      return result({ action: action, announce: message, announceKey: key || null });
+    }
+
+    function fixed(id, node) {
+      return node === undefined ? { id: id } : { id: id, name: nameOf(node) };
     }
 
     function sibling(action, offset) {
       var e = entry();
-      if (e.parent === null || e.siblingCount === 1) return stay(action, MSG.ONLY);
+      if (e.parent === null || e.siblingCount === 1) return stay(action, MSG.ONLY, fixed("ONLY"));
       var siblings = index.get(e.parent.id).children;
       var target = siblings[e.index + offset];
-      if (!target) return stay(action, offset < 0 ? MSG.FIRST : MSG.LAST);
+      if (!target) {
+        var edge = offset < 0 ? "FIRST" : "LAST";
+        return stay(action, MSG[edge], fixed(edge));
+      }
       return moveTo(index.get(target.id), action);
     }
 
@@ -310,11 +323,11 @@
       switch (action) {
         case "parent":
           return e.parent === null
-            ? stay(action, MSG.NO_PARENT)
+            ? stay(action, MSG.NO_PARENT, fixed("NO_PARENT"))
             : moveTo(index.get(e.parent.id), action);
         case "firstChild":
           return e.children.length === 0
-            ? stay(action, nameOf(e.node) + " has nothing inside it.")
+            ? stay(action, nameOf(e.node) + " has nothing inside it.", fixed("LEAF", e.node))
             : moveTo(index.get(e.children[0].id), action);
         case "previousSibling":
           return sibling(action, -1);
@@ -322,22 +335,28 @@
           return sibling(action, 1);
         case "root":
           return focusId === rootNode.id
-            ? stay(action, MSG.AT_ROOT)
+            ? stay(action, MSG.AT_ROOT, fixed("AT_ROOT"))
             : moveTo(index.get(rootNode.id), action);
         case "quick":
           return stay(action, nameOf(e.node));
         case "detailed":
-          return stay(action, text(e.node, "spoken_detailed") || missing("detailed explanation", e.node));
+          return text(e.node, "spoken_detailed")
+            ? stay(action, text(e.node, "spoken_detailed"))
+            : stay(action, missing("detailed explanation", e.node), fixed("MISSING_DETAILED", e.node));
         case "context":
-          return stay(action, text(e.node, "spoken_context") || missing("context", e.node));
+          return text(e.node, "spoken_context")
+            ? stay(action, text(e.node, "spoken_context"))
+            : stay(action, missing("context", e.node), fixed("MISSING_CONTEXT", e.node));
         case "readAll":
           // Reads the root's detailed text: its quick text is only "Equation".
-          return stay(action, text(rootNode, "spoken_detailed") || missing("detailed explanation", rootNode));
+          return text(rootNode, "spoken_detailed")
+            ? stay(action, text(rootNode, "spoken_detailed"))
+            : stay(action, missing("detailed explanation", rootNode), fixed("MISSING_DETAILED", rootNode));
         case "help":
-          return stay(action, HELP_TEXT);
+          return stay(action, HELP_TEXT, fixed("HELP"));
         case "exit":
           open = false;
-          return result({ action: action, exit: true, announce: MSG.LEFT });
+          return result({ action: action, exit: true, announce: MSG.LEFT, announceKey: fixed("LEFT") });
         default:
           return unhandled();
       }
@@ -442,6 +461,11 @@
    *   liveRegion    an existing aria-live element (not removed on destroy)
    *   helpPanel     an existing element to hold the visible key list (not removed on destroy)
    *   schedule(fn)  defaults to setTimeout(fn, 50); lets tests run synchronously
+   *   localizeAnnouncement(text, key)  optional; returns the text to speak. `key`
+   *                 is the result's announceKey ({id, name}) or null.
+   *   openingText() optional; replaces the opening announcement
+   *   extraHelpItems [[key, what it does], ...] the page's own keys, appended to
+   *                 the visible key list (the page speaks them through HELP)
    *
    * The container must be attached to the DOM and visible when open() is called,
    * and (unless both liveRegion and helpPanel are supplied) must have a parentNode,
@@ -551,7 +575,7 @@
     }
     help.hidden = true;
     var helpList = doc.createElement("ul");
-    HELP_ITEMS.forEach(function (pair) {
+    HELP_ITEMS.concat(options.extraHelpItems || []).forEach(function (pair) {
       var item = doc.createElement("li");
       item.textContent = pair[0] + ": " + pair[1] + ".";
       helpList.appendChild(item);
@@ -568,8 +592,8 @@
     }
 
     // Exactly one channel per announcement.
-    function say(t) {
-      if (options.localizeAnnouncement) t = options.localizeAnnouncement(t);
+    function say(t, key) {
+      if (options.localizeAnnouncement) t = options.localizeAnnouncement(t, key || null);
       if (!t || destroyed) return;
       if (mode === "speech") {
         try {
@@ -614,7 +638,7 @@
         // In screen-reader mode the focus event is what gets spoken.
         if (mode === "speech") say(res.focusText);
       }
-      if (res.announce) say(res.announce);
+      if (res.announce) say(res.announce, res.announceKey);
       if (res.exit) {
         leaveTabOrder(); // a closed tree must not be a Tab stop
         options.onExit();

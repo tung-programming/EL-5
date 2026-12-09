@@ -37,3 +37,7 @@ Use the following IDs from `tests/cases.csv`. Read both explanation levels and c
 | Factorisation and powers | M3_019, M3_031 |
 | Missing, additional or excluded solution | M3_024, M3_025, M3_027 |
 | Unknown verdict, missed side and wrong inverse | M3_032, M3_034, M3_035 |
+
+## Explorer wording
+
+The explorer's Hindi and Kannada text is in the `_HI` and `_KN` tables of `engine/explore_i18n.py`; the keyboard messages (help, boundaries) are in `static/explorer_language.js`. The full output for 12 equations is in `tests/golden/explorer_hi.json` and `tests/golden/explorer_kn.json`: review those, change the tables, then regenerate with `EXPLORER_GOLDEN_UPDATE=1 python -m pytest tests/test_explore_i18n.py` and review the diff. Terms to confirm first: धन / घटा for plus and minus, अचर पद, गुणक, ಚರಾಕ್ಷರ, ಕೂಡಿಸು / ಕಳೆ for plus and minus, ಸ್ಥಿರ ಪದ, and the "ಎಂಬುದರಿಂದ" construction used to avoid case endings on digits.
