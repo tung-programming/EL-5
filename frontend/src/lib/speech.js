@@ -96,6 +96,45 @@ function voiceUnavailable(target, lang, detail = "") {
   note({ target, error: true, key: "voiceMissing", values: { lang, detail } });
 }
 
+// ---- Recorded clips (the welcome) ---------------------------------------------
+
+/** Play recorded MP3s shipped with the page one after another, on the same
+ *  channel as all other speech, so any new announcement or cancel stops the
+ *  whole sequence. No server call.
+ *  Returns { started, active, cancelled }: `started` resolves true once the
+ *  first clip plays, false if it did not (autoplay blocked, or cancelled
+ *  first); `active()` is true while the sequence is still playing;
+ *  `cancelled()` is true once other speech or a cancel has replaced it. */
+export function playRecordings(urls) {
+  cancelSpeech();
+  const token = speechToken;
+  let finished = false;
+  let resolveStarted;
+  const started = new Promise((resolve) => {
+    resolveStarted = resolve;
+  });
+  const next = (i) => {
+    if (token !== speechToken || i >= urls.length) {
+      finished = true;
+      return;
+    }
+    const audio = new Audio(urls[i]);
+    serverAudio = audio;
+    audio.playbackRate = rate;
+    audio.addEventListener("ended", () => next(i + 1), { once: true });
+    audio.play().then(
+      () => resolveStarted(true),
+      () => {
+        if (serverAudio === audio) serverAudio = null;
+        finished = true;
+        resolveStarted(false);
+      },
+    );
+  };
+  next(0);
+  return { started, active: () => !finished && token === speechToken, cancelled: () => token !== speechToken };
+}
+
 // ---- Explorer text, language names and short messages ----------------------
 
 /** Speak `text` in `lang`. A local voice first; Sarvam for hi/kn without one. */
