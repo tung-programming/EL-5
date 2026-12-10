@@ -1,9 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import TopBar from "./components/TopBar.jsx";
+import KeyHelp from "./components/KeyHelp.jsx";
 import CheckerView from "./views/CheckerView.jsx";
 import ExplorerView from "./views/ExplorerView.jsx";
+import { helpSpeech } from "./lib/keyHelp.js";
+import { HELP_AUDIO } from "./lib/recordings.js";
+import { startWelcome } from "./lib/welcome.js";
 import { createRing } from "./lib/languageRing.js";
-import { cancelSpeech, onNote, setRate, speak, writeLive } from "./lib/speech.js";
+import { cancelSpeech, onNote, playRecordings, setRate, speak, writeLive } from "./lib/speech.js";
 import { noteText } from "./lib/uiText.js";
 
 const TAB_KEYS = { q: "checker", e: "explorer" };
@@ -46,6 +50,7 @@ export default function App() {
   const [mode, setMode] = useState(() => (load("announcement-mode", "speech") === "screen-reader" ? "screen-reader" : "speech"));
   const [rate, setRateState] = useState(() => Number(load("speech-rate", "1")) || 1);
   const [notes, setNotes] = useState({});
+  const [helpOpen, setHelpOpen] = useState(false);
   const appLive = useRef(null);
 
   useEffect(() => {
@@ -61,6 +66,14 @@ export default function App() {
     document.documentElement.lang = language.code;
     save("app-language", language.code);
   }, [language]);
+
+  // The recorded welcome, once per session, in the language and mode in use
+  // when it actually plays (lib/welcome.js guards against repeats).
+  const welcomeState = useRef(null);
+  welcomeState.current = { lang: language.code, mode };
+  useEffect(() => {
+    startWelcome(() => ({ ...welcomeState.current, liveRegion: appLive.current }));
+  }, []);
 
   const openTab = useCallback((id) => {
     setTab(id);
@@ -86,10 +99,46 @@ export default function App() {
     cancelSpeech();
   }, []);
 
-  // Q, E and L work everywhere, inside text boxes too: equations only use the
-  // letter x, so these letters are never part of what a student types.
+  // ? shows every key and plays the list's recording (no Sarvam call), or
+  // hands the same text to the screen reader, in the page's language.
+  // Pressing ? again starts it over; Escape stops it.
+  const showHelp = useCallback(() => {
+    setHelpOpen(true);
+    const lang = language.code;
+    if (mode !== "speech") {
+      writeLive(appLive.current, helpSpeech(lang), lang);
+      return;
+    }
+    const help = playRecordings([HELP_AUDIO[lang]]);
+    help.started.then((ok) => {
+      // Only if the browser refused the file (not if L, Escape … stopped it
+      // first): read the same text with the usual voice instead.
+      if (!ok && !help.cancelled()) speak(helpSpeech(lang), lang, "app");
+    });
+  }, [language, mode]);
+
+  const closeHelp = useCallback(() => {
+    setHelpOpen(false);
+    cancelSpeech();
+    setFocusRequest((n) => n + 1); // back to the open view's box
+  }, []);
+
+  // Q, E, L and ? work everywhere, inside text boxes too: equations only use
+  // the letter x and never ?, so these keys are never part of what a student
+  // types. Inside the explorer tree, ? is the tree's own key (it handles the
+  // key first and marks it defaultPrevented), so the tree's list is read there.
   useEffect(() => {
     function onKey(event) {
+      if (event.key === "Escape" && helpOpen) {
+        setHelpOpen(false);
+        // An Escape the explorer already used (leaving the tree) only closes
+        // the list, so its "left the explorer" message is still spoken.
+        if (!event.defaultPrevented) {
+          event.preventDefault();
+          cancelSpeech();
+        }
+        return;
+      }
       if (event.defaultPrevented || event.repeat || event.isComposing) return;
       if (event.ctrlKey || event.metaKey || event.altKey) return;
       const k = typeof event.key === "string" ? event.key.toLowerCase() : "";
@@ -99,11 +148,14 @@ export default function App() {
       } else if (k === "l") {
         event.preventDefault();
         nextLanguage();
+      } else if (k === "?") {
+        event.preventDefault();
+        showHelp();
       }
     }
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [openTab, nextLanguage]);
+  }, [openTab, nextLanguage, showHelp, helpOpen]);
 
   useEffect(() => {
     const onHash = () => setTab(tabFromHash());
@@ -125,6 +177,7 @@ export default function App() {
         onToggleMode={toggleMode}
       />
       <div ref={appLive} className="sr-only" aria-live={mode === "screen-reader" ? "assertive" : "off"} aria-atomic="true" />
+      {helpOpen ? <KeyHelp lang={language.code} onClose={closeHelp} /> : null}
       {notes.app?.error ? (
         <p className="app-note" role="status" lang={language.code}>
           {noteText(language.code, notes.app)}

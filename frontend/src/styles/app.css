@@ -560,20 +560,23 @@
   margin-top: var(--space-6);
 }
 
-.key-guide dl {
+.key-guide dl,
+.key-help dl {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
   gap: var(--space-2) var(--space-4);
   margin: 0;
 }
 
-.key-guide dl > div {
+.key-guide dl > div,
+.key-help dl > div {
   display: flex;
   align-items: center;
   gap: var(--space-2);
 }
 
-.key-guide dt {
+.key-guide dt,
+.key-help dt {
   min-width: 5.5rem;
   padding: 0.25rem var(--space-1);
   border: 3px solid var(--ink);
@@ -583,8 +586,45 @@
   font-weight: 700;
 }
 
-.key-guide dd {
+.key-guide dd,
+.key-help dd {
   margin: 0;
+}
+
+/* The ? key's list of every key, under the top bar. */
+.key-help {
+  max-width: var(--measure);
+  margin: var(--space-3) auto 0;
+  padding: var(--space-3) var(--space-4);
+  background: var(--enamel-soft);
+  border-radius: var(--radius);
+}
+
+.key-help-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.key-help h2 {
+  font-size: var(--text-xl);
+  margin: 0;
+}
+
+.key-help-hint {
+  margin: var(--space-1) 0 var(--space-3);
+  color: var(--ink-soft);
+}
+
+.key-help-group + .key-help-group {
+  margin-top: var(--space-3);
+}
+
+.key-help h3 {
+  font-size: var(--text);
+  margin-bottom: var(--space-2);
 }
 
 /* ---- Narrow screens and high zoom ------------------------------------------ */
