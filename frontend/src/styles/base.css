@@ -1,0 +1,100 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scrollbar-color: var(--ink) var(--enamel-soft);
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 100%; /* respects the student's own browser text size */
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: 9rem;
+}
+
+body {
+  margin: 0;
+  font-size: var(--text);
+  line-height: 1.5;
+  caret-color: var(--ink);
+}
+
+h1,
+h2,
+h3,
+p,
+ol,
+ul {
+  margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+::selection {
+  background: var(--ink);
+  color: var(--enamel);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+/* One focus look everywhere: a thick black ring with an enamel halo. It is
+   never removed, only restyled on the black bar. */
+:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 4px;
+  box-shadow: var(--focus-halo);
+}
+
+/* Inputs show the ring on any focus, even from a script, so the student
+   always sees where the cursor went. */
+input:focus {
+  outline: var(--focus-ring);
+  outline-offset: 4px;
+  box-shadow: var(--focus-halo);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Hindi and Kannada letters come from the Noto faces already in --font
+   (Atkinson has no Indic glyphs), while Latin text in those pages keeps
+   Atkinson. They only need more line height for their tall marks. */
+:lang(hi),
+:lang(kn) {
+  line-height: 1.6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

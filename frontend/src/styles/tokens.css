@@ -1,0 +1,47 @@
+/* Station Nameboard: enamel-yellow plates and black lettering on a white
+   ground, read from across the platform. Every text pair below is AAA (7:1+). */
+:root {
+  --ground: #ffffff;
+  --enamel: #ffd400;         /* plates: equation boards, active tab, language plate */
+  --enamel-soft: #fff4b8;    /* quiet plate: history, hints on yellow */
+  --ink: #000000;            /* lettering: 21:1 on white, 14.7:1 on enamel */
+  --ink-soft: #3d3d3d;       /* secondary text on white: 10.9:1 */
+  --ink-on-soft: #4a3b00;    /* secondary text on enamel-soft: 9.9:1 */
+  --bar: #000000;
+  --bar-ink: #ffffff;
+  --bar-muted: #d9d9d9;      /* 14.9:1 on black */
+  --correct: #0a5c2f;        /* 8.1:1 on white */
+  --correct-soft: #e9f5ee;
+  --wrong: #8a0016;          /* 10:1 on white */
+  --wrong-soft: #fdecee;
+
+  --font: "Atkinson Hyperlegible", "Noto Sans Devanagari", "Noto Sans Kannada", system-ui, sans-serif;
+  /* Equations are the station name on each board: the heaviest lettering on
+     the page, in the same legible face, tracked open a touch. */
+  --font-maths: "Atkinson Hyperlegible", system-ui, sans-serif;
+  --maths-weight: 700;
+  --maths-tracking: 0.03em;
+
+  /* Fixed rem scale, 1.25 steps from a 24px body. */
+  --text-sm: 1.25rem;   /* 20px: the smallest text anywhere */
+  --text: 1.5rem;       /* 24px body */
+  --text-lg: 1.875rem;  /* 30px labels, buttons, results */
+  --text-xl: 2.375rem;  /* 38px */
+  --text-maths: 2.75rem;/* 44px equations */
+  --text-h1: 3.25rem;   /* 52px */
+
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2rem;
+  --space-5: 3rem;
+  --space-6: 4rem;
+
+  --plate-border: 6px;
+  --radius: 10px;
+  --control-height: 5rem;    /* 80px: buttons and fields */
+  --measure: 70rem;
+
+  --focus-ring: 6px solid var(--ink);
+  --focus-halo: 0 0 0 14px var(--enamel), 0 0 0 18px var(--ink);
+}

@@ -23,7 +23,29 @@ $result.status
 $result.explanation.concise
 ```
 
-Expect `invalid` and an explanation that says 14 minus 5 is 9. Replacing `3x=10` with `3x=9` gives `valid`. With Node.js installed, run the explorer's browser-side tests using `node --test tests/js/`.
+Expect `invalid` and an explanation that says 14 minus 5 is 9. Replacing `3x=10` with `3x=9` gives `valid`. With Node.js 22 or later installed, run the browser-side tests using `node --test tests/js/*.test.js`.
+
+## The page (React, in `frontend/`)
+
+The page is a React app built with Vite. Build it once, and FastAPI serves it at `/`. Without a build, `/` shows a short note asking for one. `static/` holds only the shared browser modules the page loads (explorer keys and messages), which `tests/js/` also tests.
+
+```powershell
+cd frontend
+npm install
+npm run build      # writes frontend/dist, served by app.py
+npm run dev        # or: live reload on http://localhost:5173, with /api sent to port 8000
+```
+
+Keys, which work everywhere, even while typing in an equation box:
+
+| Key | Action |
+|---|---|
+| `Q` | Step Checker. The cursor goes straight into the equation box |
+| `E` | Explorer. The cursor goes into the equation box |
+| `L` | Next language: English → हिन्दी → ಕನ್ನಡ → English. The name is read aloud |
+| Tab | Next box or button |
+| Return | Check the step / explore the equation |
+| ↑ / ↓ | Inside the explorer: previous / next part, in reading order |
 
 The multilingual experiment runs separately from the web app. For the Sarvam setup, offline English baseline, paid measurements and pronunciation samples, see [Multilingual experiment](docs/i18n_spike.md).
 

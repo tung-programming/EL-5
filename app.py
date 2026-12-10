@@ -11,7 +11,7 @@ from typing import Any
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, HTMLResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from engine.check_speech import router as check_speech_router
@@ -30,6 +30,9 @@ from engine.verifier import verify_step
 
 BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
+# The React page (frontend/, built with Vite into frontend/dist). static/ holds
+# only the shared browser modules the page loads (explorer keys and messages).
+FRONTEND_DIST = BASE_DIR / "frontend" / "dist"
 
 
 app = FastAPI(
@@ -52,6 +55,22 @@ app.add_middleware(
 
 
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+if (FRONTEND_DIST / "assets").is_dir():
+	app.mount("/assets", StaticFiles(directory=str(FRONTEND_DIST / "assets")), name="assets")
+
+
+_NOT_BUILT = (
+	"<!DOCTYPE html><html lang=\"en\"><title>Algebra Studio</title>"
+	"<p style=\"font: 1.5rem/1.5 system-ui; margin: 2rem\">The page has not been built yet. "
+	"In the frontend folder run <code>npm install</code> and <code>npm run build</code>, then refresh.</p></html>"
+)
+
+
+def _index_page() -> Response:
+	built = FRONTEND_DIST / "index.html"
+	if built.is_file():
+		return FileResponse(built)
+	return HTMLResponse(_NOT_BUILT, status_code=503)
 
 
 def _add_group_quick_text(explorer_node: dict[str, Any], ast_node: Any) -> None:
@@ -214,10 +233,10 @@ async def parse_expression(request: Request) -> dict[str, Any]:
 
 
 @app.get("/")
-async def index() -> FileResponse:
-	return FileResponse(STATIC_DIR / "index.html")
+async def index() -> Response:
+	return _index_page()
 
 
 @app.get("/index.html")
-async def index_html() -> FileResponse:
-	return FileResponse(STATIC_DIR / "index.html")
+async def index_html() -> Response:
+	return _index_page()

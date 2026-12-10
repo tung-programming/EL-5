@@ -7,7 +7,7 @@ const EL = require("../../static/explorer_language.js");
 const EK = require("../../static/explorer_keys.js");
 const trees = require("./explorer_trees.json");
 
-const FIXED_IDS = ["HELP", "NO_PARENT", "FIRST", "LAST", "ONLY", "AT_ROOT", "LEFT", "LEAF",
+const FIXED_IDS = ["HELP", "NO_PARENT", "AT_ROOT", "START", "END", "LEFT", "LEAF",
   "MISSING_DETAILED", "MISSING_CONTEXT"];
 const SCRIPT = { "hi-IN": /[ऀ-ॿ]/, "kn-IN": /[ಀ-೿]/ };
 const key = (k, extra) => Object.assign({ key: k }, extra || {});
@@ -29,48 +29,39 @@ test("Every fixed message of the keyboard module carries an id", () => {
   const c = EK.createController(tree);
   const seen = {};
   const press = (k) => { const r = c.handleKey(key(k)); if (r.announceKey) seen[r.announceKey.id] = r; return r; };
-  press("ArrowUp"); press("Home"); press("?");
-  press("ArrowDown"); press("ArrowLeft"); // Left side: the first part
-  press("ArrowRight"); press("ArrowRight"); // Right side: the last part
-  press("ArrowDown"); // the right side 14 has nothing inside it
-  press("ArrowLeft"); press("ArrowDown"); press("ArrowRight"); press("c"); // 5: no context
+  press("ArrowUp"); press("Home"); press("?"); // Up on the whole equation: the start
+  press("ArrowUp"); press("ArrowDown"); press("ArrowDown"); press("ArrowDown"); press("ArrowDown");
+  press("ArrowDown"); press("c"); // the constant 5 (reading order: 3x+5, 3x, 3, x, 5): no context
+  press("ArrowDown"); press("ArrowDown"); // the right side 14 is the last part of the equation
   press("Escape");
-  for (const id of ["NO_PARENT", "AT_ROOT", "HELP", "FIRST", "LAST", "LEAF", "MISSING_CONTEXT", "LEFT"]) {
+  for (const id of ["START", "AT_ROOT", "HELP", "END", "MISSING_CONTEXT", "LEFT"]) {
     assert.ok(seen[id], id);
   }
-  assert.equal(seen.LEAF.announceKey.name, "Right side");
   // The node's own text has no id: it is already in the explorer language.
   const own = EK.createController(structuredClone(trees["3x+5=14"])).handleKey(key("i"));
   assert.equal(own.announceKey, null);
 });
 
 test("Fixed messages are translated by id, not by their English wording", () => {
-  assert.equal(EL.announce("hi-IN", "anything", { id: "FIRST" }), EL.message("hi-IN", "FIRST"));
+  assert.equal(EL.announce("hi-IN", "anything", { id: "END" }), EL.message("hi-IN", "END"));
   assert.equal(EL.announce("kn-IN", "Right side has nothing inside it.", { id: "LEAF", name: "ಬಲಭಾಗ 14" }),
     "ಬಲಭಾಗ 14 ಒಳಗೆ ಬೇರೆ ಯಾವುದೇ ಭಾಗ ಇಲ್ಲ.");
   // the node's own text passes through unchanged
   assert.equal(EL.announce("hi-IN", "गुणांक 3", null), "गुणांक 3");
   // English keeps the module's wording and adds the language keys to the help
-  assert.equal(EL.announce("en-IN", "This is the first part at this level.", { id: "FIRST" }),
-    "This is the first part at this level.");
-  assert.ok(EL.announce("en-IN", EK.HELP_TEXT, { id: "HELP" }).endsWith("E: English. H: Hindi. K: Kannada."));
+  assert.equal(EL.announce("en-IN", "This is the last part of the equation.", { id: "END" }),
+    "This is the last part of the equation.");
+  assert.ok(EL.announce("en-IN", EK.HELP_TEXT, { id: "HELP" }).endsWith("E: go to the explorer."));
   // an unknown id falls back to the English text instead of going silent
   assert.equal(EL.announce("hi-IN", "Some new message.", { id: "NOT_TRANSLATED_YET" }), "Some new message.");
 });
 
-test("E, H and K map to the three languages; other keys do not", () => {
-  assert.equal(EL.languageForKey("e"), "en-IN");
-  assert.equal(EL.languageForKey("H"), "hi-IN");
-  assert.equal(EL.languageForKey("k"), "kn-IN");
-  for (const k of ["x", "i", "c", "r", "Enter", "", null]) assert.equal(EL.languageForKey(k), null);
-});
-
-test("The help in every language names the language keys", () => {
+test("The help in every language names the app keys", () => {
   for (const lang of ["hi-IN", "kn-IN"]) {
     const help = EL.announce(lang, EK.HELP_TEXT, { id: "HELP" });
-    for (const k of ["E", "H", "K", "I", "C", "R", "Escape"]) assert.ok(help.includes(k), lang + " " + k);
+    for (const k of ["L", "Q", "E", "I", "C", "R", "Escape"]) assert.ok(help.includes(k), lang + " " + k);
   }
-  assert.deepEqual(EL.EXTRA_HELP.map((p) => p[0]), ["E", "H", "K"]);
+  assert.deepEqual(EL.EXTRA_HELP.map((p) => p[0]), ["L", "Q", "E"]);
 });
 
 test("The Hindi and Kannada opening reads the whole equation, then how to start", () => {
@@ -93,7 +84,7 @@ test("The visible key list of a view includes the page's language keys", () => {
   });
   const items = view.helpPanel.children[0].children.map((li) => li.textContent);
   assert.equal(items.length, EK.HELP_ITEMS.length + 3);
-  assert.equal(items[items.length - 1], "K: switch the explorer to Kannada.");
+  assert.equal(items[items.length - 1], "E: go to the explorer.");
 });
 
 test("A view passes the message id to the page's localizer", () => {
@@ -106,6 +97,6 @@ test("A view passes the message id to the page's localizer", () => {
   });
   view.open();
   container.dispatch("keydown", { key: "ArrowUp" });
-  assert.deepEqual(calls, [null, "NO_PARENT"]);
-  assert.equal(view.liveRegion.textContent, EL.message("kn-IN", "NO_PARENT"));
+  assert.deepEqual(calls, [null, "START"]);
+  assert.equal(view.liveRegion.textContent, EL.message("kn-IN", "START"));
 });

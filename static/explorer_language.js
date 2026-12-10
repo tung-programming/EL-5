@@ -12,30 +12,29 @@
   "use strict";
 
   var LANGUAGES = ["en-IN", "hi-IN", "kn-IN"];
-  var KEYS = { e: "en-IN", h: "hi-IN", k: "kn-IN" };
 
   // The page's own keys, appended to the visible key list of the explorer.
+  // They work everywhere in the app, including inside the tree.
   var EXTRA_HELP = [
-    ["E", "switch the explorer to English"],
-    ["H", "switch the explorer to Hindi"],
-    ["K", "switch the explorer to Kannada"],
+    ["L", "change the language and hear its name"],
+    ["Q", "go to the step checker"],
+    ["E", "go to the explorer"],
   ];
 
   var packs = {
     "en-IN": {
       NAME: "English",
-      LANGUAGE_KEYS: "E: English. H: Hindi. K: Kannada.",
+      LANGUAGE_KEYS: "L: change the language. Q: go to the step checker. E: go to the explorer.",
     },
     "hi-IN": {
       NAME: "हिन्दी",
       OPEN: "समीकरण अन्वेषक।",
-      GUIDE: "बायाँ पक्ष सुनने के लिए नीचे का तीर दबाएँ, फिर दायाँ पक्ष सुनने के लिए दायाँ तीर। चुने हुए भाग की व्याख्या के लिए I दबाएँ, और सभी कुंजियों के लिए प्रश्नचिह्न।",
-      HELP: "समीकरण अन्वेषक की कुंजियाँ। ऊपर का तीर: बड़ा भाग। नीचे का तीर: अंदर का पहला भाग। बायाँ और दायाँ तीर: पिछला और अगला भाग। स्पेस: यह भाग सुनें। I: विस्तृत व्याख्या। C: यह भाग बाकी समीकरण से कैसे जुड़ा है। R: पूरा समीकरण फिर से। Home: पूरे समीकरण पर लौटें। प्रश्नचिह्न: ये कुंजियाँ फिर से। Escape: अन्वेषक से बाहर। E अंग्रेज़ी, H हिन्दी, K कन्नड़।",
+      GUIDE: "हर भाग बारी-बारी से सुनने के लिए नीचे का तीर दबाएँ, और पीछे जाने के लिए ऊपर का तीर। चुने हुए भाग की व्याख्या के लिए I दबाएँ, और सभी कुंजियों के लिए प्रश्नचिह्न।",
+      HELP: "समीकरण अन्वेषक की कुंजियाँ। ऊपर का तीर: पढ़ने के क्रम में पिछला भाग। नीचे का तीर: पढ़ने के क्रम में अगला भाग। स्पेस: यह भाग सुनें। I: विस्तृत व्याख्या। C: यह भाग बाकी समीकरण से कैसे जुड़ा है। R: पूरा समीकरण फिर से। Home: पूरे समीकरण पर लौटें। प्रश्नचिह्न: ये कुंजियाँ फिर से। Escape: अन्वेषक से बाहर। L: भाषा बदलें। Q: चरण जाँचक। E: अन्वेषक।",
       NO_PARENT: "यह पूरा समीकरण है। इससे बड़ा कोई भाग नहीं है।",
-      FIRST: "यह इस स्तर का पहला भाग है।",
-      LAST: "यह इस स्तर का अंतिम भाग है।",
-      ONLY: "यह इस स्तर का एकमात्र भाग है।",
       AT_ROOT: "आप पहले से पूरे समीकरण पर हैं।",
+      START: "यह पूरा समीकरण है, पहला भाग।",
+      END: "यह समीकरण का अंतिम भाग है।",
       LEFT: "अन्वेषक बंद हुआ।",
       LEAF: "{name} के अंदर कोई और भाग नहीं है।",
       MISSING_DETAILED: "{name} की कोई विस्तृत व्याख्या नहीं है।",
@@ -44,13 +43,12 @@
     "kn-IN": {
       NAME: "ಕನ್ನಡ",
       OPEN: "ಸಮೀಕರಣ ಅನ್ವೇಷಕ.",
-      GUIDE: "ಎಡಭಾಗ ಕೇಳಲು ಕೆಳಗಿನ ಬಾಣ ಒತ್ತಿ, ನಂತರ ಬಲಭಾಗಕ್ಕೆ ಬಲ ಬಾಣ ಒತ್ತಿ. ಆಯ್ದ ಭಾಗದ ವಿವರಣೆಗೆ I ಒತ್ತಿ; ಎಲ್ಲಾ ಕೀಲಿಗಳಿಗೆ ಪ್ರಶ್ನಾರ್ಥಕ ಚಿಹ್ನೆ ಒತ್ತಿ.",
-      HELP: "ಸಮೀಕರಣ ಅನ್ವೇಷಕದ ಕೀಲಿಗಳು. ಮೇಲಿನ ಬಾಣ: ದೊಡ್ಡ ಭಾಗ. ಕೆಳಗಿನ ಬಾಣ: ಒಳಗಿನ ಮೊದಲ ಭಾಗ. ಎಡ ಮತ್ತು ಬಲ ಬಾಣ: ಹಿಂದಿನ ಮತ್ತು ಮುಂದಿನ ಭಾಗ. ಸ್ಪೇಸ್: ಈ ಭಾಗವನ್ನು ಕೇಳಿ. I: ವಿವರವಾದ ವಿವರಣೆ. C: ಈ ಭಾಗ ಉಳಿದ ಸಮೀಕರಣದೊಂದಿಗೆ ಹೇಗೆ ಸೇರಿದೆ. R: ಸಂಪೂರ್ಣ ಸಮೀಕರಣ ಮತ್ತೆ. Home: ಸಂಪೂರ್ಣ ಸಮೀಕರಣಕ್ಕೆ ಹಿಂತಿರುಗಿ. ಪ್ರಶ್ನಾರ್ಥಕ ಚಿಹ್ನೆ: ಈ ಕೀಲಿಗಳು ಮತ್ತೆ. Escape: ಅನ್ವೇಷಕದಿಂದ ಹೊರಗೆ. E ಇಂಗ್ಲಿಷ್, H ಹಿಂದಿ, K ಕನ್ನಡ.",
+      GUIDE: "ಪ್ರತಿ ಭಾಗವನ್ನು ಕ್ರಮವಾಗಿ ಕೇಳಲು ಕೆಳಗಿನ ಬಾಣ ಒತ್ತಿ, ಹಿಂದೆ ಹೋಗಲು ಮೇಲಿನ ಬಾಣ ಒತ್ತಿ. ಆಯ್ದ ಭಾಗದ ವಿವರಣೆಗೆ I ಒತ್ತಿ; ಎಲ್ಲಾ ಕೀಲಿಗಳಿಗೆ ಪ್ರಶ್ನಾರ್ಥಕ ಚಿಹ್ನೆ ಒತ್ತಿ.",
+      HELP: "ಸಮೀಕರಣ ಅನ್ವೇಷಕದ ಕೀಲಿಗಳು. ಮೇಲಿನ ಬಾಣ: ಓದುವ ಕ್ರಮದಲ್ಲಿ ಹಿಂದಿನ ಭಾಗ. ಕೆಳಗಿನ ಬಾಣ: ಓದುವ ಕ್ರಮದಲ್ಲಿ ಮುಂದಿನ ಭಾಗ. ಸ್ಪೇಸ್: ಈ ಭಾಗವನ್ನು ಕೇಳಿ. I: ವಿವರವಾದ ವಿವರಣೆ. C: ಈ ಭಾಗ ಉಳಿದ ಸಮೀಕರಣದೊಂದಿಗೆ ಹೇಗೆ ಸೇರಿದೆ. R: ಸಂಪೂರ್ಣ ಸಮೀಕರಣ ಮತ್ತೆ. Home: ಸಂಪೂರ್ಣ ಸಮೀಕರಣಕ್ಕೆ ಹಿಂತಿರುಗಿ. ಪ್ರಶ್ನಾರ್ಥಕ ಚಿಹ್ನೆ: ಈ ಕೀಲಿಗಳು ಮತ್ತೆ. Escape: ಅನ್ವೇಷಕದಿಂದ ಹೊರಗೆ. L: ಭಾಷೆ ಬದಲಿಸಿ. Q: ಹಂತ ಪರೀಕ್ಷಕ. E: ಅನ್ವೇಷಕ.",
       NO_PARENT: "ಇದು ಸಂಪೂರ್ಣ ಸಮೀಕರಣ. ಇದಕ್ಕಿಂತ ದೊಡ್ಡ ಭಾಗ ಇಲ್ಲ.",
-      FIRST: "ಇದು ಈ ಹಂತದ ಮೊದಲ ಭಾಗ.",
-      LAST: "ಇದು ಈ ಹಂತದ ಕೊನೆಯ ಭಾಗ.",
-      ONLY: "ಈ ಹಂತದಲ್ಲಿ ಇದೊಂದೇ ಭಾಗ.",
       AT_ROOT: "ನೀವು ಈಗಾಗಲೇ ಸಂಪೂರ್ಣ ಸಮೀಕರಣದಲ್ಲಿದ್ದೀರಿ.",
+      START: "ಇದು ಸಂಪೂರ್ಣ ಸಮೀಕರಣ, ಮೊದಲ ಭಾಗ.",
+      END: "ಇದು ಸಮೀಕರಣದ ಕೊನೆಯ ಭಾಗ.",
       LEFT: "ಅನ್ವೇಷಕ ಮುಚ್ಚಿದೆ.",
       LEAF: "{name} ಒಳಗೆ ಬೇರೆ ಯಾವುದೇ ಭಾಗ ಇಲ್ಲ.",
       MISSING_DETAILED: "{name} ಎಂಬುದಕ್ಕೆ ವಿವರವಾದ ವಿವರಣೆ ಇಲ್ಲ.",
@@ -84,10 +82,6 @@
     return (packs[lang] || packs["en-IN"]).NAME;
   }
 
-  function languageForKey(key) {
-    return typeof key === "string" && key.length === 1 ? KEYS[key.toLowerCase()] || null : null;
-  }
-
   /** Opening announcement. Hindi and Kannada: the whole equation (the root's
    *  detailed text, already in that language) and how to start. */
   function opening(tree, lang) {
@@ -108,7 +102,7 @@
     return "You are at the whole equation. " + explanation +
       " The equals sign tells us both sides have the same value. " +
       (right.value != null ? "Here the right side is " + right.value + "." : right.spoken_detailed) +
-      " Press Down to explore the left side, then Right for the other side." +
+      " Press Down to hear each part in turn, and Up to go back." +
       " Press I to hear what the selected part does. Press question mark for all keys.";
   }
 
@@ -119,7 +113,6 @@
     message: message,
     announce: announce,
     name: name,
-    languageForKey: languageForKey,
     opening: opening,
   };
   root.ExplorerLanguage = api;

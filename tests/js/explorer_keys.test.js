@@ -26,10 +26,10 @@ function find(node, id) {
 
 test("key map covers exactly the planned keys", () => {
   assert.deepEqual(Object.keys(EK.KEY_ACTIONS).sort(),
-    ["?", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowUp", "Escape", "Home", "Space", "c", "i", "r"].sort());
+    ["?", "ArrowDown", "ArrowUp", "Escape", "Home", "Space", "c", "i", "r"].sort());
 });
 
-test("ArrowDown moves to first child", () => {
+test("ArrowDown moves to the next part in reading order (into a part first)", () => {
   const c = at("n0");
   const r = c.handleKey(key("ArrowDown"));
   assert.equal(r.focusId, "n0.0"); assert.equal(r.moved, true);
@@ -37,18 +37,30 @@ test("ArrowDown moves to first child", () => {
   assert.equal(c.handleKey(key("ArrowDown")).focusId, "n0.0.0");
 });
 
-test("ArrowUp moves to parent", () => {
+test("ArrowUp moves to the previous part in reading order", () => {
   const c = at("n0.0.0.1");
+  assert.equal(c.handleKey(key("ArrowUp")).focusId, "n0.0.0.0");
   assert.equal(c.handleKey(key("ArrowUp")).focusId, "n0.0.0");
   assert.equal(c.handleKey(key("ArrowUp")).focusId, "n0.0");
+  const d = at("n0.1"); // Right side: the part before it is the 5 at the end of the left side
+  assert.equal(d.handleKey(key("ArrowUp")).focusId, "n0.0.1");
 });
 
-test("ArrowRight / ArrowLeft move between siblings in order", () => {
+test("Up and Down walk every part in reading order, both ways", () => {
+  const order = ["n0", "n0.0", "n0.0.0", "n0.0.0.0", "n0.0.0.1", "n0.0.1", "n0.1"];
+  const c = at("n0");
+  for (const id of order.slice(1)) assert.equal(c.handleKey(key("ArrowDown")).focusId, id);
+  for (const id of order.slice(0, -1).reverse()) assert.equal(c.handleKey(key("ArrowUp")).focusId, id);
+});
+
+test("one axis: Left and Right are not explorer keys", () => {
   const c = at("n0.0.0.0");
-  assert.equal(c.handleKey(key("ArrowRight")).focusId, "n0.0.0.1");
-  assert.equal(c.handleKey(key("ArrowLeft")).focusId, "n0.0.0.0");
-  const d = at("n0.0");
-  assert.equal(d.handleKey(key("ArrowRight")).focusId, "n0.1");
+  for (const k of ["ArrowLeft", "ArrowRight"]) {
+    const r = c.handleKey(key(k));
+    assert.equal(r.handled, false, k); assert.equal(r.preventDefault, false, k);
+    assert.equal(r.moved, false, k); assert.equal(r.announce, null, k);
+    assert.equal(c.getFocusId(), "n0.0.0.0", k);
+  }
 });
 
 test("Home returns to root from anywhere", () => {
@@ -78,9 +90,10 @@ test("? announces the key list and does not move focus", () => {
   const r = c.handleKey(key("?", { shiftKey: true }));
   assert.equal(r.announce, EK.HELP_TEXT);
   assert.equal(c.getFocusId(), "n0.0.1");
-  for (const w of ["Expression explorer", "Arrow Up", "Arrow Down", "Arrow Left", "Arrow Right", "Space", "I:", "C:", "R:", "Home", "Question mark", "Escape"]) {
+  for (const w of ["Expression explorer", "Arrow Up", "Arrow Down", "Space", "I:", "C:", "R:", "Home", "Question mark", "Escape"]) {
     assert.ok(EK.HELP_TEXT.includes(w), w);
   }
+  for (const w of ["Arrow Left", "Arrow Right"]) assert.ok(!EK.HELP_TEXT.includes(w), w);
   assert.equal(c.handleKey(key("?")).announce, EK.HELP_TEXT); // repeat is fine
 });
 
@@ -115,44 +128,24 @@ test("Escape exits once, then the controller ignores keys until reset", () => {
 test("boundaries: stay put and say so", () => {
   let c = at("n0");
   let r = c.handleKey(key("ArrowUp"));
-  assert.equal(r.announce, "This is the whole equation. There is nothing bigger.");
+  assert.equal(r.announce, "This is the whole equation, the first part.");
   assert.equal(r.moved, false); assert.equal(r.focusId, "n0");
 
   assert.equal(c.handleKey(key("Home")).announce, "Already at the whole equation.");
 
-  c = at("n0.1"); // Right side, leaf
+  c = at("n0.1"); // Right side: the last part in reading order
   r = c.handleKey(key("ArrowDown"));
-  assert.equal(r.announce, "Right side has nothing inside it.");
+  assert.equal(r.announce, "This is the last part of the equation.");
   assert.equal(r.focusId, "n0.1");
-  assert.equal(c.handleKey(key("ArrowRight")).announce, "This is the last part at this level.");
-
-  c = at("n0.0");
-  assert.equal(c.handleKey(key("ArrowLeft")).announce, "This is the first part at this level.");
-  assert.equal(c.getFocusId(), "n0.0");
-});
-
-test("root has no siblings: left/right say it is the only part", () => {
-  const c = at("n0");
-  assert.equal(c.handleKey(key("ArrowLeft")).announce, "This is the only part at this level.");
-  assert.equal(c.handleKey(key("ArrowRight")).announce, "This is the only part at this level.");
-});
-
-test("only child: left and right both say only part", () => {
-  const g = TREES["2(x+3)=12"]; // Group has one child
-  const c = EK.createController(g);
-  c.setFocus("n0.0.1.0");
-  assert.equal(c.handleKey(key("ArrowLeft")).announce, "This is the only part at this level.");
-  assert.equal(c.handleKey(key("ArrowRight")).announce, "This is the only part at this level.");
-  assert.equal(c.getFocusId(), "n0.0.1.0");
 });
 
 test("no wrap-around at either end", () => {
-  const c = at("n0.0.0.1");
-  c.handleKey(key("ArrowRight"));
-  assert.equal(c.getFocusId(), "n0.0.0.1");
-  const d = at("n0.0.0.0");
-  d.handleKey(key("ArrowLeft"));
-  assert.equal(d.getFocusId(), "n0.0.0.0");
+  const c = at("n0.1");
+  c.handleKey(key("ArrowDown"));
+  assert.equal(c.getFocusId(), "n0.1");
+  const d = at("n0");
+  d.handleKey(key("ArrowUp"));
+  assert.equal(d.getFocusId(), "n0");
 });
 
 // ---- movement is spoken once ---------------------------------------------
@@ -169,6 +162,7 @@ test("selection describes level, position and name", () => {
   const s = c.getSelection();
   assert.equal(s.level, 4); assert.equal(s.position, 2); assert.equal(s.setSize, 2);
   assert.equal(s.name, find(T, "n0.0.0.1").spoken_quick);
+  assert.equal(c.handleKey(key("ArrowUp")).selection.level, 4); // the coefficient 3 beside it
   assert.equal(c.handleKey(key("ArrowUp")).selection.level, 3);
 });
 
@@ -248,7 +242,7 @@ test("missing spoken text falls back to the role, never a generic message", () =
   assert.equal(c.handleKey(key(" ")).announce, "Left side"); // quick falls back to the role name
   assert.equal(c.handleKey(key("i")).announce, "There is no detailed explanation for Left side.");
   assert.equal(c.handleKey(key("c")).announce, "There is no context for Left side.");
-  assert.equal(c.handleKey(key("ArrowDown")).announce, "Left side has nothing inside it.");
+  assert.equal(c.handleKey(key("ArrowDown")).announce, "This is the last part of the equation.");
   c.setFocus("a");
   assert.equal(c.handleKey(key("r")).announce, "There is no detailed explanation for Equation.");
   assert.match(c.openAnnouncement(), /^Equation explorer\. Equation\. Press question mark/);
@@ -262,7 +256,8 @@ test("a node with no role and no text still gets a non-empty name", () => {
 
 test("a node with no children field is a leaf", () => {
   const c = EK.createController({ id: "a", spoken_quick: "Equation" });
-  assert.equal(c.handleKey(key("ArrowDown")).announce, "Equation has nothing inside it.");
+  assert.equal(c.handleKey(key("ArrowDown")).announce, "This is the last part of the equation.");
+  assert.equal(c.handleKey(key("ArrowUp")).announce, "This is the whole equation, the first part.");
 });
 
 test("malformed trees are rejected up front", () => {
@@ -274,10 +269,10 @@ test("malformed trees are rejected up front", () => {
 });
 
 test("focus is preserved across every handled non-movement key", () => {
-  const c = at("n0.0.0.1");
-  for (const k of [" ", "i", "c", "r", "?", "ArrowDown", "ArrowRight"]) {
+  const c = at("n0.1"); // last part: Down is a boundary here, Left and Right are not keys
+  for (const k of [" ", "i", "c", "r", "?", "ArrowDown", "ArrowLeft", "ArrowRight"]) {
     c.handleKey(key(k));
-    assert.equal(c.getFocusId(), "n0.0.0.1", k);
+    assert.equal(c.getFocusId(), "n0.1", k);
   }
 });
 
@@ -295,7 +290,7 @@ test("holding an arrow keeps moving and stops at the boundary", () => {
   const c = at("n0");
   let last;
   for (let i = 0; i < 10; i++) last = c.handleKey(key("ArrowDown", { repeat: i > 0 }));
-  assert.equal(c.getFocusId(), "n0.0.0.0");
+  assert.equal(c.getFocusId(), "n0.1"); // the last part
   assert.equal(last.moved, false);
 });
 
@@ -315,20 +310,14 @@ test("open announcement, root detailed text, and reset to root", () => {
 
 // ---- every real tree: full traversal reaches each node exactly once ------
 
-test("depth-first traversal with arrows visits every node of every fixture", () => {
+test("Down alone visits every node of every fixture in reading order", () => {
   for (const [name, tree] of Object.entries(TREES)) {
     const all = []; (function w(n) { all.push(n.id); n.children.forEach(w); })(tree);
     const c = EK.createController(tree);
     const seen = [c.getFocusId()];
-    // pre-order walk using only Down / Right / Up
     for (let guard = 0; guard < 1000; guard++) {
-      if (c.handleKey(key("ArrowDown")).moved) { seen.push(c.getFocusId()); continue; }
-      let advanced = false;
-      while (true) {
-        if (c.handleKey(key("ArrowRight")).moved) { seen.push(c.getFocusId()); advanced = true; break; }
-        if (!c.handleKey(key("ArrowUp")).moved) break;
-      }
-      if (!advanced) break;
+      if (!c.handleKey(key("ArrowDown")).moved) break;
+      seen.push(c.getFocusId());
     }
     assert.deepEqual(seen, all, name);
     for (const id of all) { // every node has all three depths from the real explorer
@@ -436,9 +425,9 @@ test("view: Space/I/C go to live region; boundary keeps focus", () => {
   assert.equal(m.view.liveRegion.textContent, find(T, "n0.0.0.0").spoken_detailed);
   m.press("c");
   assert.equal(m.view.liveRegion.textContent, find(T, "n0.0.0.0").spoken_context);
-  m.press("ArrowLeft");
-  assert.equal(m.view.liveRegion.textContent, "This is the first part at this level.");
-  assert.equal(m.doc.activeElement, m.byId["n0.0.0.0"]);
+  m.press("Home"); m.press("ArrowUp");
+  assert.equal(m.view.liveRegion.textContent, "This is the whole equation, the first part.");
+  assert.equal(m.doc.activeElement, m.byId["n0"]);
 });
 
 test("view: ? shows visible help, next handled key hides it", () => {
@@ -717,29 +706,29 @@ test("M5: holding a key announces the first boundary once, not every repeat", ()
   for (let i = 0; i < 12; i++) out.push(c.handleKey(key("ArrowDown", { repeat: i > 0 })));
   const moved = out.filter((r) => r.moved).length;
   const said = out.filter((r) => r.announce);
-  assert.equal(moved, 3); // n0 -> n0.0 -> n0.0.0 -> n0.0.0.0
+  assert.equal(moved, 6); // every part in reading order, ending on the right side n0.1
   assert.equal(said.length, 1);
-  assert.match(said[0].announce, /has nothing inside it\.$/);
-  assert.equal(out.slice(0, 3).every((r) => r.announce === null), true); // movement is silent
+  assert.equal(said[0].announce, "This is the last part of the equation.");
+  assert.equal(out.slice(0, 6).every((r) => r.announce === null), true); // movement is silent
 });
 
 test("M5: a fresh press at the boundary announces again; moving away resets", () => {
-  const c = at("n0.0.0.1");
-  assert.ok(c.handleKey(key("ArrowRight")).announce);                     // press 1
-  assert.equal(c.handleKey(key("ArrowRight", { repeat: true })).announce, null);
-  assert.equal(c.handleKey(key("ArrowRight", { repeat: true })).announce, null);
-  assert.ok(c.handleKey(key("ArrowRight")).announce);                     // new press
-  c.handleKey(key("ArrowLeft"));                                          // moved: resets
-  assert.ok(c.handleKey(key("ArrowRight", { repeat: true })).moved);
-  assert.ok(c.handleKey(key("ArrowRight", { repeat: true })).announce);   // boundary again after moving
+  const c = at("n0.1");
+  assert.ok(c.handleKey(key("ArrowDown")).announce);                      // press 1
+  assert.equal(c.handleKey(key("ArrowDown", { repeat: true })).announce, null);
+  assert.equal(c.handleKey(key("ArrowDown", { repeat: true })).announce, null);
+  assert.ok(c.handleKey(key("ArrowDown")).announce);                      // new press
+  c.handleKey(key("ArrowUp"));                                            // moved: resets
+  assert.ok(c.handleKey(key("ArrowDown", { repeat: true })).moved);
+  assert.ok(c.handleKey(key("ArrowDown", { repeat: true })).announce);    // boundary again after moving
 });
 
 test("M5: first boundary during a hold is announced even if the hold began elsewhere", () => {
-  const c = at("n0.0.0.0");
-  assert.equal(c.handleKey(key("ArrowRight")).moved, true);               // press moves
-  const r = c.handleKey(key("ArrowRight", { repeat: true }));             // hits the end
-  assert.equal(r.moved, false); assert.equal(r.announce, "This is the last part at this level.");
-  assert.equal(c.handleKey(key("ArrowRight", { repeat: true })).announce, null);
+  const c = at("n0.0.1");
+  assert.equal(c.handleKey(key("ArrowDown")).moved, true);                // press moves
+  const r = c.handleKey(key("ArrowDown", { repeat: true }));              // hits the end
+  assert.equal(r.moved, false); assert.equal(r.announce, "This is the last part of the equation.");
+  assert.equal(c.handleKey(key("ArrowDown", { repeat: true })).announce, null);
 });
 
 test("M5: switching to a different boundary key mid-hold announces it once", () => {
@@ -912,7 +901,7 @@ test("ARIA: levels, positions, sizes, expanded, ids and tab stop are consistent 
 
 test("ARIA: selection and tab stop stay synchronised through a long key sequence", () => {
   const m = mount(TREES["2(x+3)=12"]); m.view.open();
-  const keys = ["ArrowDown", "ArrowDown", "ArrowRight", "ArrowDown", "ArrowDown", "ArrowRight", "ArrowUp", "i", "Home", "ArrowRight", "ArrowLeft", "?", "ArrowDown"];
+  const keys = ["ArrowDown", "ArrowDown", "ArrowDown", "ArrowDown", "ArrowDown", "ArrowDown", "ArrowUp", "i", "Home", "ArrowDown", "ArrowUp", "?", "ArrowDown"];
   for (const k of keys) {
     m.press(k);
     const id = m.view.controller.getFocusId();
@@ -944,23 +933,16 @@ test("CONTRACT: the stored engine trees have exactly the shared ExplorerNode fie
   }
 });
 
-test("CONTRACT: every node of every stored tree is reachable with the arrow keys alone", () => {
+test("CONTRACT: every node of every stored tree is reachable with Down alone, in reading order", () => {
   for (const [name, tree] of Object.entries(TREES)) {
     const c = EK.createController(tree);
     const seen = [tree.id];
-    // depth-first walk using only Down / Right / Up
-    const visit = (node) => {
-      node.children.forEach((k, i) => {
-        const r = c.handleKey(key(i === 0 ? "ArrowDown" : "ArrowRight"));
-        assert.equal(r.focusId, k.id, name);
-        seen.push(k.id);
-        visit(k);
-        // return focus to this child before moving to its next sibling
-        while (c.getFocusId() !== k.id) assert.equal(c.handleKey(key("ArrowUp")).moved, true, name);
-      });
-    };
-    visit(tree);
-    assert.deepEqual(seen.sort(), allNodes(tree).map((n) => n.id).sort(), name);
+    for (;;) {
+      const r = c.handleKey(key("ArrowDown"));
+      if (!r.moved) break;
+      seen.push(r.focusId);
+    }
+    assert.deepEqual(seen, allNodes(tree).map((n) => n.id), name); // pre-order = reading order
   }
 });
 
@@ -969,7 +951,7 @@ test("CONTRACT: the keyboard module ignores any span and value an upstream tree 
   allNodes(withExtras).forEach((n) => { n.span = [0, 1]; n.extra = "x"; });
   const plain = EK.createController(T);
   const extra = EK.createController(withExtras);
-  for (const k of ["ArrowDown", "ArrowDown", "ArrowRight", "i", "c", "r", "Home", "ArrowUp", "?"]) {
+  for (const k of ["ArrowDown", "ArrowDown", "ArrowDown", "i", "c", "r", "Home", "ArrowUp", "?"]) {
     const a = plain.handleKey(key(k)), b = extra.handleKey(key(k));
     assert.deepEqual([b.focusId, b.announce, b.moved], [a.focusId, a.announce, a.moved], k);
   }
@@ -979,5 +961,5 @@ test("CONTRACT: a tree with only id and children is enough (the other fields are
   const minimal = { id: "a", children: [{ id: "b", children: [] }, { id: "c", children: [] }] };
   const c = EK.createController(minimal);
   assert.equal(c.handleKey(key("ArrowDown")).focusId, "b");
-  assert.equal(c.handleKey(key("ArrowRight")).focusId, "c");
+  assert.equal(c.handleKey(key("ArrowDown")).focusId, "c");
 });

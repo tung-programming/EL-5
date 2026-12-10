@@ -1,6 +1,6 @@
 /*
  * Expression explorer: keyboard interaction. Owner: Member 4.
- * Shared integration point with Member 5 (static/app.js). See plan.md §7.6, §7.8
+ * Shared integration point with the page (frontend/src/views/ExplorerView.jsx). See plan.md §7.6, §7.8
  * and docs/keyboard_guide.md (the source of truth for keys and messages).
  *
  * Two layers, no dependencies, works in a browser (window.ExplorerKeys) and in
@@ -60,28 +60,25 @@
 
   var MSG = {
     NO_PARENT: "This is the whole equation. There is nothing bigger.",
-    FIRST: "This is the first part at this level.",
-    LAST: "This is the last part at this level.",
-    ONLY: "This is the only part at this level.",
     AT_ROOT: "Already at the whole equation.",
+    START: "This is the whole equation, the first part.",
+    END: "This is the last part of the equation.",
     LEFT: "Left the explorer.",
     FALLBACK_NAME: "Equation part",
   };
 
   var NAV_ACTIONS = {
+    previousInOrder: true,
+    nextInOrder: true,
     parent: true,
     firstChild: true,
-    previousSibling: true,
-    nextSibling: true,
     root: true,
   };
 
   // [key label, what it does]. Order is the spoken order (guide §4).
   var HELP_ITEMS = [
-    ["Arrow Up", "move to the parent expression"],
-    ["Arrow Down", "move to the first child"],
-    ["Arrow Left", "move to the previous sibling"],
-    ["Arrow Right", "move to the next sibling"],
+    ["Arrow Up", "move to the previous part, in reading order"],
+    ["Arrow Down", "move to the next part, in reading order"],
     ["Space", "hear this part"],
     ["I", "hear a detailed explanation of this part"],
     ["C", "hear how this part connects to the rest"],
@@ -97,11 +94,12 @@
     }).join(" ");
 
   // Normalised key name -> action id. This is the complete key map.
+  // One axis only: Up and Down walk every part in reading order (whole
+  // equation, left side, its parts, ..., right side). Left and Right are not
+  // explorer keys, so a student never has to picture the tree's levels.
   var KEY_ACTIONS = {
-    ArrowUp: "parent",
-    ArrowDown: "firstChild",
-    ArrowLeft: "previousSibling",
-    ArrowRight: "nextSibling",
+    ArrowUp: "previousInOrder",
+    ArrowDown: "nextInOrder",
     Space: "quick",
     i: "detailed",
     c: "context",
@@ -126,6 +124,7 @@
       throw fail("tree-invalid", "Explorer tree must be an object.");
     }
     var byId = new Map();
+    var order = 0;
     // Iterative, so a hostile or broken tree cannot overflow the call stack.
     var stack = [{ node: tree, parent: null, index: 0, level: 1, siblingCount: 1 }];
     while (stack.length) {
@@ -154,12 +153,22 @@
         level: f.level,
         siblingCount: f.siblingCount,
         children: kids,
+        order: order++, // stack pops parents before children, left to right: reading order
       });
       for (var i = kids.length - 1; i >= 0; i--) {
         stack.push({ node: kids[i], parent: node, index: i, level: f.level + 1, siblingCount: kids.length });
       }
     }
     return byId;
+  }
+
+  // Node ids in reading (pre-order) order.
+  function readingOrder(index) {
+    var ids = [];
+    index.forEach(function (e, id) {
+      ids[e.order] = id;
+    });
+    return ids;
   }
 
   // The field's text, or null when it is missing or blank.
@@ -205,6 +214,7 @@
 
   function createController(tree) {
     var index = indexTree(tree); // throws on a malformed tree
+    var reading = readingOrder(index);
     var rootNode = tree;
     var focusId = rootNode.id;
     var open = true;
@@ -306,21 +316,17 @@
       return node === undefined ? { id: id } : { id: id, name: nameOf(node) };
     }
 
-    function sibling(action, offset) {
-      var e = entry();
-      if (e.parent === null || e.siblingCount === 1) return stay(action, MSG.ONLY, fixed("ONLY"));
-      var siblings = index.get(e.parent.id).children;
-      var target = siblings[e.index + offset];
-      if (!target) {
-        var edge = offset < 0 ? "FIRST" : "LAST";
-        return stay(action, MSG[edge], fixed(edge));
-      }
-      return moveTo(index.get(target.id), action);
-    }
-
     function perform(action) {
       var e = entry();
       switch (action) {
+        case "previousInOrder":
+          return e.order === 0
+            ? stay(action, MSG.START, fixed("START"))
+            : moveTo(index.get(reading[e.order - 1]), action);
+        case "nextInOrder":
+          return e.order === reading.length - 1
+            ? stay(action, MSG.END, fixed("END"))
+            : moveTo(index.get(reading[e.order + 1]), action);
         case "parent":
           return e.parent === null
             ? stay(action, MSG.NO_PARENT, fixed("NO_PARENT"))
@@ -329,10 +335,6 @@
           return e.children.length === 0
             ? stay(action, nameOf(e.node) + " has nothing inside it.", fixed("LEAF", e.node))
             : moveTo(index.get(e.children[0].id), action);
-        case "previousSibling":
-          return sibling(action, -1);
-        case "nextSibling":
-          return sibling(action, 1);
         case "root":
           return focusId === rootNode.id
             ? stay(action, MSG.AT_ROOT, fixed("AT_ROOT"))

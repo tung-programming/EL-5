@@ -1,0 +1,673 @@
+/* ---- Top bar: the platform board ------------------------------------------ */
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  min-height: 7.5rem;
+  padding: var(--space-2) var(--space-4);
+  background: var(--bar);
+  color: var(--bar-ink);
+}
+
+.brand {
+  font-size: var(--text-lg);
+  font-weight: 700;
+  color: var(--enamel);
+  margin-right: var(--space-2);
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Tabs, language plate and voice switch share one plate height. The active
+   tab is the filled enamel plate with no extra ring: on the black bar a white
+   ring is what keyboard focus looks like, and the two must never be confused. */
+.tab,
+.lang-plate,
+.mode-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 5rem;
+  border-radius: var(--radius);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tab {
+  padding: 0 var(--space-3);
+  font-size: var(--text-lg);
+  background: transparent;
+  color: var(--bar-ink);
+  border: 4px solid var(--bar-muted);
+}
+
+.tab[aria-current="page"] {
+  background: var(--enamel);
+  color: var(--ink);
+  border-color: var(--enamel);
+}
+
+.bar-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+/* The language plate: the language now in large letters, the next two
+   stacked smaller in the order L will reach them, like a station's
+   three-script name board. */
+.lang-plate {
+  padding: 0 var(--space-3) 0 var(--space-2);
+  background: var(--enamel);
+  color: var(--ink);
+  border: 4px solid var(--enamel);
+  text-align: left;
+}
+
+.lang-names {
+  display: grid;
+  line-height: 1.05;
+}
+
+.lang-now {
+  font-size: var(--text-lg);
+}
+
+.lang-next {
+  display: flex;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--ink-on-soft);
+}
+
+.mode-switch {
+  padding: 0 var(--space-2) 0 var(--space-3);
+  font-size: var(--text);
+  background: transparent;
+  color: var(--bar-ink);
+  border: 4px solid var(--bar-muted);
+}
+
+.mode-state {
+  display: inline-grid;
+  place-items: center;
+  min-width: 3.5rem;
+  padding: 0.125rem var(--space-1);
+  border-radius: 6px;
+  background: var(--bar-ink);
+  color: var(--ink);
+}
+
+.mode-switch[aria-pressed="false"] .mode-state {
+  background: transparent;
+  color: var(--bar-ink);
+  outline: 3px solid var(--bar-muted);
+  outline-offset: -3px;
+}
+
+/* On the black bar the ring flips: white ring, enamel halo. */
+.topbar :focus-visible {
+  outline: 6px solid var(--bar-ink);
+  outline-offset: 4px;
+  box-shadow: 0 0 0 14px var(--enamel);
+}
+
+.keycap {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.75rem;
+  height: 2.75rem;
+  padding: 0 0.375rem;
+  border: 3px solid currentColor;
+  border-bottom-width: 6px;
+  border-radius: 8px;
+  font-family: var(--font);
+  font-size: var(--text);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.app-note {
+  max-width: var(--measure);
+  margin: var(--space-3) auto 0;
+  padding: var(--space-2) var(--space-3);
+  border: var(--plate-border) solid var(--wrong);
+  border-radius: var(--radius);
+  font-size: var(--text);
+}
+
+/* ---- The work column -------------------------------------------------------- */
+
+.view {
+  max-width: var(--measure);
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-4) var(--space-6);
+}
+
+.view h1 {
+  font-size: var(--text-h1);
+  margin-bottom: var(--space-2);
+}
+
+.view h2 {
+  font-size: var(--text-xl);
+  margin-bottom: var(--space-2);
+}
+
+.lede {
+  max-width: 44ch;
+  font-size: var(--text);
+  color: var(--ink-soft);
+  margin-bottom: var(--space-4);
+}
+
+.draft {
+  margin-bottom: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  background: var(--enamel-soft);
+  border-radius: var(--radius);
+  color: var(--ink-on-soft);
+}
+
+/* An equation board: an enamel plate with a white field set into it. */
+.board {
+  margin-bottom: var(--space-3);
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  background: var(--enamel);
+  border: var(--plate-border) solid var(--ink);
+  border-radius: var(--radius);
+}
+
+.board label {
+  display: block;
+  font-size: var(--text-lg);
+  font-weight: 700;
+  margin-bottom: var(--space-1);
+}
+
+.maths-field {
+  display: block;
+  width: 100%;
+  min-height: 5.5rem;
+  padding: var(--space-1) var(--space-3);
+  font-family: var(--font-maths);
+  font-size: var(--text-maths);
+  font-weight: var(--maths-weight);
+  letter-spacing: var(--maths-tracking);
+  background: var(--ground);
+  border: 3px solid var(--ink);
+  border-radius: 6px;
+}
+
+.maths-field:read-only {
+  background: var(--enamel-soft);
+}
+
+.board .maths-field:focus {
+  outline: 6px solid var(--ink);
+  outline-offset: 4px;
+  box-shadow: 0 0 0 10px var(--ground), 0 0 0 14px var(--ink);
+}
+
+.board-note {
+  margin-top: var(--space-1);
+  font-size: var(--text);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  padding: 0 var(--space-4);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  border-radius: var(--radius);
+  border: 4px solid var(--ink);
+  cursor: pointer;
+}
+
+.button.primary {
+  background: var(--ink);
+  color: var(--enamel);
+}
+
+.button.secondary,
+.button.small {
+  background: var(--ground);
+  color: var(--ink);
+}
+
+.button.small {
+  min-height: 4rem;
+  padding: 0 var(--space-3);
+  font-size: var(--text);
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  border-color: var(--ink-soft);
+  background: var(--ground);
+  color: var(--ink-soft);
+}
+
+.button.primary:disabled {
+  background: var(--ink-soft);
+  color: var(--ground);
+  border-style: solid;
+  border-color: var(--ink-soft);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .button.secondary:hover:not(:disabled),
+  .button.small:hover:not(:disabled) {
+    background: var(--enamel-soft);
+  }
+  .tab:not([aria-current="page"]):hover,
+  .mode-switch:hover {
+    border-color: var(--enamel);
+  }
+}
+
+.icon {
+  width: 1.25em;
+  height: 1.25em;
+  flex: none;
+}
+
+/* ---- Result: the plate that announces ------------------------------------ */
+
+.result {
+  margin-top: var(--space-5);
+  padding: var(--space-3) var(--space-4);
+  border: var(--plate-border) solid var(--ink);
+  border-radius: var(--radius);
+  font-size: var(--text-lg);
+}
+
+.result-idle {
+  border: 4px solid var(--ink-soft);
+  color: var(--ink-soft);
+  font-size: var(--text);
+}
+
+.result[data-status="valid"] {
+  border-color: var(--correct);
+  background: var(--correct-soft);
+}
+
+.result[data-status="invalid"],
+.result[data-status="error"] {
+  border-color: var(--wrong);
+  background: var(--wrong-soft);
+}
+
+.result[data-status="unknown"] {
+  background: var(--enamel-soft);
+}
+
+.result-word {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-xl);
+  font-weight: 700;
+  margin-bottom: var(--space-1);
+}
+
+.result[data-status="valid"] .result-word {
+  color: var(--correct);
+}
+
+.result[data-status="invalid"] .result-word,
+.result[data-status="error"] .result-word {
+  color: var(--wrong);
+}
+
+.result-text {
+  max-width: 48ch;
+}
+
+.speech-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.rate {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: var(--space-2);
+  font-weight: 700;
+}
+
+.rate select {
+  appearance: none;
+  min-height: 4rem;
+  padding: 0 3.5rem 0 var(--space-2);
+  border: 4px solid var(--ink);
+  border-radius: var(--radius);
+  /* drawn chevron at text size, same stroke as the icons */
+  background: var(--ground)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.5l6 6 6-6'/%3E%3C/svg%3E")
+    no-repeat right 1rem center / 1.5rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.voice-note {
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+}
+
+.voice-note.error {
+  font-size: var(--text);
+  color: var(--wrong);
+  font-weight: 700;
+}
+
+/* ---- Steps so far ------------------------------------------------------------ */
+
+.history {
+  margin-top: var(--space-6);
+}
+
+.history ol {
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.history li {
+  counter-increment: step;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 var(--space-3);
+  padding: var(--space-2) 0;
+  border-top: 3px solid var(--ink);
+}
+
+.history li::before {
+  content: counter(step);
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 8px;
+  background: var(--enamel);
+  font-weight: 700;
+}
+
+.history-eq {
+  font-family: var(--font-maths);
+  font-size: var(--text-xl);
+  font-weight: var(--maths-weight);
+  letter-spacing: var(--maths-tracking);
+}
+
+.history-note {
+  color: var(--ink-soft);
+}
+
+.empty {
+  color: var(--ink-soft);
+}
+
+.technical {
+  margin-top: var(--space-5);
+}
+
+.technical summary {
+  display: list-item;
+  padding-block: var(--space-1);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.technical pre {
+  max-height: 24rem;
+  overflow: auto;
+  padding: var(--space-2);
+  border: 3px solid var(--ink);
+  border-radius: var(--radius);
+  font-size: var(--text-sm);
+  white-space: pre-wrap;
+}
+
+/* ---- Explorer ------------------------------------------------------------- */
+
+.explorer-status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  font-size: var(--text-lg);
+}
+
+.explorer-status[data-status="error"] {
+  color: var(--wrong);
+  font-weight: 700;
+}
+
+/* The parts, one per row, top to bottom in reading order: exactly the order
+   Down walks. Indentation shows what sits inside what. */
+.explorer-tree {
+  margin-top: var(--space-3);
+  border: var(--plate-border) solid var(--ink);
+  border-radius: var(--radius);
+  padding: var(--space-2);
+}
+
+.explorer-tree ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.explorer-tree [role="group"] {
+  margin-left: var(--space-4);
+  border-left: 4px solid var(--ink);
+  padding-left: var(--space-2);
+}
+
+.explorer-tree [role="treeitem"] {
+  display: block;
+  border-radius: 8px;
+}
+
+.explorer-tree [role="treeitem"]:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.node-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  min-height: 4.5rem;
+  padding: var(--space-1) var(--space-2);
+  border: 4px solid transparent;
+  border-radius: 8px;
+  font-size: var(--text-lg);
+}
+
+/* The selected part becomes the enamel plate. It moves instantly: this is a
+   keyboard action repeated many times a minute, so it never animates. */
+.explorer-tree [role="treeitem"][aria-selected="true"] > .node-row {
+  background: var(--enamel);
+  border-color: var(--ink);
+  font-weight: 700;
+}
+
+.explorer-tree [role="treeitem"]:focus-visible > .node-row,
+.explorer-tree [role="treeitem"]:focus > .node-row {
+  outline: 6px solid var(--ink);
+  outline-offset: 4px;
+}
+
+/* Name, then its maths right beside it. Names get at least 15rem, so short
+   names line their maths up; a longer name stays on one line and pushes its
+   maths along rather than wrapping. */
+.node-name {
+  flex: 0 0 auto;
+  min-width: 15rem;
+}
+
+.node-maths {
+  font-family: var(--font-maths);
+  font-size: var(--text-xl);
+  font-weight: var(--maths-weight);
+  letter-spacing: var(--maths-tracking);
+  white-space: nowrap;
+}
+
+.explorer-keys {
+  margin-top: var(--space-3);
+  padding: var(--space-3);
+  background: var(--enamel-soft);
+  border-radius: var(--radius);
+}
+
+.explorer-keys ul {
+  padding-left: var(--space-3);
+}
+
+.key-guide {
+  margin-top: var(--space-6);
+}
+
+.key-guide dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+}
+
+.key-guide dl > div {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.key-guide dt {
+  min-width: 5.5rem;
+  padding: 0.25rem var(--space-1);
+  border: 3px solid var(--ink);
+  border-bottom-width: 6px;
+  border-radius: 8px;
+  text-align: center;
+  font-weight: 700;
+}
+
+.key-guide dd {
+  margin: 0;
+}
+
+/* ---- Narrow screens and high zoom ------------------------------------------ */
+
+@media (max-width: 60rem) {
+  .topbar {
+    position: static; /* at 400% zoom a sticky bar would cover the work */
+    padding: var(--space-2);
+    min-height: 0;
+  }
+  .topbar {
+    gap: var(--space-1);
+  }
+  .tabs,
+  .bar-end {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-1);
+    width: 100%;
+    margin-left: 0;
+  }
+  .tab,
+  .lang-plate,
+  .mode-switch {
+    justify-content: center;
+    height: auto;
+    min-height: 4.5rem;
+    padding-inline: var(--space-1);
+    gap: var(--space-1);
+  }
+  .tab {
+    font-size: var(--text);
+    line-height: 1.15;
+  }
+  .lang-now {
+    font-size: var(--text-lg);
+  }
+  .mode-switch {
+    flex-wrap: wrap;
+  }
+  .lede {
+    margin-bottom: var(--space-3);
+  }
+  .view {
+    padding: var(--space-3) var(--space-2) var(--space-5);
+  }
+  .view h1 {
+    font-size: var(--text-xl);
+  }
+  .board {
+    margin-bottom: var(--space-2);
+    padding: var(--space-1) var(--space-2) var(--space-2);
+  }
+  .maths-field {
+    min-height: 4.5rem;
+  }
+  .actions {
+    margin-top: var(--space-3);
+    gap: var(--space-2);
+  }
+  .maths-field {
+    font-size: var(--text-xl);
+  }
+  .button {
+    width: 100%;
+    justify-content: center;
+  }
+  .explorer-tree [role="group"] {
+    margin-left: var(--space-2);
+  }
+  .node-name {
+    min-width: 0;
+  }
+}
+
+@media (forced-colors: active) {
+  .board,
+  .result,
+  .tab[aria-current="page"],
+  .explorer-tree [role="treeitem"][aria-selected="true"] > .node-row {
+    border-color: CanvasText;
+  }
+  .tab[aria-current="page"] {
+    border-width: 8px;
+  }
+}

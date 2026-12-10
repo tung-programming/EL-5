@@ -36,9 +36,8 @@ From plan.md §7.6. A number is a coefficient only when it multiplies `x`. In `3
 
 | Key | Action |
 |---|---|
-| ↑ | Move to the bigger part (parent) |
-| ↓ | Move inside (first child) |
-| ← / → | Previous / next part at the same level |
+| ↓ | Next part in reading order (whole equation, left side, its parts, …, right side) |
+| ↑ | Previous part in reading order |
 | Space | Read the selected part (quick) |
 | `I` | More information (detailed) |
 | `C` | Context: how this part connects to the rest |
@@ -46,9 +45,10 @@ From plan.md §7.6. A number is a coefficient only when it multiplies `x`. In `3
 | `Home` | Jump back to the whole equation |
 | `?` | List the keys |
 | Esc | Leave the explorer |
-| `E` / `H` / `K` | Switch the explorer to English / Hindi / Kannada (handled by the page, see "Explorer language") |
+| `L` | Next language (English → हिन्दी → ಕನ್ನಡ → English), spoken in that language. Handled by the page, works everywhere |
+| `Q` / `E` | Go to the Step Checker / Explorer. Handled by the page, works everywhere, including inside text boxes |
 
-Outside the explorer, **X** opens it from anywhere that is not a text box (see "Explorer language").
+Navigation has one axis only: ← and → are not explorer keys. Up and Down reach every part, in the order a sighted reader meets them.
 
 ### Rules that apply to every key
 
@@ -57,7 +57,7 @@ Outside the explorer, **X** opens it from anywhere that is not a text box (see "
 3. For every key the page handles, it calls `preventDefault()` so that Space does not scroll the page and Home does not jump to the top of the page.
 4. Unknown keys are ignored silently.
 5. Navigation never wraps around. Reaching an edge is announced (section 3).
-6. Sibling order (← / →) is the order of the parts as typed, left to right.
+6. Reading order (↑ / ↓) is a pre-order walk: each part, then the parts inside it, left to right as typed.
 7. Moving with the arrow keys moves focus, and the screen reader reads the item's accessible name, which is its quick text. The student should not need to press Space after every move. Space exists to hear the quick text again.
 
 ### Where each key goes
@@ -82,10 +82,8 @@ Boundary messages are short, are spoken through the live region, and never move 
 
 | Situation | Behaviour | Spoken message |
 |---|---|---|
-| ↑ on the whole equation | Stay | "This is the whole equation. There is nothing bigger." |
-| ↓ on a part with no children | Stay | "[Part] has nothing inside it." |
-| ← on the first part at a level | Stay | "This is the first part at this level." |
-| → on the last part at a level | Stay | "This is the last part at this level." |
+| ↑ on the whole equation | Stay | "This is the whole equation, the first part." |
+| ↓ on the last part (the end of the right side) | Stay | "This is the last part of the equation." |
 | `Home` on the whole equation | Stay | "Already at the whole equation." |
 | `Home` anywhere else | Focus moves to the root. The screen reader speaks the root's accessible name because focus moved; the page adds no second announcement (see Phase 3 clarifications below) | (root name, spoken by focus) |
 | `R` | Reads the whole equation. Focus does **not** move | (root detailed text, see Phase 3 clarifications) |
