@@ -164,6 +164,10 @@ class ParseError(ValueError):
             **details,
         }
         self.message = ERROR_TEMPLATES[kind].format(**fields)
+        # The quoted snippets without English words around them, so the message
+        # can be written in another language (engine/explain_i18n.py).
+        self.snippets = {"before": _quote_tail(before) if before else None,
+                         "upto": _quote_tail(text[:upto]) if text[:upto].strip() else None}
         super().__init__(self.message)
 
     def to_dict(self) -> dict:

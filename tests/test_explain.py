@@ -32,10 +32,7 @@ def test_valid_explanation_uses_supplied_verified_inference():
 def test_invalid_explanation_without_mistake_classification():
     result = build_explanation("invalid")
 
-    expected = (
-        "This step is incorrect because the two equations have different real "
-        "solution sets."
-    )
+    expected = "Not correct. Your equation does not have the same solutions as the previous one."
     assert result == {"concise": expected, "detailed": expected}
     assert "error" not in result["concise"]
 
@@ -50,8 +47,7 @@ def test_invalid_explanation_uses_only_verified_solution_values():
 
     result = build_explanation("invalid", verification=verification)
 
-    assert "previous equation has solution x = 3" in result["concise"]
-    assert "current equation has solution x = 10/3" in result["concise"]
+    assert result["concise"] == "Not correct. The previous equation has x = 3, but yours has x = 10/3."
     assert "FiniteSet" not in result["concise"]
 
 
@@ -77,7 +73,7 @@ def test_missing_optional_fields_use_safe_fallbacks():
     invalid = build_explanation("invalid", verification={"status": "invalid"})
 
     assert valid["concise"] == "Correct. Both equations have the same real solution set."
-    assert "different real solution sets" in invalid["concise"]
+    assert "does not have the same solutions" in invalid["concise"]
 
 
 def test_inference_inconsistent_with_verification_is_not_used():
@@ -130,8 +126,8 @@ def test_invalid_mistake_data_does_not_trigger_phase_two_template():
         mistake={"label": "lost_solution"},
     )
 
-    assert "lost solution" not in result["concise"]
-    assert "different real solution sets" in result["concise"]
+    assert "lost a solution" not in result["concise"]
+    assert "does not have the same solutions" in result["concise"]
 
 
 def test_shared_response_has_concise_and_detailed_strings():
@@ -166,8 +162,7 @@ def test_explain_step_adapts_invalid_verification_result():
 
     result = explain_step(verification)
 
-    assert "previous equation has solution x = 3" in result["concise"]
-    assert "current equation has solution x = 10/3" in result["concise"]
+    assert result["concise"] == "Not correct. The previous equation has x = 3, but yours has x = 10/3."
 
 
 def test_explain_step_adapts_unknown_verification_result():
@@ -236,27 +231,28 @@ def _explain(previous, current):
 
 def test_arithmetic_error_names_the_operation_and_numbers():
     result = _explain("3x = 9", "x = 2")
-    assert result["concise"] == ("This step is incorrect. You divided both sides by 3, which is "
-                                 "the right idea, but 9 divided by 3 is 3, not 2.")
-    assert "previous equation has solution x = 3" in result["detailed"]
+    assert result["concise"] == "Not correct. Dividing both sides by 3 was right, but 9 divided by 3 is 3, not 2."
+    assert "Only the arithmetic on the right side needs fixing." in result["detailed"]
+    assert "The previous equation has x = 3, but yours has x = 2." in result["detailed"]
 
 
 def test_one_side_only_says_which_side_was_missed():
     concise = _explain("3x + 5 = 14", "3x = 14")["concise"]
-    assert "subtracted 5 from the left side but not the right side" in concise
-    assert "14 minus 5, which is 9, not 14" in concise
+    assert concise == ("Not correct. You subtracted 5 from the left side but not the right. "
+                       "The right side should be 14 minus 5, which is 9.")
 
 
 def test_sign_error_points_at_the_sign():
     result = _explain("x + 5 = 9", "x = 14")
-    assert "Check the sign" in result["concise"]
-    assert "added 5 on the right side instead" in result["detailed"]
+    assert result["concise"] == ("Not correct. Check the sign. You subtracted 5 on the left, "
+                                 "so the right side is 9 minus 5, which is 4, not 14.")
+    assert "It looks like you added 5 on the right instead." in result["detailed"]
 
 
 def test_wrong_inverse_op_names_both_operations():
     concise = _explain("2x = 8", "x = 6")["concise"]
-    assert "divided the left side by 2" in concise
-    assert "subtracted 2 instead" in concise
+    assert concise == ("Not correct. You divided the left side by 2, but subtracted 2 on the right. "
+                       "The right side should be 8 divided by 2, which is 4.")
 
 
 def test_structural_mistakes_show_the_correct_form():
@@ -266,10 +262,12 @@ def test_structural_mistakes_show_the_correct_form():
 
 
 def test_solution_mistakes_name_the_solution():
-    assert "divided both sides by x, which could be zero, so the step loses x = 0" in \
-        _explain("x^2 = x", "x = 1")["concise"]
-    assert "It loses a solution" in _explain("x^2 = 4", "x = 2")["concise"]
-    assert "It adds a solution" in _explain("x = 2", "x^2 = 4")["concise"]
+    assert _explain("x^2 = x", "x = 1")["concise"] == \
+        "Not correct. You divided by x, which could be zero, so you lost x = 0."
+    assert _explain("x^2 = 4", "x = 2")["concise"] == (
+        "Not correct. You lost a solution. The previous equation has x = -2 or x = 2, but yours has x = 2.")
+    assert _explain("x = 2", "x^2 = 4")["concise"] == (
+        "Not correct. You gained a solution. The previous equation has x = 2, but yours has x = -2 or x = 2.")
 
 
 def test_valid_rewrites_swaps_and_combined_steps():
@@ -289,5 +287,97 @@ def test_zero_divisor_warning_is_in_the_detailed_text_only():
 def test_mistake_without_operation_evidence_still_gives_the_numbers():
     result = build_explanation("invalid", mistake={
         "label": "arithmetic_error", "expected": "9", "got": "10", "location": "right_side"})
-    assert result["concise"] == ("This step is incorrect. Check your arithmetic. "
-                                 "The right side should be 9, not 10.")
+    assert result["concise"] == "Not correct. Check your arithmetic: the right side should be 9, not 10."
+
+
+# ---- Wrong steps are short and clear when heard (dec9.md §1) ----------------------
+
+import csv
+import json
+import re
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app import app
+from engine import explain
+from engine.explain import _math
+
+_HERE = Path(__file__).parent
+with (_HERE / "cases.csv").open(encoding="utf-8", newline="") as _stream:
+    _CASES = list(csv.DictReader(_stream))
+_FIXTURES = json.loads((_HERE / "golden/explanations_en.json").read_text(encoding="utf-8"))["fixtures"]
+_NUMBER = re.compile(r"\d+(?:\.\d+)?")
+
+
+def _api_invalid_results():
+    client = TestClient(app)
+    for case in _CASES:
+        data = client.post("/api/check-step", json={
+            "previous": case["previous_step"], "current": case["current_step"]}).json()
+        if data["status"] == "invalid":
+            # The response has no solution sets; the verifier gives them.
+            verification = verify_step(parse(case["previous_step"]), parse(case["current_step"]))
+            yield case["case_id"], data["explanation"], data["mistake"], vars(verification)
+
+
+def _fixture_invalid_results():
+    for row in _FIXTURES:
+        result = getattr(explain, row["function"])(**row["arguments"])
+        status = row["arguments"].get("status") or (row["arguments"].get("verification") or {}).get("status")
+        if status == "invalid":
+            yield row["test"], result, row["arguments"].get("mistake"), row["arguments"].get("verification")
+
+
+_INVALID = list(_api_invalid_results()) + list(_fixture_invalid_results())
+
+
+def test_every_wrong_step_case_is_covered():
+    assert sum(1 for c in _CASES if c["expected_status"] == "invalid") <= len(_INVALID)
+    assert len(_CASES) == 47
+
+
+def _sentences(text):
+    return len(re.findall(r"[.!?](?=\s|$)", text))
+
+
+def _words(text):
+    """Written words: "+" and "=" are not counted, numbers and "2x" are."""
+    return len([t for t in text.split() if re.search(r"[A-Za-z0-9]", t)])
+
+
+@pytest.mark.parametrize("name, explanation, mistake, verification", _INVALID, ids=[r[0] for r in _INVALID])
+def test_wrong_step_concise_is_short_and_starts_with_the_verdict(name, explanation, mistake, verification):
+    concise = explanation["concise"]
+    assert concise.startswith("Not correct. ")
+    assert _sentences(concise) <= 3, concise
+    assert _words(concise) <= 28, concise
+    assert "solution sets" not in concise
+    assert "solution sets" not in explanation["detailed"]
+    assert explanation["detailed"].startswith(concise)
+
+
+_SET_LABELS = {"lost_solution", "extra_solution", "divide_by_variable"}
+
+
+@pytest.mark.parametrize("name, explanation, mistake, verification", _INVALID, ids=[r[0] for r in _INVALID])
+def test_wrong_step_numbers_come_from_the_mistake_evidence(name, explanation, mistake, verification):
+    concise = explanation["concise"]
+    evidence = [
+        str(source.get(key) or "")
+        for source in (mistake or {}, verification or {})
+        for key in ("expected", "got", "operand", "before", "previous_solutions", "current_solutions")
+    ]
+    allowed = {n for text in evidence for n in _NUMBER.findall(text)}
+    assert set(_NUMBER.findall(concise)) <= allowed, concise
+
+    if not mistake or not isinstance(mistake.get("expected"), str):
+        return
+    label = mistake["label"]
+    if label in _SET_LABELS:
+        return  # those name solutions, checked by the line above
+    assert _math(mistake["expected"]) in concise, concise
+    # wrong_inverse_op drops "not 6" to stay short; the student can see their answer.
+    if label != "wrong_inverse_op":
+        assert _math(mistake["got"]) in concise, concise

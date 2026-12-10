@@ -406,3 +406,5 @@ audio {width:100%;display:block} :focus-visible{outline:3px solid #38765c;outlin
 /* "Press X to open the explorer" setting (docs/explorer_audit.md D1) */
 .shortcut-option {display:flex;align-items:center;gap:.5rem;font-weight:400;margin-top:.4rem}
 .shortcut-option input {width:auto;margin:0}
+/* Previous equation after the first check: locked until Start a new problem. */
+input[type=text][readonly] {background:#eceee8;color:var(--text);border-style:dashed;cursor:default}

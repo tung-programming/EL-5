@@ -4,7 +4,7 @@
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<title>Audio-First Algebra Step Checker</title>
-		<link rel="stylesheet" href="/static/style.css?v=5" />
+		<link rel="stylesheet" href="/static/style.css?v=6" />
 	</head>
 	<body>
 		<header class="topbar">
@@ -16,12 +16,16 @@
 			<section class="panel" aria-labelledby="check-title">
 				<h1 id="check-title">Check a step</h1>
 				<p id="check-help" class="field-hint">Enter two successive equations. A correct step becomes your starting point for the next one.</p>
+				<label for="checker-language">Checker language</label>
+				<select id="checker-language" aria-describedby="checker-draft"><option value="en-IN">English</option><option value="hi-IN" lang="hi-IN">हिन्दी (Hindi)</option><option value="kn-IN" lang="kn-IN">ಕನ್ನಡ (Kannada)</option></select>
+				<p id="checker-draft" class="field-hint" hidden></p>
 				<form id="check-step-form" novalidate>
 					<label for="previous-equation">Previous equation</label>
-					<input id="previous-equation" name="previous_equation" type="text" value="3x + 5 = 14" autocomplete="off" spellcheck="false" />
+					<input id="previous-equation" name="previous_equation" type="text" autocomplete="off" spellcheck="false" aria-describedby="previous-locked" />
+					<p id="previous-locked" class="field-hint" hidden>Locked for this problem. Select Start a new problem to change it.</p>
 
 					<label for="current-equation">Your next step</label>
-					<input id="current-equation" name="current_equation" type="text" value="3x = 9" autocomplete="off" spellcheck="false" aria-describedby="check-help" />
+					<input id="current-equation" name="current_equation" type="text" autocomplete="off" spellcheck="false" aria-describedby="check-help" />
 
 					<div class="form-actions">
 						<button type="submit">Check step</button>
@@ -50,6 +54,7 @@
 					<input id="speech-rate" type="range" min="0.75" max="1.5" step="0.25" value="1" disabled />
 					<output id="speech-rate-value" for="speech-rate">1x</output>
 				</div>
+				<p id="result-voice" class="field-hint" hidden></p>
 			</section>
 
 			<aside class="side-column"><section class="panel" aria-labelledby="explorer-title">
@@ -67,7 +72,7 @@
 
 				<fieldset class="announcement-mode">
 					<legend>Announcements</legend>
-					<p>Choose one audio channel. Screen-reader mode uses live announcements; Read aloud plays Hindi and Kannada through Sarvam and English through your browser.</p>
+					<p>Choose one audio channel. Screen-reader mode uses live announcements. Read aloud uses the Sarvam voice for checker results, or your browser's voice if Sarvam is unavailable. In the explorer, Read aloud plays Hindi and Kannada through Sarvam and English through your browser.</p>
 					<label><input type="radio" name="announcement-mode" value="screen-reader" /> Screen reader</label>
 					<label><input type="radio" name="announcement-mode" value="speech" checked /> Read aloud</label>
 				</fieldset>
@@ -81,7 +86,7 @@
 			</section>
 		<section class="panel voice-panel" aria-labelledby="voice-title">
                 <h2 id="voice-title">Multilingual voice samples</h2>
-                <p class="field-hint">Listen to six maths expressions in Hindi or Kannada. Live checker feedback is in English.</p>
+                <p class="field-hint">Listen to six maths expressions in Hindi or Kannada. Checker feedback follows the Checker language.</p>
                 <div class="voice-options">
                     <label>Language<select id="sample-language"><option value="hi-IN" lang="hi-IN">Hindi · हिन्दी</option><option value="kn-IN" lang="kn-IN">Kannada · ಕನ್ನಡ</option></select></label>
                     <label>Voice<select id="sample-model"><option value="v3">Bulbul v3</option><option value="v4-flash">Bulbul v4 Flash</option></select></label>
@@ -95,6 +100,7 @@
 		<script src="/static/explorer_language.js?v=3"></script>
 		<script src="/static/explorer_page.js?v=2"></script>
 		<script src="/static/explorer_keys.js?v=4"></script>
-		<script src="/static/app.js?v=15"></script>
+		<script src="/static/checker_language.js?v=1"></script>
+		<script src="/static/app.js?v=18"></script>
 	</body>
 </html>

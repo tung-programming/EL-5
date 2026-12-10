@@ -37,10 +37,71 @@ must be strings accepted by the project parser.
 {"previous_equation":"3x + 5 = 14","current_equation":"3x = 9"}
 ```
 
-The request also accepts `previous` / `current` aliases. The response follows
+The request also accepts `previous` / `current` aliases. Optional `lang` chooses
+the language of the explanation and of parse errors: `en-IN` (default), `hi-IN`
+or `kn-IN`; any other value is a 400. The verdict, `inference` and `mistake`
+never depend on it.
+
+```json
+{"previous_equation":"3x + 5 = 14","current_equation":"3x = 10","lang":"hi-IN"}
+```
+
+The response follows
 the `CheckStepResponse` shape in [contracts.md](contracts.md): `status`,
 `inference`, `mistake`, and `explanation`. `inference` or `mistake` may be
 `null` when the corresponding engine cannot establish a supported result.
+
+`explanation` has `concise` and `detailed` text for the screen; `lang`, the
+language that text is actually in; and `spoken`: the same two texts with their
+maths in words, for Read aloud, plus `equation`, the student's step said the same
+way. Only the maths changes (`engine/spoken.py`); digits stay as digits.
+
+`lang` is English when any sentence of the explanation has no up-to-date Hindi
+or Kannada translation (`engine/explain_i18n.py`): the whole explanation falls
+back, never a mix of languages. Hindi and Kannada are drafts that no native
+speaker has reviewed yet (`docs/checker_i18n.md`).
+
+```json
+"explanation": {
+  "concise": "Not correct. The previous equation has x = 7, but yours has x = 5/2.",
+  "detailed": "Not correct. The previous equation has x = 7, but yours has x = 5/2.",
+  "spoken": {
+    "concise": "Not correct. The previous equation has x equals 7, but yours has x equals 5 over 2.",
+    "detailed": "Not correct. The previous equation has x equals 7, but yours has x equals 5 over 2."
+  }
+}
+```
+
+`=` is said "equals", `a/b` "a over b", `-4` "negative 4", ` - ` "minus",
+` + ` "plus", `×` "times" and `√5` "square root of 5".
+Hindi and Kannada use the explorer's words (बराबर, बटा, ऋण, घटा, धन, गुणा;
+ಸಮ, ಭಾಗಿಸು, ಋಣ, ಕಳೆ, ಕೂಡಿಸು, ಗುಣಿಸು) and spell x as एक्स / ಎಕ್ಸ್.
+
+Parse errors (400) have `detail` in the requested language when the whole
+message can be written in it, otherwise in English.
+
+## `POST /api/check-speech`
+
+Returns an MP3 of a checker result read by Sarvam (Bulbul v3, speaker
+`shubh`, the same voice as the explorer). The page sends
+`explanation.spoken` text here in Read aloud mode, and uses the browser's
+voice instead on any error or after 4 seconds. Screen-reader mode never calls it.
+
+```json
+{"text":"Not correct. 9 minus 5 is 4, not 5. Try this step again.","lang":"en-IN"}
+```
+
+`text` is 1 to 1500 characters. `lang` is `en-IN`, `hi-IN` or `kn-IN`: the
+page sends `explanation.lang`, so one request is always one language. Responses:
+
+| Status | When |
+|---|---|
+| 200 | `audio/mpeg` body. Repeated text comes from a 64-entry server cache without calling Sarvam. |
+| 422 | Missing or bad `text` or `lang`. |
+| 429 | More than 30 Sarvam calls from one IP, or 120 in all, in the last minute. |
+| 503 | No `SARVAM_API_KEY` (environment or `.env`), or Sarvam failed. |
+
+The text, including the student's numbers, is sent to Sarvam.
 
 ## `POST /api/parse-expression`
 

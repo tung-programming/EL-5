@@ -56,7 +56,33 @@ def test_check_step_invalid_case_reports_mistake_evidence():
 	payload = response.json()
 	assert payload["status"] == "invalid"
 	assert payload["mistake"] is not None
-	assert payload["explanation"]["concise"].startswith("This step is incorrect")
+	assert payload["explanation"]["concise"].startswith("Not correct.")
+
+
+def test_check_step_explanation_has_spoken_text_with_maths_in_words():
+	response = client.post(
+		"/api/check-step",
+		json={"previous_equation": "x + 5 = 9", "current_equation": "x = 14"},
+	)
+
+	assert response.status_code == 200
+	explanation = response.json()["explanation"]
+	assert set(explanation) == {"concise", "detailed", "lang", "spoken"}
+	assert explanation["lang"] == "en-IN"
+	assert set(explanation["spoken"]) == {"concise", "detailed", "equation"}
+	assert explanation["spoken"]["equation"] == "x equals 14"
+	assert explanation["spoken"]["concise"].startswith("Not correct.")
+	assert "x equals 4, but yours has x equals 14" in explanation["spoken"]["detailed"]
+	assert "=" not in explanation["spoken"]["detailed"]
+
+
+def test_check_step_valid_explanation_also_has_spoken_text():
+	payload = client.post(
+		"/api/check-step",
+		json={"previous_equation": "3x + 5 = 14", "current_equation": "3x = 9"},
+	).json()
+
+	assert payload["explanation"]["spoken"]["concise"] == payload["explanation"]["concise"]
 
 
 def test_parse_expression_returns_explorer_tree_for_equation():
@@ -174,3 +200,42 @@ def test_required_invalid_step_is_decided_by_verifier():
 		"operand": "5",
 		"before": "14",
 	}
+
+
+def test_check_step_answers_in_hindi_and_kannada():
+	for lang, verdict, step in (("hi-IN", "गलत।", "एक्स बराबर 5"), ("kn-IN", "ತಪ್ಪು.", "ಎಕ್ಸ್ ಸಮ 5")):
+		payload = client.post(
+			"/api/check-step",
+			json={"previous_equation": "x + 3 = 7", "current_equation": "x = 5", "lang": lang},
+		).json()
+
+		assert payload["status"] == "invalid"
+		assert payload["mistake"]["label"] == "arithmetic_error"
+		assert payload["explanation"]["lang"] == lang
+		assert payload["explanation"]["concise"].startswith(verdict)
+		assert payload["explanation"]["spoken"]["equation"] == step
+
+
+def test_check_step_language_does_not_change_the_verdict():
+	english = client.post("/api/check-step", json={"previous": "x^2 = 4", "current": "x = 2"}).json()
+	for lang in ("hi-IN", "kn-IN"):
+		other = client.post("/api/check-step", json={"previous": "x^2 = 4", "current": "x = 2", "lang": lang}).json()
+		assert {k: other[k] for k in ("status", "inference", "mistake")} == \
+			{k: english[k] for k in ("status", "inference", "mistake")}
+
+
+def test_check_step_rejects_an_unknown_language():
+	response = client.post("/api/check-step", json={"previous": "x = 1", "current": "x = 1", "lang": "fr-FR"})
+
+	assert response.status_code == 400
+	assert "en-IN, hi-IN, kn-IN" in response.json()["detail"]
+
+
+def test_parse_errors_are_in_the_chosen_language():
+	english = client.post("/api/check-step", json={"previous": "3x + 5", "current": "x = 3"})
+	hindi = client.post("/api/check-step", json={"previous": "3x + 5", "current": "x = 3", "lang": "hi-IN"})
+
+	assert english.status_code == hindi.status_code == 400
+	assert english.json()["detail"] == (
+		"The previous equation is not valid algebra: There is no equals sign. An equation needs exactly one.")
+	assert hindi.json()["detail"].startswith("पिछला समीकरण सही बीजगणित नहीं है: बराबर का चिह्न नहीं है।")

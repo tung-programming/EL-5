@@ -14,14 +14,17 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
+from engine.check_speech import router as check_speech_router
 from engine.explorer_speech import router as explorer_speech_router
-from engine.explain import explain_step
+from engine.explain import LANGUAGES as CHECK_LANGUAGES, explain_step
+from engine.explain_i18n import blank_equation, invalid_equation
 from engine.explore import build_explorer_tree
 from engine.explore_i18n import LANGUAGES as EXPLORER_TRANSLATIONS, localize_tree
 from engine.infer import infer_operation
 from engine.mistakes import detect_mistake
 from engine.parser import ParseError, parse
 from engine.speak import to_words
+from engine.spoken import speakable, spoken_explanation
 from engine.verifier import verify_step
 
 
@@ -37,6 +40,7 @@ app = FastAPI(
 
 
 app.include_router(explorer_speech_router)
+app.include_router(check_speech_router)
 
 app.add_middleware(
 	CORSMiddleware,
@@ -71,18 +75,21 @@ def _extract_text(payload: Any, *names: str) -> str:
 	raise ValueError(f"Expected one of: {', '.join(names)}")
 
 
-def _parse_equation_text(text: str, label: str) -> Any:
+def _parse_equation_text(text: str, label: str, lang: str = "en-IN") -> Any:
+	"""Parse one equation. Errors for the student are in `lang` when the
+	checker catalog has them whole (engine/explain_i18n.py), else English."""
 	if text is None or not isinstance(text, str):
 		raise ValueError(f"The {label} equation must be a string.")
 
 	expression = text.strip()
 	if not expression:
-		raise ValueError(f"The {label} equation cannot be blank.")
+		raise ValueError(blank_equation(label, lang) or f"The {label} equation cannot be blank.")
 
 	try:
 		return parse(expression)
 	except ParseError as exc:  # pragma: no cover - the parser owns detailed parse errors.
-		raise ValueError(f"The {label} equation is not valid algebra: {exc}") from exc
+		message = invalid_equation(exc, label, lang) if lang != "en-IN" else None
+		raise ValueError(message or f"The {label} equation is not valid algebra: {exc}") from exc
 
 
 @app.get("/api/health")
@@ -115,9 +122,15 @@ async def check_step(request: Request) -> dict[str, Any]:
 	except ValueError as exc:
 		raise HTTPException(status_code=400, detail=str(exc)) from exc
 
+	# Optional language of the explanation and errors: en-IN (default), hi-IN
+	# or kn-IN. The verdict never depends on it.
+	lang = payload.get("lang") or "en-IN"
+	if lang not in CHECK_LANGUAGES:
+		raise HTTPException(status_code=400, detail="lang must be one of: " + ", ".join(CHECK_LANGUAGES) + ".")
+
 	try:
-		previous_ast = _parse_equation_text(previous_text, "previous")
-		current_ast = _parse_equation_text(current_text, "current")
+		previous_ast = _parse_equation_text(previous_text, "previous", lang)
+		current_ast = _parse_equation_text(current_text, "current", lang)
 	except ValueError as exc:
 		raise HTTPException(status_code=400, detail=str(exc)) from exc
 
@@ -127,7 +140,13 @@ async def check_step(request: Request) -> dict[str, Any]:
 	verification = verify_step(previous_ast, current_ast)
 	inference = infer_operation(previous_ast, current_ast)
 	mistake = detect_mistake(previous_ast, current_ast, inference, verification) if verification.status == "invalid" else None
-	explanation = explain_step(verification, inference, mistake)
+	# explanation["lang"] is the language the text is actually in: English when
+	# a sentence has no up-to-date translation (never a mix of languages).
+	explanation = explain_step(verification, inference, mistake, lang=lang)
+	# The same text with its maths in words, for Read aloud (engine/spoken.py),
+	# and the student's step said the same way for "Now type the step after ...".
+	explanation["spoken"] = spoken_explanation(explanation, explanation["lang"])
+	explanation["spoken"]["equation"] = speakable(current_text.strip(), explanation["lang"])
 
 	result = {
 		"status": verification.status,

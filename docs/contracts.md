@@ -63,7 +63,7 @@ All fields are required when a result exists. Labels: `one_side_only`, `sign_err
 
 ## CheckStepResponse
 
-All fields are required. `status` is `valid`, `invalid`, or `unknown`. `inference` is an InferenceResult object or null. `mistake` is a MistakeResult object or null. `explanation` contains required `concise` and `detailed` strings. The verifier owns the valid/invalid/unknown decision; inference describes the likely operation and does not decide validity. Mistake detection runs only for an `invalid` verdict and supplies evidence to the explanation engine. The explanation engine turns these verified structures into text and does not redo verification.
+All fields are required. `status` is `valid`, `invalid`, or `unknown`. `inference` is an InferenceResult object or null. `mistake` is a MistakeResult object or null. `explanation` contains required `concise` and `detailed` strings. The API adds `lang` (the language of that text: `en-IN`, `hi-IN` or `kn-IN`; the request's optional `lang`, or English when a translation is missing) and `spoken` (the same text with maths in words, plus the step as `equation`); see [api.md](api.md). The verifier owns the valid/invalid/unknown decision; inference describes the likely operation and does not decide validity. Mistake detection runs only for an `invalid` verdict and supplies evidence to the explanation engine. The explanation engine turns these verified structures into text and does not redo verification.
 
 ```json
 {"status":"valid","inference":{"operation":"subtract","operand":"5","applied_to":"both_sides","expected":null,"got":null,"warnings":[]},"mistake":null,"explanation":{"concise":"Correct: you subtracted 5 from both sides.","detailed":"Subtracting 5 from each side keeps the equation equivalent."}}

@@ -21,6 +21,26 @@ document.addEventListener("DOMContentLoaded", () => {
 	const historyList = document.getElementById("step-history-list");
 	const historyEmpty = document.getElementById("history-empty");
 
+	// The step checker's own language (Hindi and Kannada are drafts). It is
+	// separate from the explorer's menu; the server answers in it when every
+	// sentence has a translation, and explanation.lang says which it used.
+	const checkerLanguage = document.getElementById("checker-language");
+	const checkerDraft = document.getElementById("checker-draft");
+	try {
+		const saved = localStorage.getItem("checker-language");
+		if (CheckerLanguage.LANGUAGES.includes(saved)) checkerLanguage.value = saved;
+	} catch {}
+	const say = (lang, id, values) => CheckerLanguage.message(lang, id, values);
+
+	function showCheckerDraft() {
+		const lang = checkerLanguage.value;
+		const note = say(lang, "DRAFT");
+		checkerDraft.lang = lang;
+		checkerDraft.textContent = note;
+		checkerDraft.hidden = !note;
+	}
+	showCheckerDraft();
+
 	const language = document.getElementById("explorer-language");
 	const shortcutToggle = document.getElementById("explore-shortcut");
 	try {
@@ -36,6 +56,13 @@ document.addEventListener("DOMContentLoaded", () => {
 	let explorerNodes = new Map();
 	let latestAnnouncement = "";
 	let latestDetail = "";
+	// What Read aloud says for a checker result: the same text with its maths in
+	// words (explanation.spoken from the server). Screen readers get the text.
+	let latestSpoken = "";
+	let latestDetailSpoken = "";
+	// The language of the latest result text and its detail (explanation.lang).
+	let latestLang = "en-IN";
+	let latestDetailLang = "en-IN";
 	// Where latestDetail came from: "explorer" text is in the explorer language
 	// and must be spoken in it, even after the explorer is closed (audit H3).
 	let latestDetailTarget = "result";
@@ -49,9 +76,11 @@ document.addEventListener("DOMContentLoaded", () => {
 	// The correct steps of the current problem, oldest first: {equation, note}.
 	let stepHistory = [];
 
-	function rememberAnnouncement(text, target) {
+	function rememberAnnouncement(text, target, spoken = text, lang = "en-IN") {
 		if (!text) return;
 		latestAnnouncement = text;
+		latestSpoken = spoken || text;
+		latestLang = lang;
 		latestAnnouncementTarget = target;
 		repeatButton.disabled = false;
 	}
@@ -77,9 +106,10 @@ document.addEventListener("DOMContentLoaded", () => {
 	}
 
 	// ---- Speech ---------------------------------------------------------------
-	// A voice on this computer is used first, in every language. The server's
-	// Sarvam voice is only for Hindi or Kannada when the computer has no such
-	// voice (docs/explorer_audit.md A1, A2).
+	// Explorer: a voice on this computer is used first, in every language. The
+	// server's Sarvam voice is only for Hindi or Kannada when the computer has no
+	// such voice (docs/explorer_audit.md A1, A2). Checker results are read by the
+	// Sarvam voice first (speakResult, below).
 	const SERVER_VOICE_DELAY = 250; // ms; rapid arrow presses fetch only where the student stops
 	const AUDIO_CACHE_SIZE = 64;
 	let speechToken = 0; // bumped by every cancel and every new announcement
@@ -138,8 +168,9 @@ document.addEventListener("DOMContentLoaded", () => {
 		voiceNote.hidden = false;
 	}
 
-	function speakInBrowser(text, lang, voice) {
-		showVoice(voice ? `${voice.name} (${voice.lang}, ${voice.localService === false ? "online voice" : "on this computer"})` : "the browser's default voice");
+	function speakInBrowser(text, lang, voice, onSpeak = null) {
+		if (onSpeak) onSpeak();
+		else showVoice(voice ? `${voice.name} (${voice.lang}, ${voice.localService === false ? "online voice" : "on this computer"})` : "the browser's default voice");
 		const utterance = new window.SpeechSynthesisUtterance(text);
 		utterance.lang = lang;
 		if (voice) utterance.voice = voice;
@@ -195,17 +226,106 @@ document.addEventListener("DOMContentLoaded", () => {
 		}
 	}
 
-	function playServerAudio(blob, lang, token) {
+	function playServerAudio(blob, lang, token,
+		onPlay = () => showVoice(`the server's Sarvam voice (${lang})`),
+		onBlocked = () => voiceUnavailable(lang, "The browser blocked audio playback.")) {
 		if (token !== speechToken) return;
 		if (audioUrl) URL.revokeObjectURL(audioUrl);
 		audioUrl = URL.createObjectURL(blob);
 		serverAudio = new Audio(audioUrl);
-		showVoice(`the server's Sarvam voice (${lang})`);
+		onPlay();
 		serverAudio.playbackRate = Number(speechRate.value);
 		serverAudio.play().catch(() => {
-			if (token === speechToken) voiceUnavailable(lang, "The browser blocked audio playback.");
+			if (token === speechToken) onBlocked();
 		});
 	}
+
+	// ---- Checker results read aloud ---------------------------------------------
+	// Results use the Sarvam voice (the explorer's voice, so the student hears one
+	// voice everywhere). Without a key (503), at the limit (429), on a network
+	// error or after RESULT_VOICE_TIMEOUT, the browser's voice reads instead.
+	const RESULT_VOICE_TIMEOUT = 4000; // ms
+	let resultVoiceUnavailable = false; // set after a 404 or 503, for this visit
+	const resultVoiceNote = document.getElementById("result-voice");
+	// Not showVoice: that note sits in the explorer panel.
+	function showResultVoice(description) {
+		resultVoiceNote.textContent = "Reading aloud with " + description + ".";
+		resultVoiceNote.hidden = false;
+	}
+
+	function speakResult(text, lang = "en-IN") {
+		if (!text) return;
+		cancelSpeech();
+		const token = speechToken;
+		const key = lang + "|" + text;
+		if (audioCache.has(key)) playResultAudio(audioCache.get(key), text, lang, token);
+		else if (resultVoiceUnavailable) speakResultInBrowser(text, lang, token);
+		else fetchResultVoice(text, lang, token, key);
+	}
+
+	async function fetchResultVoice(text, lang, token, key) {
+		const request = new AbortController();
+		pendingAudio = request;
+		const timer = window.setTimeout(() => request.abort(), RESULT_VOICE_TIMEOUT);
+		try {
+			const response = await fetch("/api/check-speech", {
+				method: "POST",
+				signal: request.signal,
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ text, lang }),
+			});
+			if (!response.ok) {
+				if (response.status === 404 || response.status === 503) resultVoiceUnavailable = true;
+				throw new Error(`Server voice: HTTP ${response.status}`);
+			}
+			const blob = await response.blob();
+			audioCache.set(key, blob);
+			while (audioCache.size > AUDIO_CACHE_SIZE) audioCache.delete(audioCache.keys().next().value);
+			playResultAudio(blob, text, lang, token);
+		} catch {
+			// A cancel bumps speechToken (say nothing); a timeout does not (fall back).
+			if (token === speechToken) speakResultInBrowser(text, lang, token);
+		} finally {
+			window.clearTimeout(timer);
+			if (pendingAudio === request) pendingAudio = null;
+		}
+	}
+
+	const LANGUAGE_NAMES = { "en-IN": "English", "hi-IN": "Hindi", "kn-IN": "Kannada" };
+	// "the Sarvam voice" for English, "the Sarvam voice in Hindi (हिन्दी)" otherwise.
+	function voiceName(voice, lang) {
+		if (lang === "en-IN") return voice;
+		return `${voice} in ${LANGUAGE_NAMES[lang]} (${CheckerLanguage.name(lang)})`;
+	}
+
+	function playResultAudio(blob, text, lang, token) {
+		playServerAudio(blob, lang, token,
+			() => showResultVoice(voiceName("the Sarvam voice", lang)),
+			() => speakResultInBrowser(text, lang, token));
+	}
+
+	function speakResultInBrowser(text, lang, token) {
+		const noVoice = (detail) => {
+			resultVoiceNote.textContent = detail + " Choose Screen reader under Announcements.";
+			resultVoiceNote.hidden = false;
+		};
+		if (!speechAvailable()) {
+			noVoice("No voice can read aloud in this browser.");
+			return;
+		}
+		voicesReady().then((voices) => {
+			if (token !== speechToken) return;
+			const voice = ExplorerPage.pickVoice(voices, lang);
+			// English can use the default voice; Hindi or Kannada text must never
+			// go to an English voice, which would read only its digits.
+			if (!voice && lang !== "en-IN") {
+				noVoice(`No ${LANGUAGE_NAMES[lang]} voice is on this computer, and the Sarvam voice is unavailable.`);
+				return;
+			}
+			speakInBrowser(text, lang, voice, () => showResultVoice(voiceName("the browser voice", lang)));
+		});
+	}
+
 	function writeLive(region, text) {
 		if (!region || !text) return;
 		region.textContent = "";
@@ -215,15 +335,18 @@ document.addEventListener("DOMContentLoaded", () => {
 		}, 40);
 	}
 
-	function announceResult(text) {
-		if (!text) return;
-		rememberAnnouncement(text, "result");
+	// Read aloud says spokenText (maths in words); screen readers get displayText,
+	// the same text as the status line.
+	// `lang` is the language of both texts; screen readers switch voice from
+	// the live region's lang attribute.
+	function announceResult(displayText, spokenText = displayText, lang = "en-IN") {
+		if (!displayText) return;
+		rememberAnnouncement(displayText, "result", spokenText, lang);
 		if (announcementMode() === "speech") {
-			cancelSpeech();
-			speak(text);
-			rememberAnnouncement(text, "result");
+			speakResult(spokenText || displayText, lang);
 		} else {
-			writeLive(resultAnnouncement, text);
+			resultAnnouncement.lang = lang;
+			writeLive(resultAnnouncement, displayText);
 		}
 	}
 
@@ -232,14 +355,16 @@ document.addEventListener("DOMContentLoaded", () => {
 		resultAnnouncement.setAttribute("aria-live", screenReaderMode ? "polite" : "off");
 		explorerLive.setAttribute("aria-live", screenReaderMode ? "polite" : "off");
 		const speechControlsEnabled = !screenReaderMode;
+		if (screenReaderMode) resultVoiceNote.hidden = true;
 		speechRate.disabled = !speechControlsEnabled;
 		stopButton.disabled = !speechControlsEnabled;
 		cancelSpeech();
 		if (explorerTree && !explorerContainer.hidden) renderExplorer(explorerTree, explorerLang);
 	}
 
-	function setStatus(status, message) {
+	function setStatus(status, message, lang = "en-IN") {
 		resultStatus.dataset.status = status;
+		resultStatus.lang = lang;
 		resultStatus.textContent = message;
 	}
 
@@ -387,18 +512,31 @@ document.addEventListener("DOMContentLoaded", () => {
 		renderHistory();
 	}
 
+	// The previous equation is typed once per problem. After the first check
+	// it is locked (read-only, still focusable and read by screen readers);
+	// only Start a new problem unlocks it. Until then it stays editable, so a
+	// starting equation the server cannot read can be corrected.
+	const previousLocked = document.getElementById("previous-locked");
+	function lockPrevious(locked) {
+		previousInput.readOnly = locked;
+		previousLocked.hidden = !locked;
+	}
+
 	function startNewProblem() {
 		cancelSpeech();
 		stepHistory = [];
 		renderHistory();
+		lockPrevious(false);
 		previousInput.value = "";
 		currentInput.value = "";
 		resultJson.textContent = "";
 		latestDetail = "";
 		detailButton.disabled = true;
-		setStatus("idle", "New problem. Type the starting equation, then your first step.");
+		const lang = checkerLanguage.value;
+		const message = say(lang, "NEW_PROBLEM");
+		setStatus("idle", message, lang);
 		previousInput.focus();
-		announceResult("New problem. Type the starting equation, then your first step.");
+		announceResult(message, message, lang);
 	}
 
 	function focusAndSelect(input) {
@@ -407,8 +545,15 @@ document.addEventListener("DOMContentLoaded", () => {
 	}
 
 	function showResult(data, previousText, currentText) {
+		// The whole announcement is in the explanation's language, which is
+		// English when the server had no complete translation.
+		const lang = data.explanation?.lang || "en-IN";
 		const concise = data.explanation?.concise || `The step is ${data.status}.`;
-		let message = concise;
+		const spokenConcise = data.explanation?.spoken?.concise || concise;
+		const spokenStep = data.explanation?.spoken?.equation || currentText;
+		// The page's sentence after the explanation, on screen and spoken.
+		const both = (id) => [say(lang, id, { eq: currentText }), say(lang, id, { eq: spokenStep })];
+		let after;
 
 		// Move focus before announcing: focusing an input cancels page speech.
 		if (data.status === "valid") {
@@ -416,27 +561,32 @@ document.addEventListener("DOMContentLoaded", () => {
 			previousInput.value = currentText;
 			currentInput.value = "";
 			if (isSolved(currentText)) {
-				message = `${concise} You solved it: ${currentText}. Select Start a new problem to try another one.`;
+				after = both("SOLVED");
 				newProblemButton.focus();
 			} else {
-				message = `${concise} Now type the step after ${currentText}.`;
+				after = both("NOW_TYPE");
 				currentInput.focus();
 			}
 		} else if (data.status === "invalid") {
-			message = `${concise} Try this step again.`;
+			after = both("TRY_AGAIN");
 			focusAndSelect(currentInput);
 		} else {
-			message = `${concise} You can change the step and check it again.`;
+			after = both("CHANGE_STEP");
 			focusAndSelect(currentInput);
 		}
+		const message = `${concise} ${after[0]}`;
+		const spoken = `${spokenConcise} ${after[1]}`;
 
-		setStatus(data.status, `${data.status.toUpperCase()}: ${message}`);
+		const word = say(lang, "STATUS_" + data.status) || data.status.toUpperCase();
+		setStatus(data.status, `${word}: ${message}`, lang);
 		resultJson.textContent = JSON.stringify(data, null, 2);
 		latestDetail = data.explanation?.detailed || concise;
+		latestDetailSpoken = data.explanation?.spoken?.detailed || latestDetail;
+		latestDetailLang = lang;
 		latestDetailTarget = "result";
 		repeatButton.disabled = !latestAnnouncement && !concise;
 		detailButton.disabled = !latestDetail;
-		announceResult(message);
+		announceResult(message, spoken, lang);
 	}
 
 	// Visual-only maths for the explorer tree. Screen readers keep using each
@@ -499,6 +649,10 @@ document.addEventListener("DOMContentLoaded", () => {
 	function repeatLastAnnouncement() {
 		if (!latestAnnouncement) return;
 		if (announcementMode() === "speech") {
+			if (latestAnnouncementTarget === "result") {
+				speakResult(latestSpoken, latestLang);
+				return;
+			}
 			cancelSpeech();
 			const text = latestAnnouncement;
 			const target = latestAnnouncementTarget;
@@ -507,6 +661,7 @@ document.addEventListener("DOMContentLoaded", () => {
 			return;
 		}
 		const region = latestAnnouncementTarget === "explorer" ? explorerLive : resultAnnouncement;
+		if (region === resultAnnouncement) region.lang = latestLang;
 		writeLive(region, latestAnnouncement);
 	}
 
@@ -528,33 +683,40 @@ document.addEventListener("DOMContentLoaded", () => {
 
 		const previousText = previousInput.value.trim();
 		const currentText = currentInput.value.trim();
+		const lang = checkerLanguage.value;
 		if (!previousText || !currentText) {
 			const missing = previousText ? currentInput : previousInput;
-			const message = previousText ? "Type your next step first." : "Type the previous equation first.";
-			setStatus("error", message);
+			const message = say(lang, previousText ? "TYPE_NEXT" : "TYPE_PREVIOUS");
+			setStatus("error", message, lang);
 			missing.focus();
-			announceResult(message);
+			announceResult(message, message, lang);
 			return;
 		}
 		const payload = {
 			previous_equation: previousText,
 			current_equation: currentText,
+			lang,
 		};
 		const submitButton = checkStepForm.querySelector('button[type="submit"]');
 		submitButton.disabled = true;
 
 		try {
 			cancelSpeech();
-			setStatus("unknown", "Checking the step…");
+			setStatus("unknown", say(lang, "CHECKING"), lang);
 			resultJson.textContent = "";
 			const data = await fetchJson("/api/check-step", payload);
+			lockPrevious(true);
 			showResult(data, previousText, currentText);
 		} catch (error) {
-			setStatus("error", `Could not check the step: ${error.message}`);
+			// Parse errors come back in the chosen language; a network error or an
+			// old server answers in English, and then the whole message is English.
+			const errorLang = CheckerLanguage.languageOf(error.message, lang);
+			setStatus("error", say(errorLang, "CHECK_FAILED_STATUS", { error: error.message }), errorLang);
 			resultJson.textContent = JSON.stringify({ error: error.message }, null, 2);
 			latestDetail = "";
-			focusAndSelect(/previous/i.test(error.message) ? previousInput : currentInput);
-			announceResult(`Could not check the step. ${error.message}`);
+			focusAndSelect(/previous|पिछला|ಹಿಂದಿನ/i.test(error.message) ? previousInput : currentInput);
+			const message = say(errorLang, "CHECK_FAILED", { error: error.message });
+			announceResult(message, message, errorLang);
 		} finally {
 			submitButton.disabled = false;
 		}
@@ -595,6 +757,10 @@ document.addEventListener("DOMContentLoaded", () => {
 	});
 
 	repeatButton.addEventListener("click", repeatLastAnnouncement);
+	checkerLanguage.addEventListener("change", () => {
+		try { localStorage.setItem("checker-language", checkerLanguage.value); } catch {}
+		showCheckerDraft();
+	});
 	newProblemButton.addEventListener("click", startNewProblem);
 
 	// Enter in the previous equation moves on to the step box while it is empty.
@@ -608,7 +774,7 @@ document.addEventListener("DOMContentLoaded", () => {
 	detailButton.addEventListener("click", () => {
 		if (!latestDetail) return;
 		if (latestDetailTarget === "explorer") announceExplorerMessage(latestDetail);
-		else announceResult(latestDetail);
+		else announceResult(latestDetail, latestDetailSpoken || latestDetail, latestDetailLang);
 	});
 
 	stopButton.addEventListener("click", cancelSpeech);

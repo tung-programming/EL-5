@@ -36,7 +36,7 @@ def test_case_passes_end_to_end(case):
 
 
 def test_named_mistakes_explain_what_went_wrong():
-    """A named mistake never falls back to the generic "different solution sets" text."""
+    """A named mistake never falls back to a generic sentence (no reason, only solutions)."""
     for case in CASES:
         if not case["expected_mistake"]:
             continue
@@ -44,4 +44,6 @@ def test_named_mistakes_explain_what_went_wrong():
             "/api/check-step",
             json={"previous_equation": case["previous_step"], "current_equation": case["current_step"]},
         ).json()
-        assert "different real solution sets" not in result["explanation"]["concise"], case["case_id"]
+        concise = result["explanation"]["concise"]
+        assert "does not have the same solutions" not in concise, case["case_id"]
+        assert not concise.startswith("Not correct. The previous equation"), case["case_id"]
