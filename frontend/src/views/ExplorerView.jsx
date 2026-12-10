@@ -93,7 +93,7 @@ function mathText(node) {
   }
 }
 
-export default function ExplorerView({ active, focusRequest, lang, mode, note }) {
+export default function ExplorerView({ active, focusRequest, lang, mode, note, onStarted }) {
   const inputRef = useRef(null);
   const treeRef = useRef(null);
   const liveRef = useRef(null);
@@ -195,6 +195,7 @@ export default function ExplorerView({ active, focusRequest, lang, mode, note })
       s.current.expression = expression;
       s.current.texts = new Map([[lang, textsOf(tree)]]);
       setStatus({ kind: "ready", key: "explorerReady" });
+      onStarted?.(); // a tree is open: L no longer plays the welcome
       render(tree, lang);
       // The one instruction the student needs sits above the tree: show it
       // and the tree together, clear of the top bar. Focus is already inside.

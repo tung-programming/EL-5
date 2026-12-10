@@ -1,6 +1,8 @@
-// The welcome a student hears on entering Algebra Studio: English, then
-// Kannada, then Hindi, back to back. Any key pressed while it plays stops the
-// whole welcome (the key then does its usual job). Pre-recorded MP3s
+// The welcome a student hears on entering Algebra Studio, in the page's
+// language: every new tab opens in English, so welcome_en.mp3. The Hindi and
+// Kannada welcomes play when the student first switches to them with L, before
+// typing anything (App.jsx, nextLanguage). Any key pressed while it plays
+// stops the welcome (the key then does its usual job). Pre-recorded MP3s
 // (assets/audio, Sarvam Bulbul v3, speaker "shubh", the app's own voice;
 // scripts in docs/welcome_announcement.md), so starting the app or hearing
 // the welcome makes no server or Sarvam call.
@@ -14,8 +16,6 @@
 import { WELCOME_AUDIO } from "./recordings.js";
 import { cancelSpeech, playRecordings, writeLive } from "./speech.js";
 import { ui } from "./uiText.js";
-
-const ORDER = ["en-IN", "kn-IN", "hi-IN"];
 
 const HEARD = "welcome-heard";
 let started = false; // module-wide: React StrictMode and re-renders run effects again
@@ -52,7 +52,7 @@ export function startWelcome(current) {
       markHeard();
       return true;
     }
-    const sequence = playRecordings(ORDER.map((code) => WELCOME_AUDIO[code]));
+    const sequence = playRecordings([WELCOME_AUDIO[lang] || WELCOME_AUDIO["en-IN"]]);
     const ok = await sequence.started;
     if (ok) {
       markHeard();

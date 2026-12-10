@@ -4,11 +4,11 @@ import KeyHelp from "./components/KeyHelp.jsx";
 import CheckerView from "./views/CheckerView.jsx";
 import ExplorerView from "./views/ExplorerView.jsx";
 import { helpSpeech } from "./lib/keyHelp.js";
-import { HELP_AUDIO } from "./lib/recordings.js";
+import { HELP_AUDIO, WELCOME_AUDIO } from "./lib/recordings.js";
 import { startWelcome } from "./lib/welcome.js";
 import { createRing } from "./lib/languageRing.js";
 import { cancelSpeech, onNote, playRecordings, setRate, speak, writeLive } from "./lib/speech.js";
-import { noteText } from "./lib/uiText.js";
+import { noteText, ui } from "./lib/uiText.js";
 
 const TAB_KEYS = { q: "checker", e: "explorer" };
 
@@ -39,11 +39,8 @@ export default function App() {
   const [focusRequest, setFocusRequest] = useState(0);
 
   // One shared language, walked by L along a singly circular linked list.
-  const ring = useMemo(() => {
-    const r = createRing();
-    r.moveTo(load("app-language", "en-IN"));
-    return r;
-  }, []);
+  // Every new tab starts at English, the head of the ring.
+  const ring = useMemo(() => createRing(), []);
   const [language, setLanguage] = useState(() => ring.current);
   const upcoming = useMemo(() => ring.toArray().slice(1), [ring, language]);
 
@@ -64,8 +61,18 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.lang = language.code;
-    save("app-language", language.code);
   }, [language]);
+
+  // "Started": the student has typed a starting equation or opened a tree in
+  // this tab. Until then, L plays the new language's welcome; after it, L
+  // says the language's name (and the Step Checker re-reads its last
+  // explanation in the new language). It never resets within the tab.
+  const started = useRef(false);
+  const markStarted = useCallback(() => {
+    started.current = true;
+  }, []);
+  // Filled by CheckerView: { hasExplanation() }.
+  const checker = useRef(null);
 
   // The recorded welcome, once per session, in the language and mode in use
   // when it actually plays (lib/welcome.js guards against repeats).
@@ -84,11 +91,28 @@ export default function App() {
   const nextLanguage = useCallback(() => {
     const next = ring.next();
     setLanguage(next);
+    if (!started.current) {
+      // Nothing typed yet: the new language's recorded welcome (a local MP3),
+      // or its text for the screen reader.
+      if (mode !== "speech") {
+        writeLive(appLive.current, ui(next.code, "welcome"), next.code);
+        return;
+      }
+      const welcome = playRecordings([WELCOME_AUDIO[next.code]]);
+      welcome.started.then((ok) => {
+        // Only if the browser refused the file, not if another key stopped it.
+        if (!ok && !welcome.cancelled()) speak(next.name, next.code, "app");
+      });
+      return;
+    }
+    // The Step Checker says the name together with its last explanation in
+    // the new language (its own language effect), so nothing is said here.
+    if (tab === "checker" && checker.current?.hasExplanation()) return;
     // Say the new language's name in its own voice, or hand it to the screen
     // reader with its lang so the reader switches voice too.
     if (mode === "speech") speak(next.name, next.code, "app");
     else writeLive(appLive.current, next.name, next.code);
-  }, [ring, mode]);
+  }, [ring, mode, tab]);
 
   const toggleMode = useCallback(() => {
     setMode((m) => {
@@ -183,8 +207,16 @@ export default function App() {
           {noteText(language.code, notes.app)}
         </p>
       ) : null}
-      <CheckerView {...shared} active={tab === "checker"} note={notes.result} rate={rate} onRate={setRateState} />
-      <ExplorerView {...shared} active={tab === "explorer"} note={notes.explorer} />
+      <CheckerView
+        {...shared}
+        active={tab === "checker"}
+        note={notes.result}
+        rate={rate}
+        onRate={setRateState}
+        onStarted={markStarted}
+        apiRef={checker}
+      />
+      <ExplorerView {...shared} active={tab === "explorer"} note={notes.explorer} onStarted={markStarted} />
     </>
   );
 }

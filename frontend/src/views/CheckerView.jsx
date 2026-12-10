@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Icon from "../components/Icon.jsx";
 import { CheckerLanguage } from "../lib/legacy.js";
-import { cancelSpeech, speakResult, writeLive } from "../lib/speech.js";
+import { LANGUAGES } from "../lib/languageRing.js";
+import { cancelSpeech, speak, speakResult, writeLive } from "../lib/speech.js";
 import { noteText, ui } from "../lib/uiText.js";
 
 // The JSON response is for developers: shown only with ?debug in the address.
@@ -42,6 +43,30 @@ function isSolved(text) {
   return new RegExp(`^x=${value}$`).test(compact) || new RegExp(`^${value}=x$`).test(compact);
 }
 
+// The explanation of a check, in the language the server answered in: what
+// the result plate shows and what is spoken (maths in words), plus the
+// detailed version for More detail. The follow-up ("Now type the next step",
+// "Try this step again" …) depends on the verdict and on whether the step
+// solved the equation.
+function describe(data, currentText) {
+  const textLang = data.explanation?.lang || "en-IN";
+  const concise = data.explanation?.concise || `The step is ${data.status}.`;
+  const spokenConcise = data.explanation?.spoken?.concise || concise;
+  const spokenStep = data.explanation?.spoken?.equation || currentText;
+  const follow =
+    data.status === "valid"
+      ? isSolved(currentText) ? "SOLVED" : "NOW_TYPE"
+      : data.status === "invalid" ? "TRY_AGAIN" : "CHANGE_STEP";
+  const detailed = data.explanation?.detailed || concise;
+  return {
+    textLang,
+    concise,
+    message: `${concise} ${say(textLang, follow, { eq: currentText })}`,
+    spoken: `${spokenConcise} ${say(textLang, follow, { eq: spokenStep })}`,
+    detail: { display: detailed, spoken: data.explanation?.spoken?.detailed || detailed, lang: textLang },
+  };
+}
+
 async function postJson(url, payload) {
   const response = await fetch(url, {
     method: "POST",
@@ -58,7 +83,7 @@ async function postJson(url, payload) {
   return data;
 }
 
-export default function CheckerView({ active, focusRequest, lang, mode, note, rate, onRate }) {
+export default function CheckerView({ active, focusRequest, lang, mode, note, rate, onRate, onStarted, apiRef }) {
   const previousRef = useRef(null);
   const currentRef = useRef(null);
   const newProblemRef = useRef(null);
@@ -78,6 +103,54 @@ export default function CheckerView({ active, focusRequest, lang, mode, note, ra
   const detail = useRef(null);
   const [canRepeat, setCanRepeat] = useState(false);
   const [canDetail, setCanDetail] = useState(false);
+  // The last pair the server checked, so L can re-read its explanation in
+  // the new language: { previous, current }.
+  const lastCheck = useRef(null);
+  const relocalizeRequest = useRef(0);
+  const shownLang = useRef(lang);
+
+  if (apiRef) apiRef.current = { hasExplanation: () => Boolean(lastCheck.current) };
+
+  // Typing a starting equation means the student has begun: from then on, L
+  // no longer plays the welcome (App.jsx).
+  useEffect(() => {
+    if (previous.trim()) onStarted?.();
+  }, [previous]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // L changed the language after a check: check the same pair again in the
+  // new language (the verdict cannot change) and read the explanation, after
+  // the language's name, as one announcement. History, boxes and focus stay.
+  useEffect(() => {
+    if (lang === shownLang.current) return;
+    shownLang.current = lang;
+    const pair = lastCheck.current;
+    if (!pair) return;
+    const request = ++relocalizeRequest.current;
+    const name = LANGUAGES.find((l) => l.code === lang)?.name || lang;
+    (async () => {
+      try {
+        const data = await postJson("/api/check-step", {
+          previous_equation: pair.previous,
+          current_equation: pair.current,
+          lang,
+        });
+        if (request !== relocalizeRequest.current || lastCheck.current !== pair) return;
+        const told = describe(data, pair.current);
+        show(data.status, told.message, told.textLang);
+        setJson(JSON.stringify(data, null, 2));
+        detail.current = told.detail;
+        setCanDetail(Boolean(told.detail.display));
+        // On the Explorer tab the result changes language quietly: Repeat
+        // reads it there later, and the Explorer does the talking now.
+        if (active) announce(`${name}. ${told.message}`, `${name}. ${told.spoken}`, told.textLang);
+        else latest.current = { display: told.message, spoken: told.spoken, lang: told.textLang };
+      } catch {
+        if (request !== relocalizeRequest.current || !active) return;
+        if (mode === "speech") speak(name, lang, "result");
+        else writeLive(liveRef.current, name, lang);
+      }
+    })();
+  }, [lang]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // The cursor is in the first box from the start, and again on every Q:
   // the previous equation, or the step box once the problem is under way.
@@ -117,44 +190,34 @@ export default function CheckerView({ active, focusRequest, lang, mode, note, ra
   function showResult(data, previousText, currentText) {
     // The whole announcement is in the explanation's language: English when
     // the server had no complete translation.
-    const textLang = data.explanation?.lang || "en-IN";
-    const concise = data.explanation?.concise || `The step is ${data.status}.`;
-    const spokenConcise = data.explanation?.spoken?.concise || concise;
-    const spokenStep = data.explanation?.spoken?.equation || currentText;
-    const both = (id) => [say(textLang, id, { eq: currentText }), say(textLang, id, { eq: spokenStep })];
-    let after;
+    const told = describe(data, currentText);
 
     // Move focus before announcing: focusing an input cancels page speech.
     if (data.status === "valid") {
       setHistory((steps) => {
         const last = steps[steps.length - 1];
         const base = !last || !sameEquation(last.equation, previousText) ? [{ equation: previousText, note: "" }] : steps;
-        return [...base, { equation: currentText, note: concise }];
+        return [...base, { equation: currentText, note: told.concise }];
       });
       setPrevious(currentText);
       setCurrent("");
-      if (isSolved(currentText)) {
-        after = both("SOLVED");
-        newProblemRef.current?.focus();
-      } else {
-        after = both("NOW_TYPE");
-        currentRef.current?.focus();
-      }
+      if (isSolved(currentText)) newProblemRef.current?.focus();
+      else currentRef.current?.focus();
     } else {
-      after = both(data.status === "invalid" ? "TRY_AGAIN" : "CHANGE_STEP");
       focusAndSelect(currentRef.current);
     }
-    const message = `${concise} ${after[0]}`;
-    show(data.status, message, textLang);
+    show(data.status, told.message, told.textLang);
     setJson(JSON.stringify(data, null, 2));
-    const detailed = data.explanation?.detailed || concise;
-    detail.current = { display: detailed, spoken: data.explanation?.spoken?.detailed || detailed, lang: textLang };
-    setCanDetail(Boolean(detailed));
-    announce(message, `${spokenConcise} ${after[1]}`, textLang);
+    detail.current = told.detail;
+    setCanDetail(Boolean(told.detail.display));
+    announce(told.message, told.spoken, told.textLang);
   }
 
   async function onSubmit(event) {
     event.preventDefault();
+    // Only a successful check sets this again: a blank box or a failed check
+    // shows its own message, which L must not swap for an older explanation.
+    lastCheck.current = null;
     const previousText = previous.trim();
     const currentText = current.trim();
     if (!previousText || !currentText) {
@@ -175,6 +238,7 @@ export default function CheckerView({ active, focusRequest, lang, mode, note, ra
         lang,
       });
       setLocked(true);
+      lastCheck.current = { previous: previousText, current: currentText };
       showResult(data, previousText, currentText);
     } catch (error) {
       // Parse errors come back in the chosen language; a network error or an
@@ -194,6 +258,7 @@ export default function CheckerView({ active, focusRequest, lang, mode, note, ra
 
   function startNewProblem() {
     cancelSpeech();
+    lastCheck.current = null;
     setHistory([]);
     setLocked(false);
     setPrevious("");
