@@ -114,6 +114,7 @@ The ExplorerNode of `docs/contracts.md`: **"All fields are required."** `build_e
 | `spoken_quick` | non-empty `str` | yes | Short name of the part; it is the accessible name of the tree item | `"Coefficient 3"` |
 | `spoken_detailed` | non-empty `str` | yes | What the part means | see D |
 | `spoken_context` | non-empty `str` | yes | How the part connects to its neighbours | see D |
+| `spoken_runs` | `{quick, detailed, context}`, each a list of `[text, [target, …]]` | added for dynamic highlighting (B.2) | The same three texts, cut into runs tagged with the part each run talks about | see B.2 |
 | `children` | `list` of ExplorerNode | yes (`[]` for leaves) | Same count and order as the input `children` (CONTRACT: ordered array) | `[ ... ]` |
 
 A leaf (real output for `3x + 5 = 14`):
@@ -137,6 +138,41 @@ A leaf (real output for `3x + 5 = 14`):
 - The result is JSON-serialisable (checked with `json.dumps`).
 - **A side-root hides its own role.** The top node of each side is `left_side`/`right_side` even when it is a bare Number or Variable. Use `type` and `value` to see what it is (`n0.1` in `3x + 5 = 14`: role `right_side`, type `Number`, value `"14"`).
 - Do not find a base, numerator or denominator by `role`; use child index 0 / 1 of the `Pow`/`Div`. A Variable, Group or operator in those positions keeps its own role.
+
+### B.2 `spoken_runs`: what each phrase talks about (dynamic highlighting)
+
+The page lights the part of the equation the voice is talking about. The
+sentences are built from the tree, so the code that writes a phrase tags it
+with its node (`engine/marks.py`), and every node carries its three texts again
+as runs:
+
+```json
+"spoken_runs": {"detailed": [
+  ["The whole equation. It says that ", []],
+  ["the left side, ", ["n0.0"]],
+  ["2", ["n0.0", "n0.0.0"]],
+  ["times", ["n0.0", "op:n0.0"]],
+  ["the group ", ["n0.0", "n0.0.1"]], …,
+  ["has the same value as", ["op:n0"]],
+  ["the right side, 12", ["n0.1"]], [".", []]]}
+```
+
+- Joining the run texts gives exactly `spoken_<field>` (tested for every
+  fixture, in English, Hindi and Kannada). The plain texts did not change.
+- Targets are listed outermost first. A target is a node id, or `op:<id>` for
+  only that node's operator symbol (`=`, `+`, …). `[]` means the text is about
+  the node the text belongs to.
+- No character offsets, so UTF-16 (browser) and code points (Python) never
+  disagree.
+- Which of the targets lights up is decided by the page
+  (`static/explorer_narration.js`, "phrase-level rule"): the innermost part,
+  except that a group, fraction or power read inside a bigger phrase lights
+  as one block. A whole side never counts as one block.
+- Hindi and Kannada: placeholders and operator words are tagged. The fixed
+  wording of a sentence (for example "दोनों का मान बराबर है") is about the
+  node itself, so it does not light the `=` alone.
+- `app.py` replaces a group's quick text with "Group containing …" and tags
+  the words after "Group containing" with the group's content.
 
 ### B.1 Places where the explorer differs from the contract's example (flagged, not resolved)
 

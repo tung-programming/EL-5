@@ -545,6 +545,65 @@
   white-space: nowrap;
 }
 
+/* The whole equation, large, above the parts (components/EquationBoard.jsx).
+   It stays below the sticky top bar while the parts scroll (--board-top is
+   the bar's height, set by ExplorerView). Two marks, never colour alone:
+     selected  the part the student is on: a dashed underline
+     speaking  what the voice is saying now: enamel plate, ink ring, underline
+   Both move instantly, as the voice does: nothing animates. */
+.equation-board {
+  position: sticky;
+  top: var(--board-top, 0);
+  z-index: 5;
+  margin-top: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--ground);
+  border: var(--plate-border) solid var(--ink);
+  border-radius: var(--radius);
+  font-family: var(--font-maths);
+  font-size: calc(var(--text-maths) * 1.25);
+  font-weight: var(--maths-weight);
+  letter-spacing: var(--maths-tracking);
+  line-height: 1.7;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.eq-node,
+.eq-op {
+  border-radius: 6px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.eq-pad,
+.eq-op {
+  padding-inline: 0.12em;
+}
+
+.equation-board [data-selected="true"] {
+  text-decoration: underline dashed var(--ink);
+  text-decoration-thickness: 4px;
+  text-underline-offset: 0.22em;
+}
+
+/* The ring is drawn inside the box, so it never covers the next symbol. */
+.equation-board [data-speaking="true"] {
+  background: var(--enamel);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 4px var(--ink);
+  text-decoration: underline solid var(--ink);
+  text-decoration-thickness: 6px;
+  text-underline-offset: 0.22em;
+}
+
+/* The part row the voice is talking about, when it is not the selected one. */
+.explorer-tree .node-row[data-speaking="true"] {
+  background: var(--enamel-soft);
+  outline: 4px dashed var(--ink);
+  outline-offset: 2px;
+}
+
 .explorer-keys {
   margin-top: var(--space-3);
   padding: var(--space-3);
@@ -695,12 +754,23 @@
   .explorer-tree [role="group"] {
     margin-left: var(--space-2);
   }
+  .equation-board {
+    position: static; /* like the top bar: at high zoom it would cover the parts */
+    padding: var(--space-2);
+    font-size: var(--text-maths);
+  }
   .node-name {
     min-width: 0;
   }
 }
 
 @media (forced-colors: active) {
+  .equation-board [data-speaking="true"] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+    outline: 4px solid CanvasText; /* box-shadow is not drawn in forced colours */
+  }
   .board,
   .result,
   .tab[aria-current="page"],

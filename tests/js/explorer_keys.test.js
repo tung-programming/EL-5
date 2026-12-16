@@ -26,7 +26,7 @@ function find(node, id) {
 
 test("key map covers exactly the planned keys", () => {
   assert.deepEqual(Object.keys(EK.KEY_ACTIONS).sort(),
-    ["?", "ArrowDown", "ArrowUp", "Escape", "Home", "Space", "c", "i", "r"].sort());
+    ["?", "ArrowDown", "ArrowUp", "Escape", "Home", "Space", "c", "i", "p", "r"].sort());
 });
 
 test("ArrowDown moves to the next part in reading order (into a part first)", () => {
@@ -914,7 +914,7 @@ test("ARIA: selection and tab stop stay synchronised through a long key sequence
 
 // ---- docs/contracts.md ExplorerNode: only the shared fields are used -------------
 
-const CONTRACT_FIELDS = ["children", "id", "role", "spoken_context", "spoken_detailed", "spoken_quick", "type", "value"];
+const CONTRACT_FIELDS = ["children", "id", "role", "spoken_context", "spoken_detailed", "spoken_quick", "spoken_runs", "type", "value"];
 
 function allNodes(node, out) {
   out = out || [];

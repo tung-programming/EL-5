@@ -71,7 +71,7 @@ All fields are required. `status` is `valid`, `invalid`, or `unknown`. `inferenc
 
 ## ExplorerNode
 
-All fields are required. `id` is a stable unique string within the tree; `type` is an OwnAST type; `role` names the node's mathematical role (for example `coefficient`, `variable`, `operator`, or `constant`); `value` is a display string or null; the three `spoken_*` fields contain quick, detailed, and contextual speech; `children` is an ordered array of ExplorerNode objects.
+All fields are required. `id` is a stable unique string within the tree; `type` is an OwnAST type; `role` names the node's mathematical role (for example `coefficient`, `variable`, `operator`, or `constant`); `value` is a display string or null; the three `spoken_*` fields contain quick, detailed, and contextual speech; `children` is an ordered array of ExplorerNode objects. The explorer also adds `spoken_runs` (the same three texts tagged with the parts they talk about, for highlighting along with speech; see docs/explorer_contract.md §B.2). Consumers that do not highlight can ignore it.
 
 ```json
 {"id":"term-left-1","type":"Mul","role":"term","value":null,"spoken_quick":"3 x","spoken_detailed":"3x means 3 multiplied by x.","spoken_context":"This term is on the left side and is added to 5.","children":[{"id":"coefficient","type":"Number","role":"coefficient","value":"3","spoken_quick":"3 is the coefficient of x.","spoken_detailed":"3x means 3 multiplied by x.","spoken_context":"3 multiplies x in the first term on the left.","children":[]},{"id":"variable","type":"Variable","role":"variable","value":"x","spoken_quick":"x is the variable.","spoken_detailed":"x is the unknown value.","spoken_context":"x is multiplied by 3.","children":[]}]}

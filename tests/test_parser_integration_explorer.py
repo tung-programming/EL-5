@@ -61,7 +61,7 @@ def test_extra_parser_keys_are_ignored_and_input_is_untouched():
     assert repr(ast) == before
     assert set(root) == {
         "id", "type", "role", "value", "spoken_quick", "spoken_detailed",
-        "spoken_context", "children",
+        "spoken_context", "spoken_runs", "children",
     }
 
 

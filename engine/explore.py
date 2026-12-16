@@ -51,6 +51,8 @@ import re
 from decimal import Decimal
 from typing import Any, NamedTuple, Optional
 
+from engine.marks import cap as _mcap, drop_prefix, first_word, mark as _m, op as _op, to_runs
+
 __all__ = ["ExplorerError", "build_explorer_tree"]
 
 
@@ -333,8 +335,8 @@ def _say_factor(d: dict) -> str:
     """Spoken value of a numeric factor: a Number, or a negated Number (-3) that is
     a coefficient or multiplier."""
     if _is_negated_number(d):
-        return "negative " + _say(NUMBER, d["children"][0]["value"])
-    return _say(NUMBER, d["value"])
+        return _m(d.get("id"), "negative " + _say(NUMBER, d["children"][0]["value"]))
+    return _m(d.get("id"), _say(NUMBER, d["value"]))
 
 
 def _is_numeric_factor(d: dict) -> bool:
@@ -349,15 +351,14 @@ def _operator_name(node: _Ast) -> str:
 
 
 def _cap(text: str) -> str:
-    return text[:1].upper() + text[1:]
+    return _mcap(text)
 
 
 def _start(text: str) -> str:
     """Capitalise a phrase that begins a sentence ("the group x plus 1 ...",
     "negative 2 ..."). A lone variable name such as "x" is left in lower case,
     the usual way of writing it."""
-    first = text.split(" ", 1)[0]
-    return _cap(text) if len(first) > 1 else text
+    return _cap(text) if len(first_word(text)) > 1 else text
 
 
 def _is_number_times_variable(d: dict) -> bool:
@@ -391,9 +392,10 @@ def _needs_group(child: dict, parent_type: str, index: int) -> bool:
 
 def _child_phrase(parent: dict, index: int, mark: bool = False) -> str:
     """Words for one child, marked as 'the quantity ...' when grouping matters."""
-    text = _phrase(parent["children"][index], mark)
-    if _needs_group(parent["children"][index], parent["type"], index):
-        return f"the quantity {text}"
+    child = parent["children"][index]
+    text = _phrase(child, mark)
+    if _needs_group(child, parent["type"], index):
+        return _m(child.get("id"), f"the quantity {text}")
     return text
 
 
@@ -424,7 +426,12 @@ def _ends_open(d: dict, mark: bool = False) -> bool:
 
 def _phrase(d: dict, mark: bool = False) -> str:
     """Spoken form of a whole sub-expression, e.g. '3x plus 5'. With mark=True
-    every group is closed aloud (see END_GROUP)."""
+    every group is closed aloud (see END_GROUP). The phrase is tagged with the
+    node's id and its operator word with the node's operator (engine/marks.py)."""
+    return _m(d.get("id"), _phrase_text(d, mark))
+
+
+def _phrase_text(d: dict, mark: bool) -> str:
     t = d["type"]
     if t in _LEAVES:
         return _say(t, d["value"])
@@ -440,7 +447,7 @@ def _phrase(d: dict, mark: bool = False) -> str:
             f"and denominator {_phrase(den, mark)}"
         )
     if t == "Neg":
-        return f"negative {_child_phrase(d, 0, mark)}"
+        return f"{_op(d.get('id'), 'negative')} {_child_phrase(d, 0, mark)}"
     if t == "Mul":
         first, second = d["children"]
         if first["type"] == NUMBER and second["type"] == VARIABLE:
@@ -459,11 +466,16 @@ def _phrase(d: dict, mark: bool = False) -> str:
         # "x to the power of 2, plus 3" / "the group x plus 3, times 2": the
         # pause stops what follows sounding like part of the first operand.
         left += ","
-    return f"{left} {joiner} {_child_phrase(d, 1, mark)}"
+    return f"{left} {_op(d.get('id'), joiner)} {_child_phrase(d, 1, mark)}"
 
 
 def _label(d: dict) -> str:
-    """Noun phrase naming a node by its mathematical role, with its value."""
+    """Noun phrase naming a node by its mathematical role, with its value,
+    tagged with the node's id."""
+    return _m(d.get("id"), _label_text(d))
+
+
+def _label_text(d: dict) -> str:
     t = d["type"]
     if t == NUMBER:
         word = {
@@ -501,20 +513,21 @@ def _other_child(parent: dict, index: int) -> Optional[dict]:
 def _placement(node: dict, parent: dict, index: int) -> str:
     """Verb phrase saying what `parent` does with `node` (no subject)."""
     ptype = parent["type"]
+    o = lambda words: _op(parent.get("id"), words)  # noqa: E731
     if ptype == EQUATION:
         return f"forms the {('left', 'right')[index]} side of the equation"
     if ptype == "Neg":
-        return "has its sign changed"
+        return f"has its {o('sign changed')}"
     if ptype == GROUP:
         return "is the content of the group, enclosed by its brackets"
     other = _other_child(parent, index)
     label = _label(other)
     if ptype == "Add":
-        return f"is added to {label}"
+        return f"is {o('added to')} {label}"
     if ptype == "Sub":
-        return f"has {label} subtracted from it" if index == 0 else f"is subtracted from {label}"
+        return f"has {label} {o('subtracted')} from it" if index == 0 else f"is {o('subtracted from')} {label}"
     if ptype == "Mul":
-        return f"is multiplied by {label}"
+        return f"is {o('multiplied by')} {label}"
     if ptype == DIV:
         if index == 0:
             return f"is the numerator of a fraction whose denominator is {_phrase(other)}"
@@ -548,9 +561,10 @@ def _operation_sentence(node: dict) -> str:
         text = f"{name}. It combines {a} and {b} by multiplying them."
         if _is_numeric_factor(kids[0]) and kids[1]["type"] == VARIABLE:
             n = _say_factor(kids[0])
+            v = _m(kids[1].get("id"), kids[1]["value"])
             if kids[0]["type"] == "Neg":  # "negative 3 times x" already says it
-                return f"{text} So the term means {n} times {kids[1]['value']}."
-            return f"{text} So {_phrase(node)} means {n} times {kids[1]['value']}."
+                return f"{text} So the term means {n} {_op(node.get('id'), 'times')} {v}."
+            return f"{text} So {_phrase(node)} means {n} {_op(node.get('id'), 'times')} {v}."
         for num, powered in ((0, 1), (1, 0)):
             if _is_numeric_factor(kids[num]) and _is_powered_variable(kids[powered]):
                 n = _say_factor(kids[num])
@@ -565,7 +579,7 @@ def _operation_sentence(node: dict) -> str:
 
 def _entire(group: dict) -> str:
     """'entire group x plus 3' (a group's phrase already starts with 'the')."""
-    return f"entire {_phrase(group)[len('the '):]}"
+    return _m(group.get("id"), f"entire {drop_prefix(_phrase(group), 'the ')}")
 
 
 def _group_sentence(node: dict) -> str:
@@ -732,13 +746,15 @@ def _spoken_detailed(node: dict, index: int, parent: Optional[dict]) -> str:
     if role == ROLE_EQUATION:
         left, right = node["children"]
         return (
-            "The whole equation. It says that the left side, "
-            f"{_phrase(left, True)}, has the same value as the right side, "
-            f"{_phrase(right, True)}."
+            "The whole equation. It says that "
+            f"{_m(left.get('id'), 'the left side, ' + _phrase(left, True))}, "
+            f"{_op(node.get('id'), 'has the same value as')} "
+            f"{_m(right.get('id'), 'the right side, ' + _phrase(right, True))}."
         )
     if role in (ROLE_LEFT, ROLE_RIGHT):
         side, where = ("left", "before") if role == ROLE_LEFT else ("right", "after")
-        base = f"The {side} side of the equation, everything {where} the equals sign."
+        equals = _op(parent.get("id") if parent else None, "the equals sign")
+        base = f"The {side} side of the equation, everything {where} {equals}."
         if t in _OPERATORS or t in (GROUP, DIV):
             return f"{base} It reads {_phrase(node, True)}. {_operation_sentence(node)}"
         return f"{base} It is just {_label(node)}."
@@ -758,7 +774,7 @@ def _spoken_detailed(node: dict, index: int, parent: Optional[dict]) -> str:
         )
     if role == ROLE_COEFFICIENT:
         n = _say_factor(node)
-        v = sibling["value"] if sibling else "x"
+        v = _m(sibling.get("id"), sibling["value"]) if sibling else "x"
         return (
             f"{_cap(n)} is the coefficient of {v}. It tells you {v} is multiplied by {n}, "
             f"so the term means {n} times {v}."
@@ -860,7 +876,7 @@ def _spoken_context(node: dict, index: int, trail: list) -> str:
             f"Together they form the term {_phrase(parent)}."
         )
     if role == ROLE_COEFFICIENT:
-        n, v = _say_factor(node), sibling["value"]
+        n, v = _say_factor(node), _m(sibling.get("id"), sibling["value"])
         return (
             f"The coefficient {n} belongs to the variable {v}: {v} is multiplied by {n}. "
             f"Together they form the term {_phrase(parent)}."
@@ -877,10 +893,18 @@ def _annotate(node: dict, index: int, trail: list) -> None:
     """Fill spoken_detailed and spoken_context top-down. `trail` is the list of
     (ancestor, that ancestor's index in its own parent), root first."""
     parent = trail[-1][0] if trail else None
-    node["spoken_detailed"] = _spoken_detailed(node, index, parent)
-    node["spoken_context"] = _spoken_context(node, index, trail).strip()
+    detailed = _spoken_detailed(node, index, parent)
+    context = _spoken_context(node, index, trail).strip()
     for i, child in enumerate(node["children"]):
         _annotate(child, i, trail + [(node, index)])
+    # Plain text as before; the marks become spoken_runs (engine/marks.py).
+    node["spoken_detailed"], detailed_runs = to_runs(detailed)
+    node["spoken_context"], context_runs = to_runs(context)
+    node["spoken_runs"] = {
+        "quick": to_runs(node["spoken_quick"])[1],
+        "detailed": detailed_runs,
+        "context": context_runs,
+    }
 
 
 # ---------------------------------------------------------------------------

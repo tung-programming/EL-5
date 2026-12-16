@@ -1,4 +1,11 @@
-"""On-demand Hindi and Kannada audio for explorer announcements."""
+"""Sarvam audio for everything the expression explorer says aloud.
+
+The explorer reads with this voice first in every language (English, Hindi,
+Kannada), the same voice as checker results (engine/check_speech.py), and the
+page falls back to the browser's voice on any error, a 429 or a slow answer.
+Long texts are sent a few sentences at a time (frontend/src/lib/speech.js), so
+each request stays well under the 1000-character limit.
+"""
 import base64
 import os
 import time
@@ -17,7 +24,7 @@ cache = OrderedDict()
 
 class Speech(BaseModel):
     text: str = Field(min_length=1, max_length=1000)
-    lang: Literal["hi-IN", "kn-IN"]
+    lang: Literal["en-IN", "hi-IN", "kn-IN"]
 
 
 def api_key():

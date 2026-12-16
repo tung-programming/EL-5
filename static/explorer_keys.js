@@ -65,6 +65,7 @@
     END: "This is the last part of the equation.",
     LEFT: "Left the explorer.",
     FALLBACK_NAME: "Equation part",
+    TOUR_NEEDS_SPEECH: "The guided reading plays only with Read aloud on. Press Down and Up to go through the parts.",
   };
 
   var NAV_ACTIONS = {
@@ -83,6 +84,7 @@
     ["I", "hear a detailed explanation of this part"],
     ["C", "hear how this part connects to the rest"],
     ["R", "read the whole equation again"],
+    ["P", "play the guided reading from this part"],
     ["Home", "return to the whole equation"],
     ["Question mark", "hear these keyboard controls again"],
     ["Escape", "leave the explorer"],
@@ -104,6 +106,7 @@
     i: "detailed",
     c: "context",
     r: "readAll",
+    p: "tour",
     Home: "root",
     "?": "help",
     Escape: "exit",
@@ -356,6 +359,15 @@
             : stay(action, missing("detailed explanation", rootNode), fixed("MISSING_DETAILED", rootNode));
         case "help":
           return stay(action, HELP_TEXT, fixed("HELP"));
+        case "tour":
+          // The page plays the guided reading (options.onTour). Without it, or
+          // in screen-reader mode, this message is said instead.
+          return result({
+            action: action,
+            tour: true,
+            announce: MSG.TOUR_NEEDS_SPEECH,
+            announceKey: fixed("TOUR_NEEDS_SPEECH"),
+          });
         case "exit":
           open = false;
           return result({ action: action, exit: true, announce: MSG.LEFT, announceKey: fixed("LEFT") });
@@ -389,6 +401,7 @@
           }
         } else if (ev.repeat) {
           res.announce = null; // holding Space / I / C / R / ? must not flood the reader
+          if (res.tour) res.tour = false; // nor restart the guided reading
         }
         return res;
       },
@@ -468,6 +481,13 @@
    *   openingText() optional; replaces the opening announcement
    *   extraHelpItems [[key, what it does], ...] the page's own keys, appended to
    *                 the visible key list (the page speaks them through HELP)
+   *   onTour(id)    optional; P in "speech" mode calls it with the selected
+   *                 part's id to play the guided reading. Without it, or in
+   *                 "screen-reader" mode, P says TOUR_NEEDS_SPEECH.
+   *
+   * speak(text, about) gets a second argument saying whose text it is:
+   * {nodeId, field} with field "quick" / "detailed" / "context" when the text is
+   * that node's spoken_<field> (so the page can highlight along), else null.
    *
    * The container must be attached to the DOM and visible when open() is called,
    * and (unless both liveRegion and helpPanel are supplied) must have a parentNode,
@@ -487,7 +507,7 @@
     if (options.mode !== undefined && options.mode !== "screen-reader" && options.mode !== "speech") {
       throw fail("options-invalid", 'mode must be "screen-reader" or "speech".');
     }
-    ["speak", "cancelSpeech", "schedule"].forEach(function (name) {
+    ["speak", "cancelSpeech", "schedule", "onTour"].forEach(function (name) {
       if (options[name] !== undefined && !isFn(options[name])) {
         throw fail("options-invalid", name + " must be a function.");
       }
@@ -593,8 +613,9 @@
       });
     }
 
-    // Exactly one channel per announcement.
-    function say(t, key) {
+    // Exactly one channel per announcement. `about` says whose text it is
+    // ({nodeId, field}) or is null for a fixed message.
+    function say(t, key, about) {
       if (options.localizeAnnouncement) t = options.localizeAnnouncement(t, key || null);
       if (!t || destroyed) return;
       if (mode === "speech") {
@@ -602,7 +623,7 @@
           if (options.cancelSpeech) options.cancelSpeech();
         } catch (e) { /* a failing cancel must not block speaking */ }
         try {
-          options.speak(t);
+          options.speak(t, key ? null : about || null);
           return;
         } catch (e) { /* speak failed, nothing was spoken: use the live region instead */ }
       }
@@ -631,6 +652,14 @@
       items.forEach(function (el) { el.setAttribute("tabindex", "-1"); });
     }
 
+    // Whose text an action speaks: the selected part's, or the whole equation's for R.
+    var ABOUT = { quick: "quick", detailed: "detailed", context: "context", readAll: "detailed" };
+    function aboutOf(res) {
+      var field = ABOUT[res.action];
+      if (!field) return null;
+      return { nodeId: res.action === "readAll" ? tree.id : res.focusId, field: field };
+    }
+
     function apply(res) {
       help.hidden = res.action !== "help";
       if (res.moved) {
@@ -638,9 +667,16 @@
         var el = items.get(res.focusId);
         if (el && doc.activeElement !== el) focusItem(el);
         // In screen-reader mode the focus event is what gets spoken.
-        if (mode === "speech") say(res.focusText);
+        if (mode === "speech") say(res.focusText, null, { nodeId: res.focusId, field: "quick" });
       }
-      if (res.announce) say(res.announce, res.announceKey);
+      if (res.tour && mode === "speech" && isFn(options.onTour)) {
+        try {
+          if (options.cancelSpeech) options.cancelSpeech();
+        } catch (e) { /* ignore */ }
+        options.onTour(res.focusId);
+        return;
+      }
+      if (res.announce) say(res.announce, res.announceKey, aboutOf(res));
       if (res.exit) {
         leaveTabOrder(); // a closed tree must not be a Tab stop
         options.onExit();
@@ -689,6 +725,25 @@
         res.focused = !!el && doc.activeElement === el;
         say(options.openingText ? options.openingText() : controller.openAnnouncement());
         return res;
+      },
+      /**
+       * Select part `id` without saying anything (the guided reading moves the
+       * selection as it talks). Focus follows only while it is already inside
+       * the tree, so a student who tabbed away is not pulled back. Returns
+       * false when nothing was selected (unknown id, destroyed, or focus is
+       * elsewhere).
+       */
+      select: function (id) {
+        if (destroyed || !controller.isOpen()) return false;
+        var active = doc.activeElement;
+        var inside = !!active && (active === container || (isFn(container.contains) && container.contains(active)));
+        if (!inside) return false;
+        if (!controller.setFocus(id).ok) return false;
+        help.hidden = true;
+        syncSelection();
+        var el = items.get(id);
+        if (el && doc.activeElement !== el) focusItem(el);
+        return true;
       },
       isDestroyed: function () {
         return destroyed;

@@ -42,6 +42,7 @@ From plan.md §7.6. A number is a coefficient only when it multiplies `x`. In `3
 | `I` | More information (detailed) |
 | `C` | Context: how this part connects to the rest |
 | `R` | Read the whole equation again |
+| `P` | Guided reading from the selected part (Read aloud only; see "Guided reading and highlighting" below) |
 | `Home` | Jump back to the whole equation |
 | `?` | List the keys |
 | Esc | Leave the explorer |
@@ -49,6 +50,36 @@ From plan.md §7.6. A number is a coefficient only when it multiplies `x`. In `3
 | `Q` / `E` | Go to the Step Checker / Explorer. Handled by the page, works everywhere, including inside text boxes |
 
 Navigation has one axis only: ← and → are not explorer keys. Up and Down reach every part, in the order a sighted reader meets them.
+
+### Guided reading and highlighting (Read aloud)
+
+The whole equation is shown large above the parts. While the voice speaks,
+the part it is talking about lights up there (enamel plate, ink ring and
+underline), and its row in the list gets a dashed ring. Reading "2(x + 3) = 12"
+lights `(x + 3)` while the group is read, then `2`, then `=`, then `12`. On the
+group itself (I), `x`, `+` and `3` light one by one. The part the student is
+on has a dashed underline on the board.
+
+With Read aloud on, opening the explorer plays the guided reading: a short
+hint, the whole equation explained with the highlight moving, then every part
+by name in reading order (the selection moves with it), then back to the whole
+equation with how to explore. `P` plays it again from the selected part.
+
+Any explorer key stops it and does its own job from the part being named:
+Down during "Multiplier 2" goes to the part after 2. The reading also stops
+when focus leaves the tree.
+
+The voice is Sarvam's (`/api/explorer-speech`, docs/api.md) in every language,
+with the computer's own voice taking over when Sarvam is unavailable, slow or
+at its limit. With Sarvam the highlight follows each clip's playback time (a
+few sentences per clip); with the computer's voice it follows the voice's word
+positions, or the time spoken when the voice does not report them.
+
+With a screen reader, nothing is spoken by the page, so nothing can follow
+the screen reader's voice: the board shows only the selected part, and `P`
+says the reading needs Read aloud. The help that `?` plays everywhere
+(recorded MP3s, `lib/keyHelp.js`) does not list `P` yet. Adding it means
+recording those clips again.
 
 ### Rules that apply to every key
 
@@ -320,6 +351,7 @@ function openExplorer(tree) {
 | I | `detailed` | announce `spoken_detailed` |
 | C | `context` | announce `spoken_context` |
 | R | `readAll` | announce root `spoken_detailed`, no focus move |
+| P | `tour` | Read aloud: `onTour(selected id)` plays the guided reading. Screen reader: "The guided reading plays only with Read aloud on." |
 | Home | `root` | focus root, or "Already at the whole equation." |
 | ? | `help` | announce key list, show help panel |
 | Escape | `exit` | "Left the explorer.", `onExit()` |

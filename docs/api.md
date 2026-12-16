@@ -103,6 +103,35 @@ page sends `explanation.lang`, so one request is always one language. Responses:
 
 The text, including the student's numbers, is sent to Sarvam.
 
+## `POST /api/explorer-speech`
+
+Returns an MP3 of explorer text read by Sarvam (Bulbul v3, speaker `shubh`,
+the same voice as checker results). In Read aloud mode the explorer sends
+everything it says here first, in every language: part names, I/C/R texts,
+the guided reading and its messages. The page (`frontend/src/lib/speech.js`):
+
+- sends long texts a few sentences at a time (at most 400 characters a
+  request), and fetches the next pieces, and the guided reading's next step,
+  while one plays;
+- waits until arrow presses stop for 250 ms before asking, so holding an
+  arrow does not use up the limit;
+- lights the part being read from each clip's playback time;
+- uses the browser's voice from where Sarvam stopped on any error, a 429, or
+  no clip within 4 seconds; after a 404 or 503 it uses the browser's voice for
+  the rest of the visit.
+
+Screen-reader mode never calls it.
+
+```json
+{"text":"Multiplier 2","lang":"en-IN"}
+```
+
+`text` is 1 to 1000 characters. `lang` is `en-IN`, `hi-IN` or `kn-IN`.
+Responses are as for `/api/check-speech` (200 MP3 from a 64-entry cache, 422,
+429 at 30 calls a minute from one IP or 120 in all, 503 with no key or when
+Sarvam fails). The explorer's text, including the student's equation, is sent
+to Sarvam.
+
 ## `POST /api/parse-expression`
 
 Parses an equation string and returns an `ExplorerNode` tree suitable for the

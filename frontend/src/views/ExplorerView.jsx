@@ -1,8 +1,13 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import EquationBoard from "../components/EquationBoard.jsx";
 import Icon from "../components/Icon.jsx";
-import { ExplorerKeys, ExplorerLanguage } from "../lib/legacy.js";
-import { cancelSpeech, speak, writeLive } from "../lib/speech.js";
+import { createHighlighter } from "../lib/highlight.js";
+import { ExplorerKeys, ExplorerLanguage, ExplorerNarration } from "../lib/legacy.js";
+import { cancelSpeech, prefetchSpeech, speak, speakTracked, speechTurn, writeLive } from "../lib/speech.js";
 import { noteText, ui } from "../lib/uiText.js";
+
+// Pause between the steps of the guided reading.
+const TOUR_GAP = 300; // ms
 
 // A server started before Hindi and Kannada were added ignores "lang" and
 // answers in English: say so instead of reading English with a Hindi voice.
@@ -43,7 +48,12 @@ function indexNodes(root) {
 function textsOf(tree) {
   const texts = new Map();
   indexNodes(tree).forEach((node, id) => {
-    texts.set(id, { spoken_quick: node.spoken_quick, spoken_detailed: node.spoken_detailed, spoken_context: node.spoken_context });
+    texts.set(id, {
+      spoken_quick: node.spoken_quick,
+      spoken_detailed: node.spoken_detailed,
+      spoken_context: node.spoken_context,
+      spoken_runs: node.spoken_runs,
+    });
   });
   return texts;
 }
@@ -99,16 +109,21 @@ export default function ExplorerView({ active, focusRequest, lang, mode, note, o
   const liveRef = useRef(null);
   const helpRef = useRef(null);
   const statusRef = useRef(null);
+  const boardRef = useRef(null);
+  // What the voice is talking about, lit on the equation board and the part rows.
+  const highlight = useRef(null);
+  if (!highlight.current) highlight.current = createHighlighter(() => boardRef.current, () => treeRef.current);
 
   const [expression, setExpression] = useState("2(x + 3) = 12");
   // {kind, key, values}: rendered in the current language, so it follows L.
   const [status, setStatus] = useState({ kind: "idle", key: null });
   const [busy, setBusy] = useState(false);
   const [open, setOpen] = useState(false);
+  const [boardTree, setBoardTree] = useState(null);
 
   // Live state the keyboard module reads from; refs, not React state, because
   // the module owns the tree's DOM.
-  const s = useRef({ view: null, tree: null, nodes: new Map(), lang, expression: "", texts: new Map(), request: 0, switchRequest: 0 });
+  const s = useRef({ view: null, tree: null, nodes: new Map(), lang, expression: "", texts: new Map(), request: 0, switchRequest: 0, tour: 0 });
 
   useLayoutEffect(() => {
     if (active) inputRef.current?.focus();
@@ -118,6 +133,65 @@ export default function ExplorerView({ active, focusRequest, lang, mode, note, o
     if (!text) return;
     if (mode === "speech") speak(text, textLang || s.current.lang, "explorer");
     else writeLive(liveRef.current, text, textLang || s.current.lang);
+  }
+
+  // Say `text` and light each part as the voice reaches it. `segments` is
+  // [[text, target], ...] (static/explorer_narration.js), or null for a
+  // message about nothing in particular. onDone(completed) once it ends.
+  function narrate(text, segments, onDone) {
+    const N = ExplorerNarration();
+    const line = segments && N.joined(segments) === text ? N.timeline(segments) : null;
+    highlight.current.speaking(null);
+    speakTracked(text, s.current.lang, {
+      onProgress: (i) => {
+        if (line) highlight.current.speaking(N.targetAt(line, i));
+      },
+      onDone: (completed) => {
+        highlight.current.speaking(null);
+        if (onDone) onDone(completed);
+      },
+    });
+  }
+
+  // What the keyboard module says in Read aloud mode. `about` ({nodeId,
+  // field}) says whose text it is, so its parts light up as they are read.
+  function speakAbout(text, about) {
+    const node = about && s.current.nodes.get(about.nodeId);
+    const segments = node && node["spoken_" + about.field] === text
+      ? ExplorerNarration().segmentsOf(node, about.field, s.current.nodes)
+      : null;
+    narrate(text, segments);
+  }
+
+  // The guided reading: the whole equation, then every part by name, moving
+  // the selection along. Any key the explorer handles speaks, which cancels
+  // the current step, and the reading stops there: the student carries on
+  // from the part it was naming.
+  function playTour(fromId) {
+    const st = s.current;
+    if (!st.view || !st.tree) return;
+    const steps = ExplorerNarration().buildTour(st.tree, st.lang, fromId, ExplorerLanguage());
+    const run = ++st.tour;
+    const step = (i) => {
+      if (run !== st.tour || !st.view || i >= steps.length) return;
+      if (!st.view.select(steps[i].select)) return; // the student has left the tree
+      narrate(steps[i].text, steps[i].segments, (completed) => {
+        if (!completed) return;
+        const turn = speechTurn();
+        // nothing else may have been said in the pause
+        window.setTimeout(() => {
+          if (turn === speechTurn()) step(i + 1);
+        }, TOUR_GAP);
+      });
+      // the Sarvam voice for the next step is fetched while this one plays
+      if (steps[i + 1]) prefetchSpeech(steps[i + 1].text, st.lang);
+    };
+    step(0);
+  }
+
+  function onTreeFocus(event) {
+    const id = event.target?.getAttribute?.("data-node-id");
+    if (id) highlight.current.selected(id);
   }
 
   function decorate() {
@@ -144,6 +218,9 @@ export default function ExplorerView({ active, focusRequest, lang, mode, note, o
 
   function destroy() {
     cancelSpeech();
+    s.current.tour++;
+    highlight.current.clear();
+    setBoardTree(null);
     s.current.view?.destroy();
     s.current.view = null;
     s.current.tree = null;
@@ -155,11 +232,14 @@ export default function ExplorerView({ active, focusRequest, lang, mode, note, o
 
   function render(tree, treeLang) {
     s.current.view?.destroy();
+    s.current.tour++;
     s.current.lang = treeLang;
     treeRef.current.lang = liveRef.current.lang = treeLang;
     s.current.nodes = indexNodes(tree);
     treeRef.current.hidden = false;
     setOpen(true);
+    setBoardTree(tree);
+    const reading = mode === "speech";
     s.current.view = ExplorerKeys().createView(treeRef.current, tree, {
       onExit: () => {
         treeRef.current.hidden = true;
@@ -170,9 +250,11 @@ export default function ExplorerView({ active, focusRequest, lang, mode, note, o
       liveRegion: liveRef.current,
       helpPanel: helpRef.current,
       mode: mode === "speech" ? "speech" : "screen-reader",
-      speak: (text) => speak(text, s.current.lang, "explorer"),
+      speak: speakAbout,
+      onTour: playTour,
       localizeAnnouncement: (text, key) => ExplorerLanguage().announce(s.current.lang, text, key),
-      openingText: () => ExplorerLanguage().opening(tree, treeLang),
+      // Read aloud opens with the guided reading instead (playTour below).
+      openingText: () => (reading ? "" : ExplorerLanguage().opening(tree, treeLang)),
       extraHelpItems: ExplorerLanguage().EXTRA_HELP,
       cancelSpeech,
       schedule: (fn) => window.setTimeout(fn, 25),
@@ -180,6 +262,8 @@ export default function ExplorerView({ active, focusRequest, lang, mode, note, o
     decorate();
     const opened = s.current.view.open();
     if (!opened.focused) throw new Error("The browser could not move focus into the explorer.");
+    highlight.current.selected(tree.id);
+    if (reading) playTour(null);
   }
 
   async function onSubmit(event) {
@@ -262,6 +346,24 @@ export default function ExplorerView({ active, focusRequest, lang, mode, note, o
 
   useEffect(() => () => s.current.view?.destroy(), []);
 
+  // The board stays in view below the sticky top bar while the student moves
+  // through a long list of parts. The board is drawn after render(), so the
+  // selected part is lit again once it exists.
+  useLayoutEffect(() => {
+    const board = boardRef.current;
+    if (!board || !boardTree) return undefined;
+    const place = () => {
+      const bar = document.querySelector(".topbar");
+      const covered = bar && getComputedStyle(bar).position === "sticky" ? bar.offsetHeight : 0;
+      board.style.setProperty("--board-top", covered + "px");
+    };
+    place();
+    const id = s.current.view?.controller.getFocusId();
+    if (id) highlight.current.selected(id);
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
+  }, [boardTree]);
+
   const t = (key) => ui(lang, key);
   const keys = [
     ["Down", "keyDown"],
@@ -270,6 +372,7 @@ export default function ExplorerView({ active, focusRequest, lang, mode, note, o
     ["I", "keyI"],
     ["C", "keyC"],
     ["R", "keyR"],
+    ["P", "keyP"],
     ["Home", "keyHome"],
     ["?", "keyHelp"],
     ["Escape", "keyEscape"],
@@ -323,7 +426,15 @@ export default function ExplorerView({ active, focusRequest, lang, mode, note, o
       ) : null}
 
       <div ref={liveRef} className="sr-only notranslate" translate="no" aria-live="off" aria-atomic="true" />
-      <div ref={treeRef} className="explorer-tree notranslate" translate="no" aria-label={t("parts")} hidden />
+      <EquationBoard ref={boardRef} tree={boardTree} hidden={!open} />
+      <div
+        ref={treeRef}
+        className="explorer-tree notranslate"
+        translate="no"
+        aria-label={t("parts")}
+        onFocus={onTreeFocus}
+        hidden
+      />
       <div ref={helpRef} className="explorer-keys" hidden />
 
       {open ? null : (

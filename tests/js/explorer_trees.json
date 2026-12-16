@@ -34,7 +34,133 @@
         "spoken_quick": "Coefficient 3",
         "spoken_detailed": "3 is the coefficient of x. It tells you x is multiplied by 3, so the term means 3 times x.",
         "spoken_context": "The coefficient 3 belongs to the variable x: x is multiplied by 3. Together they form the term 3x.",
-        "children": []
+        "children": [],
+        "spoken_runs": {
+         "quick": [
+          [
+           "Coefficient 3",
+           []
+          ]
+         ],
+         "detailed": [
+          [
+           "3",
+           [
+            "n0.0.0.0"
+           ]
+          ],
+          [
+           " is the coefficient of ",
+           []
+          ],
+          [
+           "x",
+           [
+            "n0.0.0.1"
+           ]
+          ],
+          [
+           ". It tells you ",
+           []
+          ],
+          [
+           "x",
+           [
+            "n0.0.0.1"
+           ]
+          ],
+          [
+           " is multiplied by ",
+           []
+          ],
+          [
+           "3",
+           [
+            "n0.0.0.0"
+           ]
+          ],
+          [
+           ", so the term means ",
+           []
+          ],
+          [
+           "3",
+           [
+            "n0.0.0.0"
+           ]
+          ],
+          [
+           " times ",
+           []
+          ],
+          [
+           "x",
+           [
+            "n0.0.0.1"
+           ]
+          ],
+          [
+           ".",
+           []
+          ]
+         ],
+         "context": [
+          [
+           "The coefficient ",
+           []
+          ],
+          [
+           "3",
+           [
+            "n0.0.0.0"
+           ]
+          ],
+          [
+           " belongs to the variable ",
+           []
+          ],
+          [
+           "x",
+           [
+            "n0.0.0.1"
+           ]
+          ],
+          [
+           ": ",
+           []
+          ],
+          [
+           "x",
+           [
+            "n0.0.0.1"
+           ]
+          ],
+          [
+           " is multiplied by ",
+           []
+          ],
+          [
+           "3",
+           [
+            "n0.0.0.0"
+           ]
+          ],
+          [
+           ". Together they form the term ",
+           []
+          ],
+          [
+           "3x",
+           [
+            "n0.0.0"
+           ]
+          ],
+          [
+           ".",
+           []
+          ]
+         ]
+        }
        },
        {
         "id": "n0.0.0.1",
@@ -44,9 +170,155 @@
         "spoken_quick": "Variable x",
         "spoken_detailed": "x is the variable. It stands for an unknown number, the value we want to find. Here it is multiplied by the coefficient 3.",
         "spoken_context": "The variable x is multiplied by the coefficient 3. It is part of the left side of the equation.",
-        "children": []
+        "children": [],
+        "spoken_runs": {
+         "quick": [
+          [
+           "Variable x",
+           []
+          ]
+         ],
+         "detailed": [
+          [
+           "x is the variable. It stands for an unknown number, the value we want to find. Here it is multiplied by ",
+           []
+          ],
+          [
+           "the coefficient 3",
+           [
+            "n0.0.0.0"
+           ]
+          ],
+          [
+           ".",
+           []
+          ]
+         ],
+         "context": [
+          [
+           "The variable x is multiplied by ",
+           []
+          ],
+          [
+           "the coefficient 3",
+           [
+            "n0.0.0.0"
+           ]
+          ],
+          [
+           ". It is part of the left side of the equation.",
+           []
+          ]
+         ]
+        }
        }
-      ]
+      ],
+      "spoken_runs": {
+       "quick": [
+        [
+         "Multiplication",
+         []
+        ]
+       ],
+       "detailed": [
+        [
+         "Multiplication. It combines ",
+         []
+        ],
+        [
+         "the coefficient 3",
+         [
+          "n0.0.0.0"
+         ]
+        ],
+        [
+         " and ",
+         []
+        ],
+        [
+         "the variable x",
+         [
+          "n0.0.0.1"
+         ]
+        ],
+        [
+         " by multiplying them. So ",
+         []
+        ],
+        [
+         "3x",
+         [
+          "n0.0.0"
+         ]
+        ],
+        [
+         " means ",
+         []
+        ],
+        [
+         "3",
+         [
+          "n0.0.0.0"
+         ]
+        ],
+        [
+         " ",
+         []
+        ],
+        [
+         "times",
+         [
+          "op:n0.0.0"
+         ]
+        ],
+        [
+         " ",
+         []
+        ],
+        [
+         "x",
+         [
+          "n0.0.0.1"
+         ]
+        ],
+        [
+         ".",
+         []
+        ]
+       ],
+       "context": [
+        [
+         "The term 3x",
+         [
+          "n0.0.0"
+         ]
+        ],
+        [
+         " is ",
+         []
+        ],
+        [
+         "added to",
+         [
+          "op:n0.0"
+         ]
+        ],
+        [
+         " ",
+         []
+        ],
+        [
+         "the constant 5",
+         [
+          "n0.0.1"
+         ]
+        ],
+        [
+         ". It is part of the left side of the equation.",
+         []
+        ]
+       ]
+      }
      },
      {
       "id": "n0.0.1",
@@ -56,9 +328,203 @@
       "spoken_quick": "Constant term 5",
       "spoken_detailed": "5 is a constant term: a plain number that does not multiply x. It is added to the term 3x.",
       "spoken_context": "The constant term 5 is added to the term 3x. It is part of the left side of the equation.",
-      "children": []
+      "children": [],
+      "spoken_runs": {
+       "quick": [
+        [
+         "Constant term 5",
+         []
+        ]
+       ],
+       "detailed": [
+        [
+         "5 is a constant term: a plain number that does not multiply x. It is ",
+         []
+        ],
+        [
+         "added to",
+         [
+          "op:n0.0"
+         ]
+        ],
+        [
+         " ",
+         []
+        ],
+        [
+         "the term 3x",
+         [
+          "n0.0.0"
+         ]
+        ],
+        [
+         ".",
+         []
+        ]
+       ],
+       "context": [
+        [
+         "The constant term 5 is ",
+         []
+        ],
+        [
+         "added to",
+         [
+          "op:n0.0"
+         ]
+        ],
+        [
+         " ",
+         []
+        ],
+        [
+         "the term 3x",
+         [
+          "n0.0.0"
+         ]
+        ],
+        [
+         ". It is part of the left side of the equation.",
+         []
+        ]
+       ]
+      }
      }
-    ]
+    ],
+    "spoken_runs": {
+     "quick": [
+      [
+       "Left side",
+       []
+      ]
+     ],
+     "detailed": [
+      [
+       "The left side of the equation, everything before ",
+       []
+      ],
+      [
+       "the equals sign",
+       [
+        "op:n0"
+       ]
+      ],
+      [
+       ". It reads ",
+       []
+      ],
+      [
+       "3x",
+       [
+        "n0.0",
+        "n0.0.0"
+       ]
+      ],
+      [
+       " ",
+       [
+        "n0.0"
+       ]
+      ],
+      [
+       "plus",
+       [
+        "n0.0",
+        "op:n0.0"
+       ]
+      ],
+      [
+       " ",
+       [
+        "n0.0"
+       ]
+      ],
+      [
+       "5",
+       [
+        "n0.0",
+        "n0.0.1"
+       ]
+      ],
+      [
+       ". Addition. It combines ",
+       []
+      ],
+      [
+       "the term 3x",
+       [
+        "n0.0.0"
+       ]
+      ],
+      [
+       " and ",
+       []
+      ],
+      [
+       "the constant 5",
+       [
+        "n0.0.1"
+       ]
+      ],
+      [
+       " by adding them.",
+       []
+      ]
+     ],
+     "context": [
+      [
+       "The addition expression ",
+       []
+      ],
+      [
+       "3x",
+       [
+        "n0.0",
+        "n0.0.0"
+       ]
+      ],
+      [
+       " ",
+       [
+        "n0.0"
+       ]
+      ],
+      [
+       "plus",
+       [
+        "n0.0",
+        "op:n0.0"
+       ]
+      ],
+      [
+       " ",
+       [
+        "n0.0"
+       ]
+      ],
+      [
+       "5",
+       [
+        "n0.0",
+        "n0.0.1"
+       ]
+      ],
+      [
+       " forms the left side of the equation. The right side is ",
+       []
+      ],
+      [
+       "14",
+       [
+        "n0.1"
+       ]
+      ],
+      [
+       ".",
+       []
+      ]
+     ]
+    }
    },
    {
     "id": "n0.1",
@@ -68,9 +534,175 @@
     "spoken_quick": "Right side",
     "spoken_detailed": "The right side of the equation, everything after the equals sign. It is just the number 14.",
     "spoken_context": "The number 14 forms the right side of the equation. The left side is 3x plus 5.",
-    "children": []
+    "children": [],
+    "spoken_runs": {
+     "quick": [
+      [
+       "Right side",
+       []
+      ]
+     ],
+     "detailed": [
+      [
+       "The right side of the equation, everything after ",
+       []
+      ],
+      [
+       "the equals sign",
+       [
+        "op:n0"
+       ]
+      ],
+      [
+       ". It is just ",
+       []
+      ],
+      [
+       "the number 14",
+       [
+        "n0.1"
+       ]
+      ],
+      [
+       ".",
+       []
+      ]
+     ],
+     "context": [
+      [
+       "The number 14",
+       [
+        "n0.1"
+       ]
+      ],
+      [
+       " forms the right side of the equation. The left side is ",
+       []
+      ],
+      [
+       "3x",
+       [
+        "n0.0",
+        "n0.0.0"
+       ]
+      ],
+      [
+       " ",
+       [
+        "n0.0"
+       ]
+      ],
+      [
+       "plus",
+       [
+        "n0.0",
+        "op:n0.0"
+       ]
+      ],
+      [
+       " ",
+       [
+        "n0.0"
+       ]
+      ],
+      [
+       "5",
+       [
+        "n0.0",
+        "n0.0.1"
+       ]
+      ],
+      [
+       ".",
+       []
+      ]
+     ]
+    }
    }
-  ]
+  ],
+  "spoken_runs": {
+   "quick": [
+    [
+     "Equation",
+     []
+    ]
+   ],
+   "detailed": [
+    [
+     "The whole equation. It says that ",
+     []
+    ],
+    [
+     "the left side, ",
+     [
+      "n0.0"
+     ]
+    ],
+    [
+     "3x",
+     [
+      "n0.0",
+      "n0.0.0"
+     ]
+    ],
+    [
+     " ",
+     [
+      "n0.0"
+     ]
+    ],
+    [
+     "plus",
+     [
+      "n0.0",
+      "op:n0.0"
+     ]
+    ],
+    [
+     " ",
+     [
+      "n0.0"
+     ]
+    ],
+    [
+     "5",
+     [
+      "n0.0",
+      "n0.0.1"
+     ]
+    ],
+    [
+     ", ",
+     []
+    ],
+    [
+     "has the same value as",
+     [
+      "op:n0"
+     ]
+    ],
+    [
+     " ",
+     []
+    ],
+    [
+     "the right side, 14",
+     [
+      "n0.1"
+     ]
+    ],
+    [
+     ".",
+     []
+    ]
+   ],
+   "context": [
+    [
+     "This is the whole equation.",
+     []
+    ]
+   ]
+  }
  },
  "2x+3=9": {
   "id": "n0",
@@ -107,7 +739,133 @@
         "spoken_quick": "Coefficient 2",
         "spoken_detailed": "2 is the coefficient of x. It tells you x is multiplied by 2, so the term means 2 times x.",
         "spoken_context": "The coefficient 2 belongs to the variable x: x is multiplied by 2. Together they form the term 2x.",
-        "children": []
+        "children": [],
+        "spoken_runs": {
+         "quick": [
+          [
+           "Coefficient 2",
+           []
+          ]
+         ],
+         "detailed": [
+          [
+           "2",
+           [
+            "n0.0.0.0"
+           ]
+          ],
+          [
+           " is the coefficient of ",
+           []
+          ],
+          [
+           "x",
+           [
+            "n0.0.0.1"
+           ]
+          ],
+          [
+           ". It tells you ",
+           []
+          ],
+          [
+           "x",
+           [
+            "n0.0.0.1"
+           ]
+          ],
+          [
+           " is multiplied by ",
+           []
+          ],
+          [
+           "2",
+           [
+            "n0.0.0.0"
+           ]
+          ],
+          [
+           ", so the term means ",
+           []
+          ],
+          [
+           "2",
+           [
+            "n0.0.0.0"
+           ]
+          ],
+          [
+           " times ",
+           []
+          ],
+          [
+           "x",
+           [
+            "n0.0.0.1"
+           ]
+          ],
+          [
+           ".",
+           []
+          ]
+         ],
+         "context": [
+          [
+           "The coefficient ",
+           []
+          ],
+          [
+           "2",
+           [
+            "n0.0.0.0"
+           ]
+          ],
+          [
+           " belongs to the variable ",
+           []
+          ],
+          [
+           "x",
+           [
+            "n0.0.0.1"
+           ]
+          ],
+          [
+           ": ",
+           []
+          ],
+          [
+           "x",
+           [
+            "n0.0.0.1"
+           ]
+          ],
+          [
+           " is multiplied by ",
+           []
+          ],
+          [
+           "2",
+           [
+            "n0.0.0.0"
+           ]
+          ],
+          [
+           ". Together they form the term ",
+           []
+          ],
+          [
+           "2x",
+           [
+            "n0.0.0"
+           ]
+          ],
+          [
+           ".",
+           []
+          ]
+         ]
+        }
        },
        {
         "id": "n0.0.0.1",
@@ -117,9 +875,155 @@
         "spoken_quick": "Variable x",
         "spoken_detailed": "x is the variable. It stands for an unknown number, the value we want to find. Here it is multiplied by the coefficient 2.",
         "spoken_context": "The variable x is multiplied by the coefficient 2. It is part of the left side of the equation.",
-        "children": []
+        "children": [],
+        "spoken_runs": {
+         "quick": [
+          [
+           "Variable x",
+           []
+          ]
+         ],
+         "detailed": [
+          [
+           "x is the variable. It stands for an unknown number, the value we want to find. Here it is multiplied by ",
+           []
+          ],
+          [
+           "the coefficient 2",
+           [
+            "n0.0.0.0"
+           ]
+          ],
+          [
+           ".",
+           []
+          ]
+         ],
+         "context": [
+          [
+           "The variable x is multiplied by ",
+           []
+          ],
+          [
+           "the coefficient 2",
+           [
+            "n0.0.0.0"
+           ]
+          ],
+          [
+           ". It is part of the left side of the equation.",
+           []
+          ]
+         ]
+        }
        }
-      ]
+      ],
+      "spoken_runs": {
+       "quick": [
+        [
+         "Multiplication",
+         []
+        ]
+       ],
+       "detailed": [
+        [
+         "Multiplication. It combines ",
+         []
+        ],
+        [
+         "the coefficient 2",
+         [
+          "n0.0.0.0"
+         ]
+        ],
+        [
+         " and ",
+         []
+        ],
+        [
+         "the variable x",
+         [
+          "n0.0.0.1"
+         ]
+        ],
+        [
+         " by multiplying them. So ",
+         []
+        ],
+        [
+         "2x",
+         [
+          "n0.0.0"
+         ]
+        ],
+        [
+         " means ",
+         []
+        ],
+        [
+         "2",
+         [
+          "n0.0.0.0"
+         ]
+        ],
+        [
+         " ",
+         []
+        ],
+        [
+         "times",
+         [
+          "op:n0.0.0"
+         ]
+        ],
+        [
+         " ",
+         []
+        ],
+        [
+         "x",
+         [
+          "n0.0.0.1"
+         ]
+        ],
+        [
+         ".",
+         []
+        ]
+       ],
+       "context": [
+        [
+         "The term 2x",
+         [
+          "n0.0.0"
+         ]
+        ],
+        [
+         " is ",
+         []
+        ],
+        [
+         "added to",
+         [
+          "op:n0.0"
+         ]
+        ],
+        [
+         " ",
+         []
+        ],
+        [
+         "the constant 3",
+         [
+          "n0.0.1"
+         ]
+        ],
+        [
+         ". It is part of the left side of the equation.",
+         []
+        ]
+       ]
+      }
      },
      {
       "id": "n0.0.1",
@@ -129,9 +1033,203 @@
       "spoken_quick": "Constant term 3",
       "spoken_detailed": "3 is a constant term: a plain number that does not multiply x. It is added to the term 2x.",
       "spoken_context": "The constant term 3 is added to the term 2x. It is part of the left side of the equation.",
-      "children": []
+      "children": [],
+      "spoken_runs": {
+       "quick": [
+        [
+         "Constant term 3",
+         []
+        ]
+       ],
+       "detailed": [
+        [
+         "3 is a constant term: a plain number that does not multiply x. It is ",
+         []
+        ],
+        [
+         "added to",
+         [
+          "op:n0.0"
+         ]
+        ],
+        [
+         " ",
+         []
+        ],
+        [
+         "the term 2x",
+         [
+          "n0.0.0"
+         ]
+        ],
+        [
+         ".",
+         []
+        ]
+       ],
+       "context": [
+        [
+         "The constant term 3 is ",
+         []
+        ],
+        [
+         "added to",
+         [
+          "op:n0.0"
+         ]
+        ],
+        [
+         " ",
+         []
+        ],
+        [
+         "the term 2x",
+         [
+          "n0.0.0"
+         ]
+        ],
+        [
+         ". It is part of the left side of the equation.",
+         []
+        ]
+       ]
+      }
      }
-    ]
+    ],
+    "spoken_runs": {
+     "quick": [
+      [
+       "Left side",
+       []
+      ]
+     ],
+     "detailed": [
+      [
+       "The left side of the equation, everything before ",
+       []
+      ],
+      [
+       "the equals sign",
+       [
+        "op:n0"
+       ]
+      ],
+      [
+       ". It reads ",
+       []
+      ],
+      [
+       "2x",
+       [
+        "n0.0",
+        "n0.0.0"
+       ]
+      ],
+      [
+       " ",
+       [
+        "n0.0"
+       ]
+      ],
+      [
+       "plus",
+       [
+        "n0.0",
+        "op:n0.0"
+       ]
+      ],
+      [
+       " ",
+       [
+        "n0.0"
+       ]
+      ],
+      [
+       "3",
+       [
+        "n0.0",
+        "n0.0.1"
+       ]
+      ],
+      [
+       ". Addition. It combines ",
+       []
+      ],
+      [
+       "the term 2x",
+       [
+        "n0.0.0"
+       ]
+      ],
+      [
+       " and ",
+       []
+      ],
+      [
+       "the constant 3",
+       [
+        "n0.0.1"
+       ]
+      ],
+      [
+       " by adding them.",
+       []
+      ]
+     ],
+     "context": [
+      [
+       "The addition expression ",
+       []
+      ],
+      [
+       "2x",
+       [
+        "n0.0",
+        "n0.0.0"
+       ]
+      ],
+      [
+       " ",
+       [
+        "n0.0"
+       ]
+      ],
+      [
+       "plus",
+       [
+        "n0.0",
+        "op:n0.0"
+       ]
+      ],
+      [
+       " ",
+       [
+        "n0.0"
+       ]
+      ],
+      [
+       "3",
+       [
+        "n0.0",
+        "n0.0.1"
+       ]
+      ],
+      [
+       " forms the left side of the equation. The right side is ",
+       []
+      ],
+      [
+       "9",
+       [
+        "n0.1"
+       ]
+      ],
+      [
+       ".",
+       []
+      ]
+     ]
+    }
    },
    {
     "id": "n0.1",
@@ -141,9 +1239,175 @@
     "spoken_quick": "Right side",
     "spoken_detailed": "The right side of the equation, everything after the equals sign. It is just the number 9.",
     "spoken_context": "The number 9 forms the right side of the equation. The left side is 2x plus 3.",
-    "children": []
+    "children": [],
+    "spoken_runs": {
+     "quick": [
+      [
+       "Right side",
+       []
+      ]
+     ],
+     "detailed": [
+      [
+       "The right side of the equation, everything after ",
+       []
+      ],
+      [
+       "the equals sign",
+       [
+        "op:n0"
+       ]
+      ],
+      [
+       ". It is just ",
+       []
+      ],
+      [
+       "the number 9",
+       [
+        "n0.1"
+       ]
+      ],
+      [
+       ".",
+       []
+      ]
+     ],
+     "context": [
+      [
+       "The number 9",
+       [
+        "n0.1"
+       ]
+      ],
+      [
+       " forms the right side of the equation. The left side is ",
+       []
+      ],
+      [
+       "2x",
+       [
+        "n0.0",
+        "n0.0.0"
+       ]
+      ],
+      [
+       " ",
+       [
+        "n0.0"
+       ]
+      ],
+      [
+       "plus",
+       [
+        "n0.0",
+        "op:n0.0"
+       ]
+      ],
+      [
+       " ",
+       [
+        "n0.0"
+       ]
+      ],
+      [
+       "3",
+       [
+        "n0.0",
+        "n0.0.1"
+       ]
+      ],
+      [
+       ".",
+       []
+      ]
+     ]
+    }
    }
-  ]
+  ],
+  "spoken_runs": {
+   "quick": [
+    [
+     "Equation",
+     []
+    ]
+   ],
+   "detailed": [
+    [
+     "The whole equation. It says that ",
+     []
+    ],
+    [
+     "the left side, ",
+     [
+      "n0.0"
+     ]
+    ],
+    [
+     "2x",
+     [
+      "n0.0",
+      "n0.0.0"
+     ]
+    ],
+    [
+     " ",
+     [
+      "n0.0"
+     ]
+    ],
+    [
+     "plus",
+     [
+      "n0.0",
+      "op:n0.0"
+     ]
+    ],
+    [
+     " ",
+     [
+      "n0.0"
+     ]
+    ],
+    [
+     "3",
+     [
+      "n0.0",
+      "n0.0.1"
+     ]
+    ],
+    [
+     ", ",
+     []
+    ],
+    [
+     "has the same value as",
+     [
+      "op:n0"
+     ]
+    ],
+    [
+     " ",
+     []
+    ],
+    [
+     "the right side, 9",
+     [
+      "n0.1"
+     ]
+    ],
+    [
+     ".",
+     []
+    ]
+   ],
+   "context": [
+    [
+     "This is the whole equation.",
+     []
+    ]
+   ]
+  }
  },
  "2(x+3)=12": {
   "id": "n0",
@@ -171,7 +1435,277 @@
       "spoken_quick": "Multiplier 2",
       "spoken_detailed": "2 is the multiplier of the group x plus 3. It multiplies the entire group x plus 3, so every part inside the brackets is multiplied by 2. It is not a coefficient, because it multiplies a group and not the variable.",
       "spoken_context": "The multiplier 2 multiplies the entire group x plus 3. Together they form the product 2 times the group x plus 3. It is part of the left side of the equation.",
-      "children": []
+      "children": [],
+      "spoken_runs": {
+       "quick": [
+        [
+         "Multiplier 2",
+         []
+        ]
+       ],
+       "detailed": [
+        [
+         "2",
+         [
+          "n0.0.0"
+         ]
+        ],
+        [
+         " is the multiplier of ",
+         []
+        ],
+        [
+         "the group ",
+         [
+          "n0.0.1"
+         ]
+        ],
+        [
+         "x",
+         [
+          "n0.0.1",
+          "n0.0.1.0",
+          "n0.0.1.0.0"
+         ]
+        ],
+        [
+         " ",
+         [
+          "n0.0.1",
+          "n0.0.1.0"
+         ]
+        ],
+        [
+         "plus",
+         [
+          "n0.0.1",
+          "n0.0.1.0",
+          "op:n0.0.1.0"
+         ]
+        ],
+        [
+         " ",
+         [
+          "n0.0.1",
+          "n0.0.1.0"
+         ]
+        ],
+        [
+         "3",
+         [
+          "n0.0.1",
+          "n0.0.1.0",
+          "n0.0.1.0.1"
+         ]
+        ],
+        [
+         ". It multiplies the ",
+         []
+        ],
+        [
+         "entire group ",
+         [
+          "n0.0.1"
+         ]
+        ],
+        [
+         "x",
+         [
+          "n0.0.1",
+          "n0.0.1.0",
+          "n0.0.1.0.0"
+         ]
+        ],
+        [
+         " ",
+         [
+          "n0.0.1",
+          "n0.0.1.0"
+         ]
+        ],
+        [
+         "plus",
+         [
+          "n0.0.1",
+          "n0.0.1.0",
+          "op:n0.0.1.0"
+         ]
+        ],
+        [
+         " ",
+         [
+          "n0.0.1",
+          "n0.0.1.0"
+         ]
+        ],
+        [
+         "3",
+         [
+          "n0.0.1",
+          "n0.0.1.0",
+          "n0.0.1.0.1"
+         ]
+        ],
+        [
+         ", so every part inside the brackets is multiplied by ",
+         []
+        ],
+        [
+         "2",
+         [
+          "n0.0.0"
+         ]
+        ],
+        [
+         ". It is not a coefficient, because it multiplies a group and not the variable.",
+         []
+        ]
+       ],
+       "context": [
+        [
+         "The multiplier ",
+         []
+        ],
+        [
+         "2",
+         [
+          "n0.0.0"
+         ]
+        ],
+        [
+         " multiplies the ",
+         []
+        ],
+        [
+         "entire group ",
+         [
+          "n0.0.1"
+         ]
+        ],
+        [
+         "x",
+         [
+          "n0.0.1",
+          "n0.0.1.0",
+          "n0.0.1.0.0"
+         ]
+        ],
+        [
+         " ",
+         [
+          "n0.0.1",
+          "n0.0.1.0"
+         ]
+        ],
+        [
+         "plus",
+         [
+          "n0.0.1",
+          "n0.0.1.0",
+          "op:n0.0.1.0"
+         ]
+        ],
+        [
+         " ",
+         [
+          "n0.0.1",
+          "n0.0.1.0"
+         ]
+        ],
+        [
+         "3",
+         [
+          "n0.0.1",
+          "n0.0.1.0",
+          "n0.0.1.0.1"
+         ]
+        ],
+        [
+         ". Together they form the product ",
+         []
+        ],
+        [
+         "2",
+         [
+          "n0.0",
+          "n0.0.0"
+         ]
+        ],
+        [
+         " ",
+         [
+          "n0.0"
+         ]
+        ],
+        [
+         "times",
+         [
+          "n0.0",
+          "op:n0.0"
+         ]
+        ],
+        [
+         " ",
+         [
+          "n0.0"
+         ]
+        ],
+        [
+         "the group ",
+         [
+          "n0.0",
+          "n0.0.1"
+         ]
+        ],
+        [
+         "x",
+         [
+          "n0.0",
+          "n0.0.1",
+          "n0.0.1.0",
+          "n0.0.1.0.0"
+         ]
+        ],
+        [
+         " ",
+         [
+          "n0.0",
+          "n0.0.1",
+          "n0.0.1.0"
+         ]
+        ],
+        [
+         "plus",
+         [
+          "n0.0",
+          "n0.0.1",
+          "n0.0.1.0",
+          "op:n0.0.1.0"
+         ]
+        ],
+        [
+         " ",
+         [
+          "n0.0",
+          "n0.0.1",
+          "n0.0.1.0"
+         ]
+        ],
+        [
+         "3",
+         [
+          "n0.0",
+          "n0.0.1",
+          "n0.0.1.0",
+          "n0.0.1.0.1"
+         ]
+        ],
+        [
+         ". It is part of the left side of the equation.",
+         []
+        ]
+       ]
+      }
      },
      {
       "id": "n0.0.1",
@@ -199,7 +1733,53 @@
           "spoken_quick": "Variable x",
           "spoken_detailed": "x is the variable. It stands for an unknown number, the value we want to find.",
           "spoken_context": "The variable x is added to the constant 3. It is part of the left side of the equation.",
-          "children": []
+          "children": [],
+          "spoken_runs": {
+           "quick": [
+            [
+             "Variable x",
+             []
+            ]
+           ],
+           "detailed": [
+            [
+             "x is the variable. It stands for an unknown number, the value we want to find.",
+             []
+            ]
+           ],
+           "context": [
+            [
+             "The variable x",
+             [
+              "n0.0.1.0.0"
+             ]
+            ],
+            [
+             " is ",
+             []
+            ],
+            [
+             "added to",
+             [
+              "op:n0.0.1.0"
+             ]
+            ],
+            [
+             " ",
+             []
+            ],
+            [
+             "the constant 3",
+             [
+              "n0.0.1.0.1"
+             ]
+            ],
+            [
+             ". It is part of the left side of the equation.",
+             []
+            ]
+           ]
+          }
          },
          {
           "id": "n0.0.1.0.1",
@@ -209,13 +1789,659 @@
           "spoken_quick": "Constant term 3",
           "spoken_detailed": "3 is a constant term: a plain number that does not multiply x. It is added to the variable x.",
           "spoken_context": "The constant term 3 is added to the variable x. It is part of the left side of the equation.",
-          "children": []
+          "children": [],
+          "spoken_runs": {
+           "quick": [
+            [
+             "Constant term 3",
+             []
+            ]
+           ],
+           "detailed": [
+            [
+             "3 is a constant term: a plain number that does not multiply x. It is ",
+             []
+            ],
+            [
+             "added to",
+             [
+              "op:n0.0.1.0"
+             ]
+            ],
+            [
+             " ",
+             []
+            ],
+            [
+             "the variable x",
+             [
+              "n0.0.1.0.0"
+             ]
+            ],
+            [
+             ".",
+             []
+            ]
+           ],
+           "context": [
+            [
+             "The constant term 3 is ",
+             []
+            ],
+            [
+             "added to",
+             [
+              "op:n0.0.1.0"
+             ]
+            ],
+            [
+             " ",
+             []
+            ],
+            [
+             "the variable x",
+             [
+              "n0.0.1.0.0"
+             ]
+            ],
+            [
+             ". It is part of the left side of the equation.",
+             []
+            ]
+           ]
+          }
          }
-        ]
+        ],
+        "spoken_runs": {
+         "quick": [
+          [
+           "Addition",
+           []
+          ]
+         ],
+         "detailed": [
+          [
+           "Addition. It combines ",
+           []
+          ],
+          [
+           "the variable x",
+           [
+            "n0.0.1.0.0"
+           ]
+          ],
+          [
+           " and ",
+           []
+          ],
+          [
+           "the constant 3",
+           [
+            "n0.0.1.0.1"
+           ]
+          ],
+          [
+           " by adding them. It is the content of the group, enclosed by its brackets.",
+           []
+          ]
+         ],
+         "context": [
+          [
+           "The sum ",
+           [
+            "n0.0.1.0"
+           ]
+          ],
+          [
+           "x",
+           [
+            "n0.0.1.0",
+            "n0.0.1.0.0"
+           ]
+          ],
+          [
+           " ",
+           [
+            "n0.0.1.0"
+           ]
+          ],
+          [
+           "plus",
+           [
+            "n0.0.1.0",
+            "op:n0.0.1.0"
+           ]
+          ],
+          [
+           " ",
+           [
+            "n0.0.1.0"
+           ]
+          ],
+          [
+           "3",
+           [
+            "n0.0.1.0",
+            "n0.0.1.0.1"
+           ]
+          ],
+          [
+           " is the content of the group, enclosed by its brackets.",
+           []
+          ]
+         ]
+        }
        }
-      ]
+      ],
+      "spoken_runs": {
+       "quick": [
+        [
+         "Group",
+         []
+        ]
+       ],
+       "detailed": [
+        [
+         "Group. The group contains ",
+         []
+        ],
+        [
+         "x",
+         [
+          "n0.0.1.0",
+          "n0.0.1.0.0"
+         ]
+        ],
+        [
+         " ",
+         [
+          "n0.0.1.0"
+         ]
+        ],
+        [
+         "plus",
+         [
+          "n0.0.1.0",
+          "op:n0.0.1.0"
+         ]
+        ],
+        [
+         " ",
+         [
+          "n0.0.1.0"
+         ]
+        ],
+        [
+         "3",
+         [
+          "n0.0.1.0",
+          "n0.0.1.0.1"
+         ]
+        ],
+        [
+         ", which is treated as one quantity. The group is the brackets as a whole, and ",
+         []
+        ],
+        [
+         "the sum ",
+         [
+          "n0.0.1.0"
+         ]
+        ],
+        [
+         "x",
+         [
+          "n0.0.1.0",
+          "n0.0.1.0.0"
+         ]
+        ],
+        [
+         " ",
+         [
+          "n0.0.1.0"
+         ]
+        ],
+        [
+         "plus",
+         [
+          "n0.0.1.0",
+          "op:n0.0.1.0"
+         ]
+        ],
+        [
+         " ",
+         [
+          "n0.0.1.0"
+         ]
+        ],
+        [
+         "3",
+         [
+          "n0.0.1.0",
+          "n0.0.1.0.1"
+         ]
+        ],
+        [
+         " is the expression inside it. The entire group is ",
+         []
+        ],
+        [
+         "multiplied by",
+         [
+          "op:n0.0"
+         ]
+        ],
+        [
+         " ",
+         []
+        ],
+        [
+         "the multiplier 2",
+         [
+          "n0.0.0"
+         ]
+        ],
+        [
+         ".",
+         []
+        ]
+       ],
+       "context": [
+        [
+         "The group ",
+         [
+          "n0.0.1"
+         ]
+        ],
+        [
+         "x",
+         [
+          "n0.0.1",
+          "n0.0.1.0",
+          "n0.0.1.0.0"
+         ]
+        ],
+        [
+         " ",
+         [
+          "n0.0.1",
+          "n0.0.1.0"
+         ]
+        ],
+        [
+         "plus",
+         [
+          "n0.0.1",
+          "n0.0.1.0",
+          "op:n0.0.1.0"
+         ]
+        ],
+        [
+         " ",
+         [
+          "n0.0.1",
+          "n0.0.1.0"
+         ]
+        ],
+        [
+         "3",
+         [
+          "n0.0.1",
+          "n0.0.1.0",
+          "n0.0.1.0.1"
+         ]
+        ],
+        [
+         " is ",
+         []
+        ],
+        [
+         "multiplied by",
+         [
+          "op:n0.0"
+         ]
+        ],
+        [
+         " ",
+         []
+        ],
+        [
+         "the multiplier 2",
+         [
+          "n0.0.0"
+         ]
+        ],
+        [
+         ". It is treated as one quantity. It is part of the left side of the equation.",
+         []
+        ]
+       ]
+      }
      }
-    ]
+    ],
+    "spoken_runs": {
+     "quick": [
+      [
+       "Left side",
+       []
+      ]
+     ],
+     "detailed": [
+      [
+       "The left side of the equation, everything before ",
+       []
+      ],
+      [
+       "the equals sign",
+       [
+        "op:n0"
+       ]
+      ],
+      [
+       ". It reads ",
+       []
+      ],
+      [
+       "2",
+       [
+        "n0.0",
+        "n0.0.0"
+       ]
+      ],
+      [
+       " ",
+       [
+        "n0.0"
+       ]
+      ],
+      [
+       "times",
+       [
+        "n0.0",
+        "op:n0.0"
+       ]
+      ],
+      [
+       " ",
+       [
+        "n0.0"
+       ]
+      ],
+      [
+       "the group ",
+       [
+        "n0.0",
+        "n0.0.1"
+       ]
+      ],
+      [
+       "x",
+       [
+        "n0.0",
+        "n0.0.1",
+        "n0.0.1.0",
+        "n0.0.1.0.0"
+       ]
+      ],
+      [
+       " ",
+       [
+        "n0.0",
+        "n0.0.1",
+        "n0.0.1.0"
+       ]
+      ],
+      [
+       "plus",
+       [
+        "n0.0",
+        "n0.0.1",
+        "n0.0.1.0",
+        "op:n0.0.1.0"
+       ]
+      ],
+      [
+       " ",
+       [
+        "n0.0",
+        "n0.0.1",
+        "n0.0.1.0"
+       ]
+      ],
+      [
+       "3",
+       [
+        "n0.0",
+        "n0.0.1",
+        "n0.0.1.0",
+        "n0.0.1.0.1"
+       ]
+      ],
+      [
+       " end group",
+       [
+        "n0.0",
+        "n0.0.1"
+       ]
+      ],
+      [
+       ". Multiplication. It combines ",
+       []
+      ],
+      [
+       "the multiplier 2",
+       [
+        "n0.0.0"
+       ]
+      ],
+      [
+       " and ",
+       []
+      ],
+      [
+       "the group ",
+       [
+        "n0.0.1"
+       ]
+      ],
+      [
+       "x",
+       [
+        "n0.0.1",
+        "n0.0.1.0",
+        "n0.0.1.0.0"
+       ]
+      ],
+      [
+       " ",
+       [
+        "n0.0.1",
+        "n0.0.1.0"
+       ]
+      ],
+      [
+       "plus",
+       [
+        "n0.0.1",
+        "n0.0.1.0",
+        "op:n0.0.1.0"
+       ]
+      ],
+      [
+       " ",
+       [
+        "n0.0.1",
+        "n0.0.1.0"
+       ]
+      ],
+      [
+       "3",
+       [
+        "n0.0.1",
+        "n0.0.1.0",
+        "n0.0.1.0.1"
+       ]
+      ],
+      [
+       " by multiplying them. So ",
+       []
+      ],
+      [
+       "2",
+       [
+        "n0.0.0"
+       ]
+      ],
+      [
+       " multiplies the ",
+       []
+      ],
+      [
+       "entire group ",
+       [
+        "n0.0.1"
+       ]
+      ],
+      [
+       "x",
+       [
+        "n0.0.1",
+        "n0.0.1.0",
+        "n0.0.1.0.0"
+       ]
+      ],
+      [
+       " ",
+       [
+        "n0.0.1",
+        "n0.0.1.0"
+       ]
+      ],
+      [
+       "plus",
+       [
+        "n0.0.1",
+        "n0.0.1.0",
+        "op:n0.0.1.0"
+       ]
+      ],
+      [
+       " ",
+       [
+        "n0.0.1",
+        "n0.0.1.0"
+       ]
+      ],
+      [
+       "3",
+       [
+        "n0.0.1",
+        "n0.0.1.0",
+        "n0.0.1.0.1"
+       ]
+      ],
+      [
+       ".",
+       []
+      ]
+     ],
+     "context": [
+      [
+       "The multiplication expression ",
+       []
+      ],
+      [
+       "2",
+       [
+        "n0.0",
+        "n0.0.0"
+       ]
+      ],
+      [
+       " ",
+       [
+        "n0.0"
+       ]
+      ],
+      [
+       "times",
+       [
+        "n0.0",
+        "op:n0.0"
+       ]
+      ],
+      [
+       " ",
+       [
+        "n0.0"
+       ]
+      ],
+      [
+       "the group ",
+       [
+        "n0.0",
+        "n0.0.1"
+       ]
+      ],
+      [
+       "x",
+       [
+        "n0.0",
+        "n0.0.1",
+        "n0.0.1.0",
+        "n0.0.1.0.0"
+       ]
+      ],
+      [
+       " ",
+       [
+        "n0.0",
+        "n0.0.1",
+        "n0.0.1.0"
+       ]
+      ],
+      [
+       "plus",
+       [
+        "n0.0",
+        "n0.0.1",
+        "n0.0.1.0",
+        "op:n0.0.1.0"
+       ]
+      ],
+      [
+       " ",
+       [
+        "n0.0",
+        "n0.0.1",
+        "n0.0.1.0"
+       ]
+      ],
+      [
+       "3",
+       [
+        "n0.0",
+        "n0.0.1",
+        "n0.0.1.0",
+        "n0.0.1.0.1"
+       ]
+      ],
+      [
+       " forms the left side of the equation. The right side is ",
+       []
+      ],
+      [
+       "12",
+       [
+        "n0.1"
+       ]
+      ],
+      [
+       ".",
+       []
+      ]
+     ]
+    }
    },
    {
     "id": "n0.1",
@@ -225,9 +2451,268 @@
     "spoken_quick": "Right side",
     "spoken_detailed": "The right side of the equation, everything after the equals sign. It is just the number 12.",
     "spoken_context": "The number 12 forms the right side of the equation. The left side is 2 times the group x plus 3.",
-    "children": []
+    "children": [],
+    "spoken_runs": {
+     "quick": [
+      [
+       "Right side",
+       []
+      ]
+     ],
+     "detailed": [
+      [
+       "The right side of the equation, everything after ",
+       []
+      ],
+      [
+       "the equals sign",
+       [
+        "op:n0"
+       ]
+      ],
+      [
+       ". It is just ",
+       []
+      ],
+      [
+       "the number 12",
+       [
+        "n0.1"
+       ]
+      ],
+      [
+       ".",
+       []
+      ]
+     ],
+     "context": [
+      [
+       "The number 12",
+       [
+        "n0.1"
+       ]
+      ],
+      [
+       " forms the right side of the equation. The left side is ",
+       []
+      ],
+      [
+       "2",
+       [
+        "n0.0",
+        "n0.0.0"
+       ]
+      ],
+      [
+       " ",
+       [
+        "n0.0"
+       ]
+      ],
+      [
+       "times",
+       [
+        "n0.0",
+        "op:n0.0"
+       ]
+      ],
+      [
+       " ",
+       [
+        "n0.0"
+       ]
+      ],
+      [
+       "the group ",
+       [
+        "n0.0",
+        "n0.0.1"
+       ]
+      ],
+      [
+       "x",
+       [
+        "n0.0",
+        "n0.0.1",
+        "n0.0.1.0",
+        "n0.0.1.0.0"
+       ]
+      ],
+      [
+       " ",
+       [
+        "n0.0",
+        "n0.0.1",
+        "n0.0.1.0"
+       ]
+      ],
+      [
+       "plus",
+       [
+        "n0.0",
+        "n0.0.1",
+        "n0.0.1.0",
+        "op:n0.0.1.0"
+       ]
+      ],
+      [
+       " ",
+       [
+        "n0.0",
+        "n0.0.1",
+        "n0.0.1.0"
+       ]
+      ],
+      [
+       "3",
+       [
+        "n0.0",
+        "n0.0.1",
+        "n0.0.1.0",
+        "n0.0.1.0.1"
+       ]
+      ],
+      [
+       ".",
+       []
+      ]
+     ]
+    }
    }
-  ]
+  ],
+  "spoken_runs": {
+   "quick": [
+    [
+     "Equation",
+     []
+    ]
+   ],
+   "detailed": [
+    [
+     "The whole equation. It says that ",
+     []
+    ],
+    [
+     "the left side, ",
+     [
+      "n0.0"
+     ]
+    ],
+    [
+     "2",
+     [
+      "n0.0",
+      "n0.0.0"
+     ]
+    ],
+    [
+     " ",
+     [
+      "n0.0"
+     ]
+    ],
+    [
+     "times",
+     [
+      "n0.0",
+      "op:n0.0"
+     ]
+    ],
+    [
+     " ",
+     [
+      "n0.0"
+     ]
+    ],
+    [
+     "the group ",
+     [
+      "n0.0",
+      "n0.0.1"
+     ]
+    ],
+    [
+     "x",
+     [
+      "n0.0",
+      "n0.0.1",
+      "n0.0.1.0",
+      "n0.0.1.0.0"
+     ]
+    ],
+    [
+     " ",
+     [
+      "n0.0",
+      "n0.0.1",
+      "n0.0.1.0"
+     ]
+    ],
+    [
+     "plus",
+     [
+      "n0.0",
+      "n0.0.1",
+      "n0.0.1.0",
+      "op:n0.0.1.0"
+     ]
+    ],
+    [
+     " ",
+     [
+      "n0.0",
+      "n0.0.1",
+      "n0.0.1.0"
+     ]
+    ],
+    [
+     "3",
+     [
+      "n0.0",
+      "n0.0.1",
+      "n0.0.1.0",
+      "n0.0.1.0.1"
+     ]
+    ],
+    [
+     " end group",
+     [
+      "n0.0",
+      "n0.0.1"
+     ]
+    ],
+    [
+     ", ",
+     []
+    ],
+    [
+     "has the same value as",
+     [
+      "op:n0"
+     ]
+    ],
+    [
+     " ",
+     []
+    ],
+    [
+     "the right side, 12",
+     [
+      "n0.1"
+     ]
+    ],
+    [
+     ".",
+     []
+    ]
+   ],
+   "context": [
+    [
+     "This is the whole equation.",
+     []
+    ]
+   ]
+  }
  },
  "x^2+3=7": {
   "id": "n0",
@@ -264,7 +2749,53 @@
         "spoken_quick": "Variable x",
         "spoken_detailed": "x is the variable. It stands for an unknown number, the value we want to find. It is the base, raised to the power 2.",
         "spoken_context": "The variable x is the base, raised to the power 2.",
-        "children": []
+        "children": [],
+        "spoken_runs": {
+         "quick": [
+          [
+           "Variable x",
+           []
+          ]
+         ],
+         "detailed": [
+          [
+           "x is the variable. It stands for an unknown number, the value we want to find. It is the base, raised to the power ",
+           []
+          ],
+          [
+           "2",
+           [
+            "n0.0.0.1"
+           ]
+          ],
+          [
+           ".",
+           []
+          ]
+         ],
+         "context": [
+          [
+           "The variable x",
+           [
+            "n0.0.0.0"
+           ]
+          ],
+          [
+           " is the base, raised to the power ",
+           []
+          ],
+          [
+           "2",
+           [
+            "n0.0.0.1"
+           ]
+          ],
+          [
+           ".",
+           []
+          ]
+         ]
+        }
        },
        {
         "id": "n0.0.0.1",
@@ -274,9 +2805,231 @@
         "spoken_quick": "Exponent 2",
         "spoken_detailed": "2 is the exponent. It indicates that x is multiplied by itself. It is not a constant term or a coefficient: it is not added to anything and does not multiply anything. It only says how many times the base is multiplied.",
         "spoken_context": "The exponent 2 belongs to the base x. Together they form x to the power of 2.",
-        "children": []
+        "children": [],
+        "spoken_runs": {
+         "quick": [
+          [
+           "Exponent 2",
+           []
+          ]
+         ],
+         "detailed": [
+          [
+           "2",
+           [
+            "n0.0.0.1"
+           ]
+          ],
+          [
+           " is the exponent. It indicates that ",
+           []
+          ],
+          [
+           "x",
+           [
+            "n0.0.0.0"
+           ]
+          ],
+          [
+           " is multiplied by itself. It is not a constant term or a coefficient: it is not added to anything and does not multiply anything. It only says how many times the base is multiplied.",
+           []
+          ]
+         ],
+         "context": [
+          [
+           "The exponent 2 belongs to the base ",
+           []
+          ],
+          [
+           "x",
+           [
+            "n0.0.0.0"
+           ]
+          ],
+          [
+           ". Together they form ",
+           []
+          ],
+          [
+           "x",
+           [
+            "n0.0.0",
+            "n0.0.0.0"
+           ]
+          ],
+          [
+           " ",
+           [
+            "n0.0.0"
+           ]
+          ],
+          [
+           "to the power of",
+           [
+            "n0.0.0",
+            "op:n0.0.0"
+           ]
+          ],
+          [
+           " ",
+           [
+            "n0.0.0"
+           ]
+          ],
+          [
+           "2",
+           [
+            "n0.0.0",
+            "n0.0.0.1"
+           ]
+          ],
+          [
+           ".",
+           []
+          ]
+         ]
+        }
        }
-      ]
+      ],
+      "spoken_runs": {
+       "quick": [
+        [
+         "Power",
+         []
+        ]
+       ],
+       "detailed": [
+        [
+         "Power. The base is ",
+         []
+        ],
+        [
+         "x",
+         [
+          "n0.0.0.0"
+         ]
+        ],
+        [
+         " and the exponent is ",
+         []
+        ],
+        [
+         "2",
+         [
+          "n0.0.0.1"
+         ]
+        ],
+        [
+         ". ",
+         []
+        ],
+        [
+         "x",
+         [
+          "n0.0.0.0"
+         ]
+        ],
+        [
+         " squared means ",
+         []
+        ],
+        [
+         "x",
+         [
+          "n0.0.0.0"
+         ]
+        ],
+        [
+         " is multiplied by itself: ",
+         []
+        ],
+        [
+         "x",
+         [
+          "n0.0.0.0"
+         ]
+        ],
+        [
+         " times ",
+         []
+        ],
+        [
+         "x",
+         [
+          "n0.0.0.0"
+         ]
+        ],
+        [
+         ".",
+         []
+        ]
+       ],
+       "context": [
+        [
+         "The expression ",
+         [
+          "n0.0.0"
+         ]
+        ],
+        [
+         "x",
+         [
+          "n0.0.0",
+          "n0.0.0.0"
+         ]
+        ],
+        [
+         " ",
+         [
+          "n0.0.0"
+         ]
+        ],
+        [
+         "to the power of",
+         [
+          "n0.0.0",
+          "op:n0.0.0"
+         ]
+        ],
+        [
+         " ",
+         [
+          "n0.0.0"
+         ]
+        ],
+        [
+         "2",
+         [
+          "n0.0.0",
+          "n0.0.0.1"
+         ]
+        ],
+        [
+         " is ",
+         []
+        ],
+        [
+         "added to",
+         [
+          "op:n0.0"
+         ]
+        ],
+        [
+         " ",
+         []
+        ],
+        [
+         "the constant 3",
+         [
+          "n0.0.1"
+         ]
+        ],
+        [
+         ". It is part of the left side of the equation.",
+         []
+        ]
+       ]
+      }
      },
      {
       "id": "n0.0.1",
@@ -286,9 +3039,364 @@
       "spoken_quick": "Constant term 3",
       "spoken_detailed": "3 is a constant term: a plain number that does not multiply x. It is added to the expression x to the power of 2.",
       "spoken_context": "The constant term 3 is added to the expression x to the power of 2. It is part of the left side of the equation.",
-      "children": []
+      "children": [],
+      "spoken_runs": {
+       "quick": [
+        [
+         "Constant term 3",
+         []
+        ]
+       ],
+       "detailed": [
+        [
+         "3 is a constant term: a plain number that does not multiply x. It is ",
+         []
+        ],
+        [
+         "added to",
+         [
+          "op:n0.0"
+         ]
+        ],
+        [
+         " ",
+         []
+        ],
+        [
+         "the expression ",
+         [
+          "n0.0.0"
+         ]
+        ],
+        [
+         "x",
+         [
+          "n0.0.0",
+          "n0.0.0.0"
+         ]
+        ],
+        [
+         " ",
+         [
+          "n0.0.0"
+         ]
+        ],
+        [
+         "to the power of",
+         [
+          "n0.0.0",
+          "op:n0.0.0"
+         ]
+        ],
+        [
+         " ",
+         [
+          "n0.0.0"
+         ]
+        ],
+        [
+         "2",
+         [
+          "n0.0.0",
+          "n0.0.0.1"
+         ]
+        ],
+        [
+         ".",
+         []
+        ]
+       ],
+       "context": [
+        [
+         "The constant term 3 is ",
+         []
+        ],
+        [
+         "added to",
+         [
+          "op:n0.0"
+         ]
+        ],
+        [
+         " ",
+         []
+        ],
+        [
+         "the expression ",
+         [
+          "n0.0.0"
+         ]
+        ],
+        [
+         "x",
+         [
+          "n0.0.0",
+          "n0.0.0.0"
+         ]
+        ],
+        [
+         " ",
+         [
+          "n0.0.0"
+         ]
+        ],
+        [
+         "to the power of",
+         [
+          "n0.0.0",
+          "op:n0.0.0"
+         ]
+        ],
+        [
+         " ",
+         [
+          "n0.0.0"
+         ]
+        ],
+        [
+         "2",
+         [
+          "n0.0.0",
+          "n0.0.0.1"
+         ]
+        ],
+        [
+         ". It is part of the left side of the equation.",
+         []
+        ]
+       ]
+      }
      }
-    ]
+    ],
+    "spoken_runs": {
+     "quick": [
+      [
+       "Left side",
+       []
+      ]
+     ],
+     "detailed": [
+      [
+       "The left side of the equation, everything before ",
+       []
+      ],
+      [
+       "the equals sign",
+       [
+        "op:n0"
+       ]
+      ],
+      [
+       ". It reads ",
+       []
+      ],
+      [
+       "x",
+       [
+        "n0.0",
+        "n0.0.0",
+        "n0.0.0.0"
+       ]
+      ],
+      [
+       " ",
+       [
+        "n0.0",
+        "n0.0.0"
+       ]
+      ],
+      [
+       "to the power of",
+       [
+        "n0.0",
+        "n0.0.0",
+        "op:n0.0.0"
+       ]
+      ],
+      [
+       " ",
+       [
+        "n0.0",
+        "n0.0.0"
+       ]
+      ],
+      [
+       "2",
+       [
+        "n0.0",
+        "n0.0.0",
+        "n0.0.0.1"
+       ]
+      ],
+      [
+       ", ",
+       [
+        "n0.0"
+       ]
+      ],
+      [
+       "plus",
+       [
+        "n0.0",
+        "op:n0.0"
+       ]
+      ],
+      [
+       " ",
+       [
+        "n0.0"
+       ]
+      ],
+      [
+       "3",
+       [
+        "n0.0",
+        "n0.0.1"
+       ]
+      ],
+      [
+       ". Addition. It combines ",
+       []
+      ],
+      [
+       "the expression ",
+       [
+        "n0.0.0"
+       ]
+      ],
+      [
+       "x",
+       [
+        "n0.0.0",
+        "n0.0.0.0"
+       ]
+      ],
+      [
+       " ",
+       [
+        "n0.0.0"
+       ]
+      ],
+      [
+       "to the power of",
+       [
+        "n0.0.0",
+        "op:n0.0.0"
+       ]
+      ],
+      [
+       " ",
+       [
+        "n0.0.0"
+       ]
+      ],
+      [
+       "2",
+       [
+        "n0.0.0",
+        "n0.0.0.1"
+       ]
+      ],
+      [
+       " and ",
+       []
+      ],
+      [
+       "the constant 3",
+       [
+        "n0.0.1"
+       ]
+      ],
+      [
+       " by adding them.",
+       []
+      ]
+     ],
+     "context": [
+      [
+       "The addition expression ",
+       []
+      ],
+      [
+       "x",
+       [
+        "n0.0",
+        "n0.0.0",
+        "n0.0.0.0"
+       ]
+      ],
+      [
+       " ",
+       [
+        "n0.0",
+        "n0.0.0"
+       ]
+      ],
+      [
+       "to the power of",
+       [
+        "n0.0",
+        "n0.0.0",
+        "op:n0.0.0"
+       ]
+      ],
+      [
+       " ",
+       [
+        "n0.0",
+        "n0.0.0"
+       ]
+      ],
+      [
+       "2",
+       [
+        "n0.0",
+        "n0.0.0",
+        "n0.0.0.1"
+       ]
+      ],
+      [
+       ", ",
+       [
+        "n0.0"
+       ]
+      ],
+      [
+       "plus",
+       [
+        "n0.0",
+        "op:n0.0"
+       ]
+      ],
+      [
+       " ",
+       [
+        "n0.0"
+       ]
+      ],
+      [
+       "3",
+       [
+        "n0.0",
+        "n0.0.1"
+       ]
+      ],
+      [
+       " forms the left side of the equation. The right side is ",
+       []
+      ],
+      [
+       "7",
+       [
+        "n0.1"
+       ]
+      ],
+      [
+       ".",
+       []
+      ]
+     ]
+    }
    },
    {
     "id": "n0.1",
@@ -298,9 +3406,237 @@
     "spoken_quick": "Right side",
     "spoken_detailed": "The right side of the equation, everything after the equals sign. It is just the number 7.",
     "spoken_context": "The number 7 forms the right side of the equation. The left side is x to the power of 2, plus 3.",
-    "children": []
+    "children": [],
+    "spoken_runs": {
+     "quick": [
+      [
+       "Right side",
+       []
+      ]
+     ],
+     "detailed": [
+      [
+       "The right side of the equation, everything after ",
+       []
+      ],
+      [
+       "the equals sign",
+       [
+        "op:n0"
+       ]
+      ],
+      [
+       ". It is just ",
+       []
+      ],
+      [
+       "the number 7",
+       [
+        "n0.1"
+       ]
+      ],
+      [
+       ".",
+       []
+      ]
+     ],
+     "context": [
+      [
+       "The number 7",
+       [
+        "n0.1"
+       ]
+      ],
+      [
+       " forms the right side of the equation. The left side is ",
+       []
+      ],
+      [
+       "x",
+       [
+        "n0.0",
+        "n0.0.0",
+        "n0.0.0.0"
+       ]
+      ],
+      [
+       " ",
+       [
+        "n0.0",
+        "n0.0.0"
+       ]
+      ],
+      [
+       "to the power of",
+       [
+        "n0.0",
+        "n0.0.0",
+        "op:n0.0.0"
+       ]
+      ],
+      [
+       " ",
+       [
+        "n0.0",
+        "n0.0.0"
+       ]
+      ],
+      [
+       "2",
+       [
+        "n0.0",
+        "n0.0.0",
+        "n0.0.0.1"
+       ]
+      ],
+      [
+       ", ",
+       [
+        "n0.0"
+       ]
+      ],
+      [
+       "plus",
+       [
+        "n0.0",
+        "op:n0.0"
+       ]
+      ],
+      [
+       " ",
+       [
+        "n0.0"
+       ]
+      ],
+      [
+       "3",
+       [
+        "n0.0",
+        "n0.0.1"
+       ]
+      ],
+      [
+       ".",
+       []
+      ]
+     ]
+    }
    }
-  ]
+  ],
+  "spoken_runs": {
+   "quick": [
+    [
+     "Equation",
+     []
+    ]
+   ],
+   "detailed": [
+    [
+     "The whole equation. It says that ",
+     []
+    ],
+    [
+     "the left side, ",
+     [
+      "n0.0"
+     ]
+    ],
+    [
+     "x",
+     [
+      "n0.0",
+      "n0.0.0",
+      "n0.0.0.0"
+     ]
+    ],
+    [
+     " ",
+     [
+      "n0.0",
+      "n0.0.0"
+     ]
+    ],
+    [
+     "to the power of",
+     [
+      "n0.0",
+      "n0.0.0",
+      "op:n0.0.0"
+     ]
+    ],
+    [
+     " ",
+     [
+      "n0.0",
+      "n0.0.0"
+     ]
+    ],
+    [
+     "2",
+     [
+      "n0.0",
+      "n0.0.0",
+      "n0.0.0.1"
+     ]
+    ],
+    [
+     ", ",
+     [
+      "n0.0"
+     ]
+    ],
+    [
+     "plus",
+     [
+      "n0.0",
+      "op:n0.0"
+     ]
+    ],
+    [
+     " ",
+     [
+      "n0.0"
+     ]
+    ],
+    [
+     "3",
+     [
+      "n0.0",
+      "n0.0.1"
+     ]
+    ],
+    [
+     ", ",
+     []
+    ],
+    [
+     "has the same value as",
+     [
+      "op:n0"
+     ]
+    ],
+    [
+     " ",
+     []
+    ],
+    [
+     "the right side, 7",
+     [
+      "n0.1"
+     ]
+    ],
+    [
+     ".",
+     []
+    ]
+   ],
+   "context": [
+    [
+     "This is the whole equation.",
+     []
+    ]
+   ]
+  }
  },
  "(x+1)/2=3": {
   "id": "n0",
@@ -346,7 +3682,53 @@
           "spoken_quick": "Variable x",
           "spoken_detailed": "x is the variable. It stands for an unknown number, the value we want to find.",
           "spoken_context": "The variable x is added to the constant 1. It is part of the left side of the equation.",
-          "children": []
+          "children": [],
+          "spoken_runs": {
+           "quick": [
+            [
+             "Variable x",
+             []
+            ]
+           ],
+           "detailed": [
+            [
+             "x is the variable. It stands for an unknown number, the value we want to find.",
+             []
+            ]
+           ],
+           "context": [
+            [
+             "The variable x",
+             [
+              "n0.0.0.0.0"
+             ]
+            ],
+            [
+             " is ",
+             []
+            ],
+            [
+             "added to",
+             [
+              "op:n0.0.0.0"
+             ]
+            ],
+            [
+             " ",
+             []
+            ],
+            [
+             "the constant 1",
+             [
+              "n0.0.0.0.1"
+             ]
+            ],
+            [
+             ". It is part of the left side of the equation.",
+             []
+            ]
+           ]
+          }
          },
          {
           "id": "n0.0.0.0.1",
@@ -356,11 +3738,314 @@
           "spoken_quick": "Constant term 1",
           "spoken_detailed": "1 is a constant term: a plain number that does not multiply x. It is added to the variable x.",
           "spoken_context": "The constant term 1 is added to the variable x. It is part of the left side of the equation.",
-          "children": []
+          "children": [],
+          "spoken_runs": {
+           "quick": [
+            [
+             "Constant term 1",
+             []
+            ]
+           ],
+           "detailed": [
+            [
+             "1 is a constant term: a plain number that does not multiply x. It is ",
+             []
+            ],
+            [
+             "added to",
+             [
+              "op:n0.0.0.0"
+             ]
+            ],
+            [
+             " ",
+             []
+            ],
+            [
+             "the variable x",
+             [
+              "n0.0.0.0.0"
+             ]
+            ],
+            [
+             ".",
+             []
+            ]
+           ],
+           "context": [
+            [
+             "The constant term 1 is ",
+             []
+            ],
+            [
+             "added to",
+             [
+              "op:n0.0.0.0"
+             ]
+            ],
+            [
+             " ",
+             []
+            ],
+            [
+             "the variable x",
+             [
+              "n0.0.0.0.0"
+             ]
+            ],
+            [
+             ". It is part of the left side of the equation.",
+             []
+            ]
+           ]
+          }
          }
-        ]
+        ],
+        "spoken_runs": {
+         "quick": [
+          [
+           "Addition",
+           []
+          ]
+         ],
+         "detailed": [
+          [
+           "Addition. It combines ",
+           []
+          ],
+          [
+           "the variable x",
+           [
+            "n0.0.0.0.0"
+           ]
+          ],
+          [
+           " and ",
+           []
+          ],
+          [
+           "the constant 1",
+           [
+            "n0.0.0.0.1"
+           ]
+          ],
+          [
+           " by adding them. It is the content of the group, enclosed by its brackets.",
+           []
+          ]
+         ],
+         "context": [
+          [
+           "The sum ",
+           [
+            "n0.0.0.0"
+           ]
+          ],
+          [
+           "x",
+           [
+            "n0.0.0.0",
+            "n0.0.0.0.0"
+           ]
+          ],
+          [
+           " ",
+           [
+            "n0.0.0.0"
+           ]
+          ],
+          [
+           "plus",
+           [
+            "n0.0.0.0",
+            "op:n0.0.0.0"
+           ]
+          ],
+          [
+           " ",
+           [
+            "n0.0.0.0"
+           ]
+          ],
+          [
+           "1",
+           [
+            "n0.0.0.0",
+            "n0.0.0.0.1"
+           ]
+          ],
+          [
+           " is the content of the group, enclosed by its brackets.",
+           []
+          ]
+         ]
+        }
        }
-      ]
+      ],
+      "spoken_runs": {
+       "quick": [
+        [
+         "Group",
+         []
+        ]
+       ],
+       "detailed": [
+        [
+         "Group. The group contains ",
+         []
+        ],
+        [
+         "x",
+         [
+          "n0.0.0.0",
+          "n0.0.0.0.0"
+         ]
+        ],
+        [
+         " ",
+         [
+          "n0.0.0.0"
+         ]
+        ],
+        [
+         "plus",
+         [
+          "n0.0.0.0",
+          "op:n0.0.0.0"
+         ]
+        ],
+        [
+         " ",
+         [
+          "n0.0.0.0"
+         ]
+        ],
+        [
+         "1",
+         [
+          "n0.0.0.0",
+          "n0.0.0.0.1"
+         ]
+        ],
+        [
+         ", which is treated as one quantity. The group is the brackets as a whole, and ",
+         []
+        ],
+        [
+         "the sum ",
+         [
+          "n0.0.0.0"
+         ]
+        ],
+        [
+         "x",
+         [
+          "n0.0.0.0",
+          "n0.0.0.0.0"
+         ]
+        ],
+        [
+         " ",
+         [
+          "n0.0.0.0"
+         ]
+        ],
+        [
+         "plus",
+         [
+          "n0.0.0.0",
+          "op:n0.0.0.0"
+         ]
+        ],
+        [
+         " ",
+         [
+          "n0.0.0.0"
+         ]
+        ],
+        [
+         "1",
+         [
+          "n0.0.0.0",
+          "n0.0.0.0.1"
+         ]
+        ],
+        [
+         " is the expression inside it. It is the numerator of a fraction whose denominator is ",
+         []
+        ],
+        [
+         "2",
+         [
+          "n0.0.1"
+         ]
+        ],
+        [
+         ".",
+         []
+        ]
+       ],
+       "context": [
+        [
+         "The group ",
+         [
+          "n0.0.0"
+         ]
+        ],
+        [
+         "x",
+         [
+          "n0.0.0",
+          "n0.0.0.0",
+          "n0.0.0.0.0"
+         ]
+        ],
+        [
+         " ",
+         [
+          "n0.0.0",
+          "n0.0.0.0"
+         ]
+        ],
+        [
+         "plus",
+         [
+          "n0.0.0",
+          "n0.0.0.0",
+          "op:n0.0.0.0"
+         ]
+        ],
+        [
+         " ",
+         [
+          "n0.0.0",
+          "n0.0.0.0"
+         ]
+        ],
+        [
+         "1",
+         [
+          "n0.0.0",
+          "n0.0.0.0",
+          "n0.0.0.0.1"
+         ]
+        ],
+        [
+         " is the numerator of a fraction whose denominator is ",
+         []
+        ],
+        [
+         "2",
+         [
+          "n0.0.1"
+         ]
+        ],
+        [
+         ". It is treated as one quantity.",
+         []
+        ]
+       ]
+      }
      },
      {
       "id": "n0.0.1",
@@ -370,9 +4055,509 @@
       "spoken_quick": "Denominator 2",
       "spoken_detailed": "2 is the denominator of the fraction: the bottom part, which the numerator the group x plus 1 is divided by. A denominator cannot be zero.",
       "spoken_context": "The denominator 2 divides the numerator the group x plus 1. Together they form the fraction with numerator the group x plus 1, and denominator 2.",
-      "children": []
+      "children": [],
+      "spoken_runs": {
+       "quick": [
+        [
+         "Denominator 2",
+         []
+        ]
+       ],
+       "detailed": [
+        [
+         "2",
+         [
+          "n0.0.1"
+         ]
+        ],
+        [
+         " is the denominator of the fraction: the bottom part, which the numerator ",
+         []
+        ],
+        [
+         "the group ",
+         [
+          "n0.0.0"
+         ]
+        ],
+        [
+         "x",
+         [
+          "n0.0.0",
+          "n0.0.0.0",
+          "n0.0.0.0.0"
+         ]
+        ],
+        [
+         " ",
+         [
+          "n0.0.0",
+          "n0.0.0.0"
+         ]
+        ],
+        [
+         "plus",
+         [
+          "n0.0.0",
+          "n0.0.0.0",
+          "op:n0.0.0.0"
+         ]
+        ],
+        [
+         " ",
+         [
+          "n0.0.0",
+          "n0.0.0.0"
+         ]
+        ],
+        [
+         "1",
+         [
+          "n0.0.0",
+          "n0.0.0.0",
+          "n0.0.0.0.1"
+         ]
+        ],
+        [
+         " is divided by. A denominator cannot be zero.",
+         []
+        ]
+       ],
+       "context": [
+        [
+         "The denominator 2 divides the numerator ",
+         []
+        ],
+        [
+         "the group ",
+         [
+          "n0.0.0"
+         ]
+        ],
+        [
+         "x",
+         [
+          "n0.0.0",
+          "n0.0.0.0",
+          "n0.0.0.0.0"
+         ]
+        ],
+        [
+         " ",
+         [
+          "n0.0.0",
+          "n0.0.0.0"
+         ]
+        ],
+        [
+         "plus",
+         [
+          "n0.0.0",
+          "n0.0.0.0",
+          "op:n0.0.0.0"
+         ]
+        ],
+        [
+         " ",
+         [
+          "n0.0.0",
+          "n0.0.0.0"
+         ]
+        ],
+        [
+         "1",
+         [
+          "n0.0.0",
+          "n0.0.0.0",
+          "n0.0.0.0.1"
+         ]
+        ],
+        [
+         ". Together they form ",
+         []
+        ],
+        [
+         "the fraction with numerator ",
+         [
+          "n0.0"
+         ]
+        ],
+        [
+         "the group ",
+         [
+          "n0.0",
+          "n0.0.0"
+         ]
+        ],
+        [
+         "x",
+         [
+          "n0.0",
+          "n0.0.0",
+          "n0.0.0.0",
+          "n0.0.0.0.0"
+         ]
+        ],
+        [
+         " ",
+         [
+          "n0.0",
+          "n0.0.0",
+          "n0.0.0.0"
+         ]
+        ],
+        [
+         "plus",
+         [
+          "n0.0",
+          "n0.0.0",
+          "n0.0.0.0",
+          "op:n0.0.0.0"
+         ]
+        ],
+        [
+         " ",
+         [
+          "n0.0",
+          "n0.0.0",
+          "n0.0.0.0"
+         ]
+        ],
+        [
+         "1",
+         [
+          "n0.0",
+          "n0.0.0",
+          "n0.0.0.0",
+          "n0.0.0.0.1"
+         ]
+        ],
+        [
+         ", and denominator ",
+         [
+          "n0.0"
+         ]
+        ],
+        [
+         "2",
+         [
+          "n0.0",
+          "n0.0.1"
+         ]
+        ],
+        [
+         ".",
+         []
+        ]
+       ]
+      }
      }
-    ]
+    ],
+    "spoken_runs": {
+     "quick": [
+      [
+       "Left side",
+       []
+      ]
+     ],
+     "detailed": [
+      [
+       "The left side of the equation, everything before ",
+       []
+      ],
+      [
+       "the equals sign",
+       [
+        "op:n0"
+       ]
+      ],
+      [
+       ". It reads ",
+       []
+      ],
+      [
+       "the fraction with numerator ",
+       [
+        "n0.0"
+       ]
+      ],
+      [
+       "the group ",
+       [
+        "n0.0",
+        "n0.0.0"
+       ]
+      ],
+      [
+       "x",
+       [
+        "n0.0",
+        "n0.0.0",
+        "n0.0.0.0",
+        "n0.0.0.0.0"
+       ]
+      ],
+      [
+       " ",
+       [
+        "n0.0",
+        "n0.0.0",
+        "n0.0.0.0"
+       ]
+      ],
+      [
+       "plus",
+       [
+        "n0.0",
+        "n0.0.0",
+        "n0.0.0.0",
+        "op:n0.0.0.0"
+       ]
+      ],
+      [
+       " ",
+       [
+        "n0.0",
+        "n0.0.0",
+        "n0.0.0.0"
+       ]
+      ],
+      [
+       "1",
+       [
+        "n0.0",
+        "n0.0.0",
+        "n0.0.0.0",
+        "n0.0.0.0.1"
+       ]
+      ],
+      [
+       " end group",
+       [
+        "n0.0",
+        "n0.0.0"
+       ]
+      ],
+      [
+       " and denominator ",
+       [
+        "n0.0"
+       ]
+      ],
+      [
+       "2",
+       [
+        "n0.0",
+        "n0.0.1"
+       ]
+      ],
+      [
+       ". Fraction. It has ",
+       []
+      ],
+      [
+       "the group ",
+       [
+        "n0.0.0"
+       ]
+      ],
+      [
+       "x",
+       [
+        "n0.0.0",
+        "n0.0.0.0",
+        "n0.0.0.0.0"
+       ]
+      ],
+      [
+       " ",
+       [
+        "n0.0.0",
+        "n0.0.0.0"
+       ]
+      ],
+      [
+       "plus",
+       [
+        "n0.0.0",
+        "n0.0.0.0",
+        "op:n0.0.0.0"
+       ]
+      ],
+      [
+       " ",
+       [
+        "n0.0.0",
+        "n0.0.0.0"
+       ]
+      ],
+      [
+       "1",
+       [
+        "n0.0.0",
+        "n0.0.0.0",
+        "n0.0.0.0.1"
+       ]
+      ],
+      [
+       " as its numerator and ",
+       []
+      ],
+      [
+       "2",
+       [
+        "n0.0.1"
+       ]
+      ],
+      [
+       " as its denominator. The numerator is the top part and the denominator is the bottom part, so the fraction means ",
+       []
+      ],
+      [
+       "the group ",
+       [
+        "n0.0.0"
+       ]
+      ],
+      [
+       "x",
+       [
+        "n0.0.0",
+        "n0.0.0.0",
+        "n0.0.0.0.0"
+       ]
+      ],
+      [
+       " ",
+       [
+        "n0.0.0",
+        "n0.0.0.0"
+       ]
+      ],
+      [
+       "plus",
+       [
+        "n0.0.0",
+        "n0.0.0.0",
+        "op:n0.0.0.0"
+       ]
+      ],
+      [
+       " ",
+       [
+        "n0.0.0",
+        "n0.0.0.0"
+       ]
+      ],
+      [
+       "1",
+       [
+        "n0.0.0",
+        "n0.0.0.0",
+        "n0.0.0.0.1"
+       ]
+      ],
+      [
+       " divided by ",
+       []
+      ],
+      [
+       "2",
+       [
+        "n0.0.1"
+       ]
+      ],
+      [
+       ".",
+       []
+      ]
+     ],
+     "context": [
+      [
+       "The fraction with numerator ",
+       [
+        "n0.0"
+       ]
+      ],
+      [
+       "the group ",
+       [
+        "n0.0",
+        "n0.0.0"
+       ]
+      ],
+      [
+       "x",
+       [
+        "n0.0",
+        "n0.0.0",
+        "n0.0.0.0",
+        "n0.0.0.0.0"
+       ]
+      ],
+      [
+       " ",
+       [
+        "n0.0",
+        "n0.0.0",
+        "n0.0.0.0"
+       ]
+      ],
+      [
+       "plus",
+       [
+        "n0.0",
+        "n0.0.0",
+        "n0.0.0.0",
+        "op:n0.0.0.0"
+       ]
+      ],
+      [
+       " ",
+       [
+        "n0.0",
+        "n0.0.0",
+        "n0.0.0.0"
+       ]
+      ],
+      [
+       "1",
+       [
+        "n0.0",
+        "n0.0.0",
+        "n0.0.0.0",
+        "n0.0.0.0.1"
+       ]
+      ],
+      [
+       ", and denominator ",
+       [
+        "n0.0"
+       ]
+      ],
+      [
+       "2",
+       [
+        "n0.0",
+        "n0.0.1"
+       ]
+      ],
+      [
+       " forms the left side of the equation. The right side is ",
+       []
+      ],
+      [
+       "3",
+       [
+        "n0.1"
+       ]
+      ],
+      [
+       ".",
+       []
+      ]
+     ]
+    }
    },
    {
     "id": "n0.1",
@@ -382,8 +4567,247 @@
     "spoken_quick": "Right side",
     "spoken_detailed": "The right side of the equation, everything after the equals sign. It is just the number 3.",
     "spoken_context": "The number 3 forms the right side of the equation. The left side is the fraction with numerator the group x plus 1, and denominator 2.",
-    "children": []
+    "children": [],
+    "spoken_runs": {
+     "quick": [
+      [
+       "Right side",
+       []
+      ]
+     ],
+     "detailed": [
+      [
+       "The right side of the equation, everything after ",
+       []
+      ],
+      [
+       "the equals sign",
+       [
+        "op:n0"
+       ]
+      ],
+      [
+       ". It is just ",
+       []
+      ],
+      [
+       "the number 3",
+       [
+        "n0.1"
+       ]
+      ],
+      [
+       ".",
+       []
+      ]
+     ],
+     "context": [
+      [
+       "The number 3",
+       [
+        "n0.1"
+       ]
+      ],
+      [
+       " forms the right side of the equation. The left side is ",
+       []
+      ],
+      [
+       "the fraction with numerator ",
+       [
+        "n0.0"
+       ]
+      ],
+      [
+       "the group ",
+       [
+        "n0.0",
+        "n0.0.0"
+       ]
+      ],
+      [
+       "x",
+       [
+        "n0.0",
+        "n0.0.0",
+        "n0.0.0.0",
+        "n0.0.0.0.0"
+       ]
+      ],
+      [
+       " ",
+       [
+        "n0.0",
+        "n0.0.0",
+        "n0.0.0.0"
+       ]
+      ],
+      [
+       "plus",
+       [
+        "n0.0",
+        "n0.0.0",
+        "n0.0.0.0",
+        "op:n0.0.0.0"
+       ]
+      ],
+      [
+       " ",
+       [
+        "n0.0",
+        "n0.0.0",
+        "n0.0.0.0"
+       ]
+      ],
+      [
+       "1",
+       [
+        "n0.0",
+        "n0.0.0",
+        "n0.0.0.0",
+        "n0.0.0.0.1"
+       ]
+      ],
+      [
+       ", and denominator ",
+       [
+        "n0.0"
+       ]
+      ],
+      [
+       "2",
+       [
+        "n0.0",
+        "n0.0.1"
+       ]
+      ],
+      [
+       ".",
+       []
+      ]
+     ]
+    }
    }
-  ]
+  ],
+  "spoken_runs": {
+   "quick": [
+    [
+     "Equation",
+     []
+    ]
+   ],
+   "detailed": [
+    [
+     "The whole equation. It says that ",
+     []
+    ],
+    [
+     "the left side, the fraction with numerator ",
+     [
+      "n0.0"
+     ]
+    ],
+    [
+     "the group ",
+     [
+      "n0.0",
+      "n0.0.0"
+     ]
+    ],
+    [
+     "x",
+     [
+      "n0.0",
+      "n0.0.0",
+      "n0.0.0.0",
+      "n0.0.0.0.0"
+     ]
+    ],
+    [
+     " ",
+     [
+      "n0.0",
+      "n0.0.0",
+      "n0.0.0.0"
+     ]
+    ],
+    [
+     "plus",
+     [
+      "n0.0",
+      "n0.0.0",
+      "n0.0.0.0",
+      "op:n0.0.0.0"
+     ]
+    ],
+    [
+     " ",
+     [
+      "n0.0",
+      "n0.0.0",
+      "n0.0.0.0"
+     ]
+    ],
+    [
+     "1",
+     [
+      "n0.0",
+      "n0.0.0",
+      "n0.0.0.0",
+      "n0.0.0.0.1"
+     ]
+    ],
+    [
+     " end group",
+     [
+      "n0.0",
+      "n0.0.0"
+     ]
+    ],
+    [
+     " and denominator ",
+     [
+      "n0.0"
+     ]
+    ],
+    [
+     "2",
+     [
+      "n0.0",
+      "n0.0.1"
+     ]
+    ],
+    [
+     ", ",
+     []
+    ],
+    [
+     "has the same value as",
+     [
+      "op:n0"
+     ]
+    ],
+    [
+     " ",
+     []
+    ],
+    [
+     "the right side, 3",
+     [
+      "n0.1"
+     ]
+    ],
+    [
+     ".",
+     []
+    ]
+   ],
+   "context": [
+    [
+     "This is the whole equation.",
+     []
+    ]
+   ]
+  }
  }
 }

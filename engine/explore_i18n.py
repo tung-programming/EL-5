@@ -24,7 +24,10 @@ from __future__ import annotations
 
 from copy import deepcopy
 from decimal import Decimal, InvalidOperation
+from string import Formatter
 from typing import Any, Optional
+
+from engine.marks import mark as _m, op as _op, to_runs
 
 __all__ = ["LANGUAGES", "localize_tree"]
 
@@ -328,35 +331,40 @@ class _Localizer:
 
     def var(self, d: dict) -> str:
         value = str(d.get("value") or "x")
-        return self.t["variables"].get(value.lower(), value)
+        return _m(d.get("id"), self.t["variables"].get(value.lower(), value))
 
     def number(self, d: dict) -> str:
         """A number, or a negated number read as "minus n" (B4)."""
         if _is_negated_number(d):
-            return self.t["read"]["neg"].format(a=_kids(d)[0]["value"])
-        return str(d["value"])
+            return _m(d.get("id"), _fill_op(self.t["read"]["neg"], d.get("id"), a=_kids(d)[0]["value"]))
+        return _m(d.get("id"), str(d["value"]))
 
     # -- reading a whole expression aloud (B5: brackets are spoken) ---------
 
     def read(self, d: dict) -> str:
-        t, kids, r = d["type"], _kids(d), self.t["read"]
+        """The expression read aloud, tagged with the node's id; the words of
+        an operator template ("धन" in "{a} धन {b}") with its operator."""
+        return _m(d.get("id"), self._read(d))
+
+    def _read(self, d: dict) -> str:
+        t, kids, r, i = d["type"], _kids(d), self.t["read"], d.get("id")
         if t == "Number":
             return str(d["value"])
         if t == "Variable":
             return self.var(d)
         if t == "Neg":
-            return r["neg"].format(a=self.read(kids[0]))
+            return _fill_op(r["neg"], i, a=self.read(kids[0]))
         if t == "Group":
             return r["group"].format(a=self.read(kids[0]))
         a, b = kids
         if t == "Div":
             simple = all(_is_leaf(k) or _is_negated_number(k) for k in kids)
             if simple:
-                return r["Div"].format(a=self.read(a), b=self.read(b))
+                return _fill_op(r["Div"], i, a=self.read(a), b=self.read(b))
             return r["fraction"].format(num=self.read(a), den=self.read(b))
         if t == "Mul" and _is_numeric_factor(a) and b["type"] == "Variable":
             return f"{self.read(a)} {self.read(b)}"  # 3x -> "3 एक्स"
-        return r[t].format(a=self.read(a), b=self.read(b))
+        return _fill_op(r[t], i, a=self.read(a), b=self.read(b))
 
     def base_ref(self, text: str) -> str:
         return self.name("base_ref") if len(text.split()) > LONG_BASE_WORDS else text
@@ -364,6 +372,9 @@ class _Localizer:
     # -- naming a part by its role (B1) -------------------------------------
 
     def label(self, d: dict) -> str:
+        return _m(d.get("id"), self._label(d))
+
+    def _label(self, d: dict) -> str:
         t, role = d["type"], d.get("role")
         if t == "Number":
             word = role if role in (
@@ -611,11 +622,32 @@ class _Localizer:
 
     def annotate(self, d: dict, index: int, trail: list) -> None:
         parent = trail[-1][0] if trail else None
-        d["spoken_quick"] = self.quick(d)
-        d["spoken_detailed"] = self.detailed(d, parent, index)
-        d["spoken_context"] = self.context(d, index, trail)
+        quick = self.quick(d)
+        detailed = self.detailed(d, parent, index)
+        context = self.context(d, index, trail)
         for i, child in enumerate(_kids(d)):
             self.annotate(child, i, trail + [(d, index)])
+        # Plain text plus the runs the page highlights by (engine/marks.py).
+        runs = {}
+        for field, text in (("quick", quick), ("detailed", detailed), ("context", context)):
+            d["spoken_" + field], runs[field] = to_runs(text)
+        d["spoken_runs"] = runs
+
+
+def _fill_op(template: str, node_id: Optional[str], **values: str) -> str:
+    """`template.format(**values)` with the template's own words (the operator,
+    "धन" in "{a} धन {b}") tagged as the operator of `node_id`. Surrounding
+    spaces stay outside the mark."""
+    out = []
+    for literal, field, spec, conversion in Formatter().parse(template):
+        core = literal.strip()
+        if core:
+            start = literal.index(core)
+            literal = literal[:start] + _op(node_id, core) + literal[start + len(core):]
+        out.append(literal)
+        if field is not None:
+            out.append(format(values[field], spec or ""))
+    return "".join(out)
 
 
 def _join(*parts: str) -> str:

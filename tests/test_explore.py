@@ -125,7 +125,7 @@ def test_fixture_2x_plus_3_eq_9_spans_slice_to_expected_text():
 # The ExplorerNode schema of docs/contracts.md. `span` is NOT part of it.
 EXPLORER_FIELDS = {
     "id", "type", "role", "value", "spoken_quick", "spoken_detailed",
-    "spoken_context", "children",
+    "spoken_context", "spoken_runs", "children",
 }
 
 
@@ -3121,7 +3121,7 @@ def test_long_base_with_another_exponent_uses_the_base_too():
 
 CONTRACT_NODE_FIELDS = {
     "id", "type", "role", "value", "spoken_quick", "spoken_detailed",
-    "spoken_context", "children",
+    "spoken_context", "spoken_runs", "children",
 }
 CONTRACT_AST_TYPES = {
     "Number", "Variable", "Add", "Sub", "Mul", "Div", "Pow", "Neg", "Group", "Equation",
