@@ -3,7 +3,7 @@ import EquationBoard from "../components/EquationBoard.jsx";
 import Icon from "../components/Icon.jsx";
 import { createHighlighter } from "../lib/highlight.js";
 import { ExplorerKeys, ExplorerLanguage, ExplorerNarration } from "../lib/legacy.js";
-import { cancelSpeech, speak, speakTracked, speechTurn, writeLive } from "../lib/speech.js";
+import { cancelSpeech, prefetchSpeech, speak, speakTracked, speechTurn, writeLive } from "../lib/speech.js";
 import { noteText, ui } from "../lib/uiText.js";
 
 // Pause between the steps of the guided reading.
@@ -183,6 +183,8 @@ export default function ExplorerView({ active, focusRequest, lang, mode, note })
           if (turn === speechTurn()) step(i + 1);
         }, TOUR_GAP);
       });
+      // the Sarvam voice for the next step is fetched while this one plays
+      if (steps[i + 1]) prefetchSpeech(steps[i + 1].text, st.lang);
     };
     step(0);
   }

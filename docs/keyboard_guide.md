@@ -69,6 +69,12 @@ Any explorer key stops it and does its own job from the part being named:
 Down during "Multiplier 2" goes to the part after 2. The reading also stops
 when focus leaves the tree.
 
+The voice is Sarvam's (`/api/explorer-speech`, docs/api.md) in every language,
+with the computer's own voice taking over when Sarvam is unavailable, slow or
+at its limit. With Sarvam the highlight follows each clip's playback time (a
+few sentences per clip); with the computer's voice it follows the voice's word
+positions, or the time spoken when the voice does not report them.
+
 With a screen reader, nothing is spoken by the page, so nothing can follow
 the screen reader's voice: the board shows only the selected part, and `P`
 says the reading needs Read aloud. The help that `?` plays everywhere

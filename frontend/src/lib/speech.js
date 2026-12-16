@@ -1,9 +1,12 @@
 // One audio channel for the whole app, ported from static/app.js.
 //
-// Explorer text: a voice on this computer first, in every language; the
-// server's Sarvam voice only for Hindi or Kannada when the computer has none
-// (docs/explorer_audit.md A1, A2). Checker results: the Sarvam voice first
-// (/api/check-speech), the browser's voice after a failure or 4 s.
+// Explorer text: the server's Sarvam voice first, in every language
+// (/api/explorer-speech), sent a few sentences at a time; this computer's
+// voice takes over from where Sarvam stopped after an error, a voice limit or
+// 4 s without an answer, and for the rest of the visit when the server has no
+// voice (no SARVAM_API_KEY). Checker results: the Sarvam voice first
+// (/api/check-speech), the browser's voice after a failure or 4 s. Other
+// short messages (language names): this computer's voice.
 // Every new announcement or cancel bumps one token, so a late answer from an
 // older request never talks over a newer one.
 import { ExplorerPage } from "./legacy.js";
@@ -13,6 +16,7 @@ const RESULT_VOICE_TIMEOUT = 4000; // ms
 const AUDIO_CACHE_SIZE = 64;
 const CHARS_PER_SECOND = 14; // at rate 1; a first guess, corrected by each sentence spoken
 const PROGRESS_INTERVAL = 50; // ms
+const SERVER_CHUNK = 400; // characters per explorer voice request (the server takes 1000)
 
 let speechToken = 0;
 let voicesPromise = null;
@@ -23,6 +27,7 @@ let pendingAudio = null;
 let serverAudio = null;
 let audioUrl = "";
 const audioCache = new Map(); // "lang|text" -> Blob, oldest first
+const serverRequests = new Map(); // "lang|text" -> Promise<Blob>, while in flight
 // Speech that reports where it is (speakTracked): at most one at a time.
 let tracked = null; // {token, onProgress, onDone, finished}
 let progressTimer = 0;
@@ -112,8 +117,8 @@ export function sentences(text) {
   return out.filter((s) => s.text.trim());
 }
 
-function speakSentencesInBrowser(text, lang, voice, token, t) {
-  const parts = sentences(text);
+function speakSentencesInBrowser(text, lang, voice, token, t, from = 0) {
+  const parts = sentences(text).filter((part) => part.start >= from);
   const next = (i) => {
     if (token !== speechToken) return;
     if (i >= parts.length) {
@@ -159,21 +164,6 @@ function speakSentencesInBrowser(text, lang, voice, token, t) {
   next(0);
 }
 
-function followAudio(audio, length, token, t) {
-  if (!t) return;
-  window.clearInterval(progressTimer);
-  progressTimer = window.setInterval(() => {
-    if (token !== speechToken || !audio.duration || !Number.isFinite(audio.duration)) return;
-    reportProgress(t, Math.min(length - 1, Math.floor((audio.currentTime / audio.duration) * length)));
-  }, PROGRESS_INTERVAL);
-  audio.addEventListener("ended", () => {
-    if (token === speechToken) finishTracked(t, true);
-  }, { once: true });
-  audio.addEventListener("error", () => {
-    if (token === speechToken) finishTracked(t, false);
-  }, { once: true });
-}
-
 // Chrome lists no voices until it has loaded them (A1): wait for them once.
 function voicesReady() {
   if (!speechAvailable()) return Promise.resolve([]);
@@ -202,12 +192,11 @@ function readingNote(target, voice) {
     : { target, key: "voiceReadingDefault" });
 }
 
-function playBlob(blob, token, onPlay, onBlocked, follow) {
+function playBlob(blob, token, onPlay, onBlocked) {
   if (token !== speechToken) return;
   if (audioUrl) URL.revokeObjectURL(audioUrl);
   audioUrl = URL.createObjectURL(blob);
   serverAudio = new Audio(audioUrl);
-  if (follow) follow(serverAudio);
   onPlay();
   serverAudio.playbackRate = rate;
   serverAudio.play().catch(() => {
@@ -260,7 +249,8 @@ export function playRecordings(urls) {
 
 // ---- Explorer text, language names and short messages ----------------------
 
-/** Speak `text` in `lang`. A local voice first; Sarvam for hi/kn without one. */
+/** Speak `text` in `lang`. Explorer text (target "explorer"): Sarvam first,
+ *  then this computer's voice. Anything else: this computer's voice. */
 export function speak(text, lang = "en-IN", target = "explorer") {
   speakWith(text, lang, target, null);
 }
@@ -270,6 +260,14 @@ export function speak(text, lang = "en-IN", target = "explorer") {
  *  speaking" above). onDone is called exactly once. */
 export function speakTracked(text, lang = "en-IN", track = {}) {
   speakWith(text, lang, "explorer", track || {});
+}
+
+/** Fetch the Sarvam voice for explorer text that will be said next (the
+ *  guided reading's next step), so it plays without a wait. Nothing is said. */
+export function prefetchSpeech(text, lang = "en-IN") {
+  if (!text || serverVoiceUnavailable) return;
+  lang = ExplorerPage().speechLanguage(text, lang);
+  voiceChunks(text).forEach((chunk) => serverVoice(chunk.text.trim(), lang).catch(() => {}));
 }
 
 function speakWith(text, lang, target, track) {
@@ -282,64 +280,142 @@ function speakWith(text, lang, target, track) {
   lang = ExplorerPage().speechLanguage(text, lang);
   const token = speechToken;
   const t = startTracked(token, track);
+  if (target === "explorer" && !serverVoiceUnavailable) speakWithServer(text, lang, token, target, t);
+  else speakLocally(text, lang, token, target, t);
+}
+
+/** This computer's voice, from character `from` on (after Sarvam stopped
+ *  there). `detail` says why Sarvam is not speaking, for the error note when
+ *  this computer has no voice either. */
+function speakLocally(text, lang, token, target, t, detail = "", from = 0) {
   voicesReady().then((voices) => {
     if (token !== speechToken) return;
     const voice = ExplorerPage().pickVoice(voices, lang);
     if (voice || (lang === "en-IN" && speechAvailable())) {
       readingNote(target, voice);
-      if (t) speakSentencesInBrowser(text, lang, voice, token, t);
-      else speakInBrowser(text, lang, voice);
-    } else if (lang !== "en-IN" && !serverVoiceUnavailable) {
-      scheduleServerVoice(text, lang, token, target, t);
+      if (t) speakSentencesInBrowser(text, lang, voice, token, t, from);
+      else speakInBrowser(text.slice(from), lang, voice);
     } else {
-      voiceUnavailable(target, lang, lang === "en-IN" ? "" : "detailServerToo");
+      voiceUnavailable(target, lang, detail || (lang === "en-IN" ? "" : "detailServerToo"));
       finishTracked(t, false);
     }
   });
 }
 
-function scheduleServerVoice(text, lang, token, target, t = null) {
-  const key = lang + "|" + text;
-  const play = (blob) => playBlob(blob, token,
-    () => note({ target, key: "voiceSarvam", values: { lang } }),
-    () => {
-      voiceUnavailable(target, lang, "detailBlocked");
-      finishTracked(t, false);
-    },
-    t ? (audio) => followAudio(audio, text.length, token, t) : null);
-  if (audioCache.has(key)) {
-    play(audioCache.get(key));
-    return;
+/** Sentences grouped into pieces of at most SERVER_CHUNK characters (a longer
+ *  sentence is a piece of its own), with their start offsets. */
+export function voiceChunks(text) {
+  const out = [];
+  for (const sentence of sentences(text)) {
+    const last = out[out.length - 1];
+    if (last && last.text.length + sentence.text.length <= SERVER_CHUNK) last.text += sentence.text;
+    else out.push({ start: sentence.start, text: sentence.text });
   }
-  window.clearTimeout(serverTimer);
-  serverTimer = window.setTimeout(async () => {
-    if (token !== speechToken) return;
-    const request = new AbortController();
-    pendingAudio = request;
-    try {
-      const response = await fetch("/api/explorer-speech", {
-        method: "POST",
-        signal: request.signal,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text, lang }),
-      });
+  return out;
+}
+
+const SERVER_DETAILS = { 404: "detailServerMissing", 429: "detailLimit", 503: "detailNoKey" };
+
+/** The Sarvam clip for `text`: from the cache, the request already on its way,
+ *  or a new request. Rejects with Error(detail key). */
+function serverVoice(text, lang) {
+  const key = lang + "|" + text;
+  if (audioCache.has(key)) return Promise.resolve(audioCache.get(key));
+  if (serverRequests.has(key)) return serverRequests.get(key);
+  const request = fetch("/api/explorer-speech", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text, lang }),
+  })
+    .then(async (response) => {
       if (!response.ok) {
+        // no key, or an old server: use this computer's voice for the visit
         if (response.status === 404 || response.status === 503) serverVoiceUnavailable = true;
-        const details = { 404: "detailServerMissing", 429: "detailLimit", 503: "detailNoKey" };
-        throw new Error(details[response.status] || "detailFailed");
+        throw new Error(SERVER_DETAILS[response.status] || "detailFailed");
       }
       const blob = await response.blob();
       cacheAudio(key, blob);
-      if (token === speechToken) play(blob);
-    } catch (error) {
-      if (!request.signal.aborted && token === speechToken) {
-        voiceUnavailable(target, lang, error.message.startsWith("detail") ? error.message : "detailFailed");
-        finishTracked(t, false);
-      }
-    } finally {
-      if (pendingAudio === request) pendingAudio = null;
+      return blob;
+    })
+    .catch((error) => {
+      throw new Error(String(error.message).startsWith("detail") ? error.message : "detailFailed");
+    })
+    .finally(() => serverRequests.delete(key));
+  serverRequests.set(key, request);
+  return request;
+}
+
+/** Sarvam, a piece at a time; the next pieces are fetched while one plays.
+ *  The highlight follows each clip's playback time. Any failure, or a piece
+ *  not there within 4 s, hands the rest of the text to this computer's voice. */
+function speakWithServer(text, lang, token, target, t) {
+  const chunks = voiceChunks(text);
+  if (!chunks.length) {
+    finishTracked(t, true);
+    return;
+  }
+  let handedOver = false;
+  const handOver = (i, detail) => {
+    if (token !== speechToken || handedOver) return;
+    handedOver = true;
+    window.clearInterval(progressTimer);
+    if (serverAudio) serverAudio.pause();
+    speakLocally(text, lang, token, target, t, detail, chunks[i].start);
+  };
+  let pending = null;
+  const play = (i) => {
+    if (token !== speechToken || handedOver) return;
+    if (i >= chunks.length) {
+      finishTracked(t, true);
+      return;
     }
-  }, SERVER_VOICE_DELAY);
+    const chunk = chunks[i];
+    const timer = window.setTimeout(() => handOver(i, ""), RESULT_VOICE_TIMEOUT);
+    pending[i].then(
+      (blob) => {
+        window.clearTimeout(timer);
+        if (token !== speechToken || handedOver) return;
+        if (audioUrl) URL.revokeObjectURL(audioUrl);
+        audioUrl = URL.createObjectURL(blob);
+        const audio = new Audio(audioUrl);
+        serverAudio = audio;
+        audio.playbackRate = rate;
+        if (i === 0) note({ target, key: "voiceSarvam", values: { lang } });
+        reportProgress(t, chunk.start);
+        window.clearInterval(progressTimer);
+        progressTimer = window.setInterval(() => {
+          if (token !== speechToken || !Number.isFinite(audio.duration) || !audio.duration) return;
+          const at = Math.floor((audio.currentTime / audio.duration) * chunk.text.length);
+          reportProgress(t, chunk.start + Math.min(chunk.text.length - 1, at));
+        }, PROGRESS_INTERVAL);
+        audio.addEventListener("ended", () => {
+          if (token !== speechToken || handedOver) return;
+          window.clearInterval(progressTimer);
+          play(i + 1);
+        }, { once: true });
+        audio.addEventListener("error", () => handOver(i, "detailFailed"), { once: true });
+        audio.play().catch(() => handOver(i, "detailBlocked"));
+      },
+      (error) => {
+        window.clearTimeout(timer);
+        handOver(i, error.message);
+      },
+    );
+  };
+  const start = () => {
+    if (token !== speechToken) return;
+    pending = chunks.map((chunk) => serverVoice(chunk.text.trim(), lang));
+    pending.forEach((p) => p.catch(() => {})); // each failure is handled when its turn comes
+    play(0);
+  };
+  const cached = chunks.every((chunk) => audioCache.has(lang + "|" + chunk.text.trim()));
+  if (cached) {
+    start();
+  } else {
+    // rapid arrow presses fetch only where the student stops
+    window.clearTimeout(serverTimer);
+    serverTimer = window.setTimeout(start, SERVER_VOICE_DELAY);
+  }
 }
 
 // ---- Checker results ---------------------------------------------------------
