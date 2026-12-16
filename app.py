@@ -75,7 +75,13 @@ def _index_page() -> Response:
 
 def _add_group_quick_text(explorer_node: dict[str, Any], ast_node: Any) -> None:
 	if ast_node.type == "Group":
-		explorer_node["spoken_quick"] = f"Group containing {to_words(ast_node.children[0])}"
+		words = to_words(ast_node.children[0])
+		explorer_node["spoken_quick"] = f"Group containing {words}"
+		# The words are the group's content: the page highlights it while they
+		# are spoken (engine/marks.py, "spoken_runs").
+		inner_id = explorer_node["children"][0]["id"]
+		runs = explorer_node.setdefault("spoken_runs", {})
+		runs["quick"] = [["Group containing ", []], [words, [inner_id]]]
 	for explorer_child, ast_child in zip(explorer_node["children"], ast_node.children):
 		_add_group_quick_text(explorer_child, ast_child)
 
