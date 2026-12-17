@@ -228,7 +228,7 @@ def test_without_lang_the_result_is_unchanged_english():
 
 @pytest.mark.parametrize("lang, note", [
     ("hi-IN", "ध्यान दें: यहाँ x का मान 0 नहीं हो सकता, क्योंकि समीकरण में x से भाग दिया गया है।"),
-    ("kn-IN", "ಗಮನಿಸಿ: ಇಲ್ಲಿ x ಎಂಬುದು 0 ಆಗಿರಲು ಸಾಧ್ಯವಿಲ್ಲ, ಏಕೆಂದರೆ ಸಮೀಕರಣವು x ಎಂಬುದರಿಂದ ಭಾಗಿಸುತ್ತದೆ."),
+    ("kn-IN", "ಗಮನಿಸಿ: ಇಲ್ಲಿ x ಎಂಬುದು 0 ಆಗಿರಲು ಸಾಧ್ಯವಿಲ್ಲ, ಏಕೆಂದರೆ ಸಮೀಕರಣದಲ್ಲಿ x ಎಂಬುದರಿಂದ ಭಾಗಿಸಲಾಗಿದೆ."),
 ])
 def test_zero_divisor_note_is_translated(lang, note):
     response = check({"previous_step": "1/x = 2", "current_step": "1 = 2x"}, lang)
@@ -290,7 +290,7 @@ def test_parse_error_detail_from_the_api():
     kannada = client.post("/api/check-step", json={"previous": "x = 1", "current": "3y = 6", "lang": "kn-IN"})
     assert english.json()["detail"] == ('The current equation is not valid algebra: I don\'t understand "y" '
                                         'after "3". Only the letter x can be used as the variable.')
-    assert kannada.json()["detail"] == ('ನಿಮ್ಮ ಹಂತ ಸರಿಯಾದ ಬೀಜಗಣಿತವಲ್ಲ: "3" ನಂತರ ಇರುವ "y" ನನಗೆ ಅರ್ಥವಾಗಲಿಲ್ಲ. '
+    assert kannada.json()["detail"] == ('ಪ್ರಸ್ತುತ ಸಮೀಕರಣ ಸರಿಯಾದ ಬೀಜಗಣಿತವಲ್ಲ: "3" ನಂತರ ಇರುವ "y" ನನಗೆ ಅರ್ಥವಾಗಲಿಲ್ಲ. '
                                         'ಚರಾಕ್ಷರವಾಗಿ x ಅಕ್ಷರವನ್ನು ಮಾತ್ರ ಬಳಸಬಹುದು.')
 
 

@@ -267,7 +267,7 @@ def test_solution_mistakes_name_the_solution():
     assert _explain("x^2 = 4", "x = 2")["concise"] == (
         "Not correct. You lost a solution. The previous equation has x = -2 or x = 2, but yours has x = 2.")
     assert _explain("x = 2", "x^2 = 4")["concise"] == (
-        "Not correct. You gained a solution. The previous equation has x = 2, but yours has x = -2 or x = 2.")
+        "Not correct. Your equation now has an extra solution. The previous equation has x = 2, but yours has x = -2 or x = 2.")
 
 
 def test_valid_rewrites_swaps_and_combined_steps():

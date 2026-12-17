@@ -16,6 +16,16 @@ For each recording, write down what you hear before checking the intended maths.
 
 For an incorrect reading, create a pronunciation entry with the reviewer’s preferred spelling, set `SARVAM_DICT_HI` or `SARVAM_DICT_KN` in the project `.env`, and rerun the speech section. Compare the two recordings of the same expression. The runner keeps the original clips. [Sarvam pronunciation dictionaries](https://docs.sarvam.ai/api/api-guides-tutorials/text-to-speech/pronunciation-dictionary)
 
+## Review sheet for the checker sentences
+
+`docs/review/explain_i18n_review.csv` lists every Hindi and Kannada sentence the checker shows, next to its English. Open it in Excel or Google Sheets. Rebuild it after any catalog change with `python scripts/i18n_review_sheet.py`.
+
+- Rows with something in `flags` come first. A flag is only a hint: a glossary word is missing, or Sarvam phrased it very differently. Check those rows first, then the rest.
+- `hindi_sarvam` and `kannada_sarvam` show Sarvam's translation as a second opinion, where one has been fetched with `scripts/sarvam_translation_eval.py`. Use whichever wording a student would understand better. Ours is not automatically right.
+- For each sentence, write `y` in `hindi_ok` / `kannada_ok` if it is right as it is. Otherwise write `n` and put the corrected sentence in `hindi_fix` / `kannada_fix`.
+- Keep every `{slot}` exactly as it appears in the English, including repeats. `notes` gives example values so you can picture the sentence.
+- Send the filled sheet back. Each fix is copied into `engine/explain_i18n.py`, its source is recorded with `scripts/explain_i18n_sources.py`, and the Hindi and Kannada golden files are regenerated for review.
+
 ## Review a catalog before launch
 
 - Read the whole concise and detailed explanation aloud. Confirm that the verdict, operation, affected side and direction agree with the English source. A swapped operand can change the lesson even when the numbers match.

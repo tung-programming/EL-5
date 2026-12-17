@@ -172,7 +172,7 @@ def _english():
         "tip.partial": "For example, 2(x + 3) means 2 times x plus 2 times 3, which is 2x + 6.",
         "coef.rule": "To combine x terms, add or subtract the numbers in front of x.",
         "tip.coef": "For example, 2x + 3x is 5x, because 2 plus 3 is 5.",
-        "exp.rule": "A bracket to a power is not each term to that power.",
+        "exp.rule": "Do not raise each term in a bracket to the power separately.",
         "tip.exp": ("For example, (x + 1) squared means (x + 1) times (x + 1), which is "
                     "x squared + 2x + 1."),
         "divvar.known.lost": "You divided by {divisor}, which could be zero, so you lost {lost}.",
@@ -184,7 +184,7 @@ def _english():
         "tip.divvar": ("Never divide both sides by something that could be zero. Instead, move "
                        "everything to one side and factorise."),
         "lost.rule": "You lost a solution.",
-        "extra.rule": "You gained a solution.",
+        "extra.rule": "Your equation now has an extra solution.",
         "tip.lost": ("Check for a step that throws a solution away, such as taking a square root "
                      "and keeping only the positive answer."),
         "tip.extra": "Squaring both sides can add solutions that do not work in the original equation.",
