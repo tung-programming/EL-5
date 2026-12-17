@@ -1,0 +1,201 @@
+﻿sample_id,language,english_text,translated_text,ground_truth_validity,error_category,review_status,reviewer_id,reviewer_notes,split
+CK001,kannada,Step 36 is valid.,36ನೇ ಹಂತ ಸರಿಯಾಗಿದೆ.,,,unverified,,,held_out
+CK002,kannada,Step 35 is valid.,35ನೇ ಹಂತ ತಪ್ಪಾಗಿದೆ.,,Incorrect validity verdict,unverified,,,held_out
+CK003,kannada,The answer is not 66.,ಉತ್ತರ 66 ಆಗಿದೆ.,,Missing negation,unverified,,,held_out
+CK004,kannada,Add 17 to both sides.,ಎರಡೂ ಬದಿಗಳಿಂದ 17 ಕಳೆಯಿರಿ.,,Incorrect operation,unverified,,,development
+CK005,kannada,Read the equation x + 50 = 51.,x - 50 = 51 ಸಮೀಕರಣವನ್ನು ಓದಿ.,,Incorrect equation,unverified,,,held_out
+CK006,kannada,Do not divide 41 by zero.,41 ಅನ್ನು ಶೂನ್ಯದಿಂದ ಭಾಗಿಸಬೇಡಿ.,,,unverified,,,held_out
+CK007,kannada,Add 13 to both sides.,ಎರಡೂ ಬದಿಗಳಿಂದ 13 ಕಳೆಯಿರಿ.,,Incorrect operation,unverified,,,development
+CK008,kannada,Divide both sides by 54.,ಎರಡೂ ಬದಿಗಳನ್ನು 54 ರಿಂದ ಭಾಗಿಸಿ.,,,unverified,,,held_out
+CK009,kannada,Multiply both sides by 20.,ಎರಡೂ ಬದಿಗಳನ್ನು 20 ರಿಂದ ಭಾಗಿಸಿ.,,Incorrect operation,unverified,,,development
+CK010,kannada,The left side is 59.,ಎಡಭಾಗದ ಮೌಲ್ಯ 59.,,,unverified,,,held_out
+CK011,kannada,Divide both sides by 55.,ಎರಡೂ ಬದಿಗಳನ್ನು 55 ರಿಂದ ಭಾಗಿಸಿ ಮತ್ತು 2 ಸೇರಿಸಿ.,,Added information,unverified,,,held_out
+CK012,kannada,Multiply both sides by 18.,ಎರಡೂ ಬದಿಗಳನ್ನು 18 ರಿಂದ ಗುಣಿಸಿ.,,,unverified,,,development
+CK013,kannada,"If x is positive, add 44 to x.",x ಗೆ 44 ಸೇರಿಸಿ.,,Missing mathematical condition,unverified,,,held_out
+CK014,kannada,"If x is positive, add 45 to x.",x ಧನಾತ್ಮಕವಾಗಿದ್ದರೆ x ಗೆ 45 ಸೇರಿಸಿ.,,,unverified,,,held_out
+CK015,kannada,Divide both sides by 55.,ಎರಡೂ ಬದಿಗಳನ್ನು 55 ರಿಂದ ಭಾಗಿಸಿ.,,,unverified,,,held_out
+CK016,kannada,Do not divide 38 by zero.,38 ಅನ್ನು ಶೂನ್ಯದಿಂದ ಭಾಗಿಸಿ.,,Incorrect domain restriction,unverified,,,held_out
+CK017,kannada,Do not divide 40 by zero.,40 ಅನ್ನು ಶೂನ್ಯದಿಂದ ಭಾಗಿಸಬೇಡಿ.,,,unverified,,,held_out
+CK018,kannada,The variable is not equal to 68.,ವೇರಿಯಬಲ್ 68 ಗೆ ಸಮಾನವಲ್ಲ.,,,unverified,,,held_out
+CK019,kannada,The left side is 58.,ಎಡಭಾಗದ ಮೌಲ್ಯ 58.,,,unverified,,,held_out
+CK020,kannada,Step 33 is valid.,33ನೇ ಹಂತ ತಪ್ಪಾಗಿದೆ.,,Incorrect validity verdict,unverified,,,held_out
+CK021,kannada,Subtract 29 from both sides.,ಎರಡೂ ಬದಿಗಳಿಂದ 29 ಕಳೆಯಿರಿ.,,,unverified,,,held_out
+CK022,kannada,The coefficient of x is positive 23.,x ನ ಗುಣಾಂಕ ಋಣಾತ್ಮಕ 23.,,Incorrect numerical sign,unverified,,,held_out
+CK023,kannada,Subtract 30 from both sides.,ಎರಡೂ ಬದಿಗಳಿಂದ 30 ಕಳೆಯಿರಿ.,,,unverified,,,held_out
+CK024,kannada,The variable is not equal to 70.,ವೇರಿಯಬಲ್ 70 ಗೆ ಸಮಾನವಲ್ಲ.,,,unverified,,,held_out
+CK025,kannada,The left side is 60.,ಎಡಭಾಗದ ಮೌಲ್ಯ 60.,,,unverified,,,held_out
+CK026,kannada,Do not divide 40 by zero.,40 ಅನ್ನು ಶೂನ್ಯದಿಂದ ಭಾಗಿಸಿ.,,Incorrect domain restriction,unverified,,,held_out
+CK027,kannada,The left side is 61.,ಬಲಭಾಗದ ಮೌಲ್ಯ 61.,,Incorrect side of equation,unverified,,,held_out
+CK028,kannada,The coefficient of x is positive 26.,x ನ ಗುಣಾಂಕ ಧನಾತ್ಮಕ 26.,,,unverified,,,held_out
+CK029,kannada,The answer is not 64.,ಉತ್ತರ 64 ಆಗಿದೆ.,,Missing negation,unverified,,,held_out
+CK030,kannada,Subtract 30 from both sides.,ಎರಡೂ ಬದಿಗಳಿಂದ 31 ಕಳೆಯಿರಿ.,,Incorrect number,unverified,,,held_out
+CK031,kannada,Add 17 to both sides.,ಎರಡೂ ಬದಿಗಳಿಗೆ 17 ಸೇರಿಸಿ.,,,unverified,,,development
+CK032,kannada,Do not divide 39 by zero.,39 ಅನ್ನು ಶೂನ್ಯದಿಂದ ಭಾಗಿಸಿ.,,Incorrect domain restriction,unverified,,,held_out
+CK033,kannada,"If x is positive, add 46 to x.",x ಗೆ 46 ಸೇರಿಸಿ.,,Missing mathematical condition,unverified,,,held_out
+CK034,kannada,Read the equation x + 49 = 50.,x - 49 = 50 ಸಮೀಕರಣವನ್ನು ಓದಿ.,,Incorrect equation,unverified,,,held_out
+CK035,kannada,Divide both sides by 56.,ಎರಡೂ ಬದಿಗಳನ್ನು 56 ರಿಂದ ಭಾಗಿಸಿ.,,,unverified,,,held_out
+CK036,kannada,Do not divide 38 by zero.,38 ಅನ್ನು ಶೂನ್ಯದಿಂದ ಭಾಗಿಸಬೇಡಿ.,,,unverified,,,held_out
+CK037,kannada,The variable is not equal to 71.,ವೇರಿಯಬಲ್ 71 ಗೆ ಸಮಾನವಲ್ಲ.,,,unverified,,,held_out
+CK038,kannada,"If x is positive, add 43 to x.",x ಧನಾತ್ಮಕವಾಗಿದ್ದರೆ x ಗೆ 43 ಸೇರಿಸಿ.,,,unverified,,,held_out
+CK039,kannada,The answer is not 63.,ಉತ್ತರ 63 ಆಗಿದೆ.,,Missing negation,unverified,,,held_out
+CK040,kannada,Multiply both sides by 19.,ಎರಡೂ ಬದಿಗಳನ್ನು 19 ರಿಂದ ಗುಣಿಸಿ.,,,unverified,,,development
+CK041,kannada,Step 33 is valid.,33ನೇ ಹಂತ ಸರಿಯಾಗಿದೆ.,,,unverified,,,held_out
+CK042,kannada,The coefficient of x is positive 24.,x ನ ಗುಣಾಂಕ ಋಣಾತ್ಮಕ 24.,,Incorrect numerical sign,unverified,,,held_out
+CK043,kannada,Step 34 is valid.,34ನೇ ಹಂತ ತಪ್ಪಾಗಿದೆ.,,Incorrect validity verdict,unverified,,,held_out
+CK044,kannada,Step 35 is valid.,35ನೇ ಹಂತ ಸರಿಯಾಗಿದೆ.,,,unverified,,,held_out
+CK045,kannada,Multiply both sides by 22.,ಎರಡೂ ಬದಿಗಳನ್ನು 22 ರಿಂದ ಗುಣಿಸಿ.,,,unverified,,,development
+CK046,kannada,Read the equation x + 51 = 52.,x + 51 = 52 ಸಮೀಕರಣವನ್ನು ಓದಿ.,,,unverified,,,held_out
+CK047,kannada,Read the equation x + 48 = 49.,x - 48 = 49 ಸಮೀಕರಣವನ್ನು ಓದಿ.,,Incorrect equation,unverified,,,held_out
+CK048,kannada,Read the equation x + 48 = 49.,x + 48 = 49 ಸಮೀಕರಣವನ್ನು ಓದಿ.,,,unverified,,,held_out
+CK049,kannada,Add 16 to both sides.,ಎರಡೂ ಬದಿಗಳಿಂದ 16 ಕಳೆಯಿರಿ.,,Incorrect operation,unverified,,,development
+CK050,kannada,Subtract 31 from both sides.,ಎರಡೂ ಬದಿಗಳಿಂದ 31 ಕಳೆಯಿರಿ.,,,unverified,,,held_out
+CK051,kannada,The variable is not equal to 71.,ವೇರಿಯಬಲ್ 71 ಗೆ ಸಮಾನವಾಗಿದೆ.,,Missing negation,unverified,,,held_out
+CK052,kannada,Do not divide 39 by zero.,39 ಅನ್ನು ಶೂನ್ಯದಿಂದ ಭಾಗಿಸಬೇಡಿ.,,,unverified,,,held_out
+CK053,kannada,Add 14 to both sides.,ಎರಡೂ ಬದಿಗಳಿಗೆ 14 ಸೇರಿಸಿ.,,,unverified,,,development
+CK054,kannada,Do not divide 41 by zero.,41 ಅನ್ನು ಶೂನ್ಯದಿಂದ ಭಾಗಿಸಿ.,,Incorrect domain restriction,unverified,,,held_out
+CK055,kannada,Multiply both sides by 21.,ಎರಡೂ ಬದಿಗಳನ್ನು 21 ರಿಂದ ಗುಣಿಸಿ.,,,unverified,,,development
+CK056,kannada,Step 34 is valid.,34ನೇ ಹಂತ ಸರಿಯಾಗಿದೆ.,,,unverified,,,held_out
+CK057,kannada,"If x is positive, add 46 to x.",x ಧನಾತ್ಮಕವಾಗಿದ್ದರೆ x ಗೆ 46 ಸೇರಿಸಿ.,,,unverified,,,held_out
+CK058,kannada,Divide both sides by 53.,ಎರಡೂ ಬದಿಗಳನ್ನು 53 ರಿಂದ ಭಾಗಿಸಿ.,,,unverified,,,held_out
+CK059,kannada,The coefficient of x is positive 24.,x ನ ಗುಣಾಂಕ ಧನಾತ್ಮಕ 24.,,,unverified,,,held_out
+CK060,kannada,Read the equation x + 49 = 50.,x + 49 = 50 ಸಮೀಕರಣವನ್ನು ಓದಿ.,,,unverified,,,held_out
+CK061,kannada,The coefficient of x is positive 25.,x ನ ಗುಣಾಂಕ ಧನಾತ್ಮಕ 25.,,,unverified,,,held_out
+CK062,kannada,Add 15 to both sides.,ಎರಡೂ ಬದಿಗಳಿಂದ 15 ಕಳೆಯಿರಿ.,,Incorrect operation,unverified,,,development
+CK063,kannada,Add 16 to both sides.,ಎರಡೂ ಬದಿಗಳಿಗೆ 16 ಸೇರಿಸಿ.,,,unverified,,,development
+CK064,kannada,Read the equation x + 51 = 52.,x - 51 = 52 ಸಮೀಕರಣವನ್ನು ಓದಿ.,,Incorrect equation,unverified,,,held_out
+CK065,kannada,The left side is 61.,ಎಡಭಾಗದ ಮೌಲ್ಯ 61.,,,unverified,,,held_out
+CK066,kannada,Multiply both sides by 22.,ಎರಡೂ ಬದಿಗಳನ್ನು 22 ರಿಂದ ಭಾಗಿಸಿ.,,Incorrect operation,unverified,,,development
+CK067,kannada,The left side is 59.,ಬಲಭಾಗದ ಮೌಲ್ಯ 59.,,Incorrect side of equation,unverified,,,held_out
+CK068,kannada,Step 36 is valid.,36ನೇ ಹಂತ ತಪ್ಪಾಗಿದೆ.,,Incorrect validity verdict,unverified,,,held_out
+CK069,kannada,The answer is not 66.,ಉತ್ತರ 66 ಅಲ್ಲ.,,,unverified,,,held_out
+CK070,kannada,The coefficient of x is positive 23.,x ನ ಗುಣಾಂಕ ಧನಾತ್ಮಕ 23.,,,unverified,,,held_out
+CK071,kannada,Add 13 to both sides.,ಎರಡೂ ಬದಿಗಳಿಗೆ 13 ಸೇರಿಸಿ.,,,unverified,,,development
+CK072,kannada,The variable is not equal to 69.,ವೇರಿಯಬಲ್ 69 ಗೆ ಸಮಾನವಾಗಿದೆ.,,Missing negation,unverified,,,held_out
+CK073,kannada,"If x is positive, add 45 to x.",x ಗೆ 45 ಸೇರಿಸಿ.,,Missing mathematical condition,unverified,,,held_out
+CK074,kannada,The variable is not equal to 68.,ವೇರಿಯಬಲ್ 68 ಗೆ ಸಮಾನವಾಗಿದೆ.,,Missing negation,unverified,,,held_out
+CK075,kannada,"If x is positive, add 43 to x.",x ಗೆ 43 ಸೇರಿಸಿ.,,Missing mathematical condition,unverified,,,held_out
+CK076,kannada,The answer is not 65.,ಉತ್ತರ 65 ಆಗಿದೆ.,,Missing negation,unverified,,,held_out
+CK077,kannada,The coefficient of x is positive 25.,x ನ ಗುಣಾಂಕ ಋಣಾತ್ಮಕ 25.,,Incorrect numerical sign,unverified,,,held_out
+CK078,kannada,Divide both sides by 54.,ಎರಡೂ ಬದಿಗಳನ್ನು 54 ರಿಂದ ಭಾಗಿಸಿ ಮತ್ತು 2 ಸೇರಿಸಿ.,,Added information,unverified,,,held_out
+CK079,kannada,The answer is not 63.,ಉತ್ತರ 63 ಅಲ್ಲ.,,,unverified,,,held_out
+CK080,kannada,The left side is 58.,ಬಲಭಾಗದ ಮೌಲ್ಯ 58.,,Incorrect side of equation,unverified,,,held_out
+CK081,kannada,Read the equation x + 50 = 51.,x + 50 = 51 ಸಮೀಕರಣವನ್ನು ಓದಿ.,,,unverified,,,held_out
+CK082,kannada,Subtract 28 from both sides.,ಎರಡೂ ಬದಿಗಳಿಂದ 29 ಕಳೆಯಿರಿ.,,Incorrect number,unverified,,,held_out
+CK083,kannada,The coefficient of x is positive 26.,x ನ ಗುಣಾಂಕ ಋಣಾತ್ಮಕ 26.,,Incorrect numerical sign,unverified,,,held_out
+CK084,kannada,The answer is not 65.,ಉತ್ತರ 65 ಅಲ್ಲ.,,,unverified,,,held_out
+CK085,kannada,The variable is not equal to 70.,ವೇರಿಯಬಲ್ 70 ಗೆ ಸಮಾನವಾಗಿದೆ.,,Missing negation,unverified,,,held_out
+CK086,kannada,Add 15 to both sides.,ಎರಡೂ ಬದಿಗಳಿಗೆ 15 ಸೇರಿಸಿ.,,,unverified,,,development
+CK087,kannada,"If x is positive, add 44 to x.",x ಧನಾತ್ಮಕವಾಗಿದ್ದರೆ x ಗೆ 44 ಸೇರಿಸಿ.,,,unverified,,,held_out
+CK088,kannada,Divide both sides by 56.,ಎರಡೂ ಬದಿಗಳನ್ನು 56 ರಿಂದ ಭಾಗಿಸಿ ಮತ್ತು 2 ಸೇರಿಸಿ.,,Added information,unverified,,,held_out
+CK089,kannada,Multiply both sides by 18.,ಎರಡೂ ಬದಿಗಳನ್ನು 18 ರಿಂದ ಭಾಗಿಸಿ.,,Incorrect operation,unverified,,,development
+CK090,kannada,Divide both sides by 53.,ಎರಡೂ ಬದಿಗಳನ್ನು 53 ರಿಂದ ಭಾಗಿಸಿ ಮತ್ತು 2 ಸೇರಿಸಿ.,,Added information,unverified,,,held_out
+CK091,kannada,The answer is not 64.,ಉತ್ತರ 64 ಅಲ್ಲ.,,,unverified,,,held_out
+CK092,kannada,Multiply both sides by 19.,ಎರಡೂ ಬದಿಗಳನ್ನು 19 ರಿಂದ ಭಾಗಿಸಿ.,,Incorrect operation,unverified,,,development
+CK093,kannada,Multiply both sides by 21.,ಎರಡೂ ಬದಿಗಳನ್ನು 21 ರಿಂದ ಭಾಗಿಸಿ.,,Incorrect operation,unverified,,,development
+CK094,kannada,Subtract 28 from both sides.,ಎರಡೂ ಬದಿಗಳಿಂದ 28 ಕಳೆಯಿರಿ.,,,unverified,,,held_out
+CK095,kannada,Subtract 29 from both sides.,ಎರಡೂ ಬದಿಗಳಿಂದ 30 ಕಳೆಯಿರಿ.,,Incorrect number,unverified,,,held_out
+CK096,kannada,Subtract 31 from both sides.,ಎರಡೂ ಬದಿಗಳಿಂದ 32 ಕಳೆಯಿರಿ.,,Incorrect number,unverified,,,held_out
+CK097,kannada,The variable is not equal to 69.,ವೇರಿಯಬಲ್ 69 ಗೆ ಸಮಾನವಲ್ಲ.,,,unverified,,,held_out
+CK098,kannada,Add 14 to both sides.,ಎರಡೂ ಬದಿಗಳಿಂದ 14 ಕಳೆಯಿರಿ.,,Incorrect operation,unverified,,,development
+CK099,kannada,Multiply both sides by 20.,ಎರಡೂ ಬದಿಗಳನ್ನು 20 ರಿಂದ ಗುಣಿಸಿ.,,,unverified,,,development
+CK100,kannada,The left side is 60.,ಬಲಭಾಗದ ಮೌಲ್ಯ 60.,,Incorrect side of equation,unverified,,,held_out
+CH001,hindi,Step 36 is valid.,चरण 36 सही है।,,,unverified,,,held_out
+CH002,hindi,Step 35 is valid.,चरण 35 गलत है।,,Incorrect validity verdict,unverified,,,held_out
+CH003,hindi,The answer is not 66.,उत्तर 66 है।,,Missing negation,unverified,,,held_out
+CH004,hindi,Add 17 to both sides.,दोनों तरफ से 17 घटाइए।,,Incorrect operation,unverified,,,development
+CH005,hindi,Read the equation x + 50 = 51.,समीकरण x - 50 = 51 पढ़ें।,,Incorrect equation,unverified,,,held_out
+CH006,hindi,Do not divide 41 by zero.,41 को शून्य से मत बाँटिए।,,,unverified,,,held_out
+CH007,hindi,Add 13 to both sides.,दोनों तरफ से 13 घटाइए।,,Incorrect operation,unverified,,,development
+CH008,hindi,Divide both sides by 54.,दोनों ओर 54 से भाग दीजिए।,,,unverified,,,held_out
+CH009,hindi,Multiply both sides by 20.,दोनों पक्षों को 20 से भाग दें।,,Incorrect operation,unverified,,,development
+CH010,hindi,The left side is 59.,बाएँ पक्ष का मान 59 है।,,,unverified,,,held_out
+CH011,hindi,Divide both sides by 55.,दोनों ओर 55 से भाग दीजिए और 2 जोड़िए।,,Added information,unverified,,,held_out
+CH012,hindi,Multiply both sides by 18.,दोनों पक्षों को 18 से गुणा करें।,,,unverified,,,development
+CH013,hindi,"If x is positive, add 44 to x.",x में 44 जोड़ें।,,Missing mathematical condition,unverified,,,held_out
+CH014,hindi,"If x is positive, add 45 to x.",यदि x धनात्मक है तो x में 45 जोड़ें।,,,unverified,,,held_out
+CH015,hindi,Divide both sides by 55.,दोनों ओर 55 से भाग दीजिए।,,,unverified,,,held_out
+CH016,hindi,Do not divide 38 by zero.,38 को शून्य से बाँटिए।,,Incorrect domain restriction,unverified,,,held_out
+CH017,hindi,Do not divide 40 by zero.,40 को शून्य से मत बाँटिए।,,,unverified,,,held_out
+CH018,hindi,The variable is not equal to 68.,वेरिएबल 68 के बराबर नहीं है।,,,unverified,,,held_out
+CH019,hindi,The left side is 58.,बाएँ पक्ष का मान 58 है।,,,unverified,,,held_out
+CH020,hindi,Step 33 is valid.,चरण 33 गलत है।,,Incorrect validity verdict,unverified,,,held_out
+CH021,hindi,Subtract 29 from both sides.,दोनों ओर से 29 घटाइए।,,,unverified,,,held_out
+CH022,hindi,The coefficient of x is positive 23.,x का गुणांक ऋणात्मक 23 है।,,Incorrect numerical sign,unverified,,,held_out
+CH023,hindi,Subtract 30 from both sides.,दोनों ओर से 30 घटाइए।,,,unverified,,,held_out
+CH024,hindi,The variable is not equal to 70.,वेरिएबल 70 के बराबर नहीं है।,,,unverified,,,held_out
+CH025,hindi,The left side is 60.,बाएँ पक्ष का मान 60 है।,,,unverified,,,held_out
+CH026,hindi,Do not divide 40 by zero.,40 को शून्य से बाँटिए।,,Incorrect domain restriction,unverified,,,held_out
+CH027,hindi,The left side is 61.,दाएँ पक्ष का मान 61 है।,,Incorrect side of equation,unverified,,,held_out
+CH028,hindi,The coefficient of x is positive 26.,x का गुणांक धनात्मक 26 है।,,,unverified,,,held_out
+CH029,hindi,The answer is not 64.,उत्तर 64 है।,,Missing negation,unverified,,,held_out
+CH030,hindi,Subtract 30 from both sides.,दोनों ओर से 31 घटाइए।,,Incorrect number,unverified,,,held_out
+CH031,hindi,Add 17 to both sides.,दोनों तरफ 17 जोड़िए।,,,unverified,,,development
+CH032,hindi,Do not divide 39 by zero.,39 को शून्य से बाँटिए।,,Incorrect domain restriction,unverified,,,held_out
+CH033,hindi,"If x is positive, add 46 to x.",x में 46 जोड़ें।,,Missing mathematical condition,unverified,,,held_out
+CH034,hindi,Read the equation x + 49 = 50.,समीकरण x - 49 = 50 पढ़ें।,,Incorrect equation,unverified,,,held_out
+CH035,hindi,Divide both sides by 56.,दोनों ओर 56 से भाग दीजिए।,,,unverified,,,held_out
+CH036,hindi,Do not divide 38 by zero.,38 को शून्य से मत बाँटिए।,,,unverified,,,held_out
+CH037,hindi,The variable is not equal to 71.,वेरिएबल 71 के बराबर नहीं है।,,,unverified,,,held_out
+CH038,hindi,"If x is positive, add 43 to x.",यदि x धनात्मक है तो x में 43 जोड़ें।,,,unverified,,,held_out
+CH039,hindi,The answer is not 63.,उत्तर 63 है।,,Missing negation,unverified,,,held_out
+CH040,hindi,Multiply both sides by 19.,दोनों पक्षों को 19 से गुणा करें।,,,unverified,,,development
+CH041,hindi,Step 33 is valid.,चरण 33 सही है।,,,unverified,,,held_out
+CH042,hindi,The coefficient of x is positive 24.,x का गुणांक ऋणात्मक 24 है।,,Incorrect numerical sign,unverified,,,held_out
+CH043,hindi,Step 34 is valid.,चरण 34 गलत है।,,Incorrect validity verdict,unverified,,,held_out
+CH044,hindi,Step 35 is valid.,चरण 35 सही है।,,,unverified,,,held_out
+CH045,hindi,Multiply both sides by 22.,दोनों पक्षों को 22 से गुणा करें।,,,unverified,,,development
+CH046,hindi,Read the equation x + 51 = 52.,समीकरण x + 51 = 52 पढ़ें।,,,unverified,,,held_out
+CH047,hindi,Read the equation x + 48 = 49.,समीकरण x - 48 = 49 पढ़ें।,,Incorrect equation,unverified,,,held_out
+CH048,hindi,Read the equation x + 48 = 49.,समीकरण x + 48 = 49 पढ़ें।,,,unverified,,,held_out
+CH049,hindi,Add 16 to both sides.,दोनों तरफ से 16 घटाइए।,,Incorrect operation,unverified,,,development
+CH050,hindi,Subtract 31 from both sides.,दोनों ओर से 31 घटाइए।,,,unverified,,,held_out
+CH051,hindi,The variable is not equal to 71.,वेरिएबल 71 के बराबर है।,,Missing negation,unverified,,,held_out
+CH052,hindi,Do not divide 39 by zero.,39 को शून्य से मत बाँटिए।,,,unverified,,,held_out
+CH053,hindi,Add 14 to both sides.,दोनों तरफ 14 जोड़िए।,,,unverified,,,development
+CH054,hindi,Do not divide 41 by zero.,41 को शून्य से बाँटिए।,,Incorrect domain restriction,unverified,,,held_out
+CH055,hindi,Multiply both sides by 21.,दोनों पक्षों को 21 से गुणा करें।,,,unverified,,,development
+CH056,hindi,Step 34 is valid.,चरण 34 सही है।,,,unverified,,,held_out
+CH057,hindi,"If x is positive, add 46 to x.",यदि x धनात्मक है तो x में 46 जोड़ें।,,,unverified,,,held_out
+CH058,hindi,Divide both sides by 53.,दोनों ओर 53 से भाग दीजिए।,,,unverified,,,held_out
+CH059,hindi,The coefficient of x is positive 24.,x का गुणांक धनात्मक 24 है।,,,unverified,,,held_out
+CH060,hindi,Read the equation x + 49 = 50.,समीकरण x + 49 = 50 पढ़ें।,,,unverified,,,held_out
+CH061,hindi,The coefficient of x is positive 25.,x का गुणांक धनात्मक 25 है।,,,unverified,,,held_out
+CH062,hindi,Add 15 to both sides.,दोनों तरफ से 15 घटाइए।,,Incorrect operation,unverified,,,development
+CH063,hindi,Add 16 to both sides.,दोनों तरफ 16 जोड़िए।,,,unverified,,,development
+CH064,hindi,Read the equation x + 51 = 52.,समीकरण x - 51 = 52 पढ़ें।,,Incorrect equation,unverified,,,held_out
+CH065,hindi,The left side is 61.,बाएँ पक्ष का मान 61 है।,,,unverified,,,held_out
+CH066,hindi,Multiply both sides by 22.,दोनों पक्षों को 22 से भाग दें।,,Incorrect operation,unverified,,,development
+CH067,hindi,The left side is 59.,दाएँ पक्ष का मान 59 है।,,Incorrect side of equation,unverified,,,held_out
+CH068,hindi,Step 36 is valid.,चरण 36 गलत है।,,Incorrect validity verdict,unverified,,,held_out
+CH069,hindi,The answer is not 66.,उत्तर 66 नहीं है।,,,unverified,,,held_out
+CH070,hindi,The coefficient of x is positive 23.,x का गुणांक धनात्मक 23 है।,,,unverified,,,held_out
+CH071,hindi,Add 13 to both sides.,दोनों तरफ 13 जोड़िए।,,,unverified,,,development
+CH072,hindi,The variable is not equal to 69.,वेरिएबल 69 के बराबर है।,,Missing negation,unverified,,,held_out
+CH073,hindi,"If x is positive, add 45 to x.",x में 45 जोड़ें।,,Missing mathematical condition,unverified,,,held_out
+CH074,hindi,The variable is not equal to 68.,वेरिएबल 68 के बराबर है।,,Missing negation,unverified,,,held_out
+CH075,hindi,"If x is positive, add 43 to x.",x में 43 जोड़ें।,,Missing mathematical condition,unverified,,,held_out
+CH076,hindi,The answer is not 65.,उत्तर 65 है।,,Missing negation,unverified,,,held_out
+CH077,hindi,The coefficient of x is positive 25.,x का गुणांक ऋणात्मक 25 है।,,Incorrect numerical sign,unverified,,,held_out
+CH078,hindi,Divide both sides by 54.,दोनों ओर 54 से भाग दीजिए और 2 जोड़िए।,,Added information,unverified,,,held_out
+CH079,hindi,The answer is not 63.,उत्तर 63 नहीं है।,,,unverified,,,held_out
+CH080,hindi,The left side is 58.,दाएँ पक्ष का मान 58 है।,,Incorrect side of equation,unverified,,,held_out
+CH081,hindi,Read the equation x + 50 = 51.,समीकरण x + 50 = 51 पढ़ें।,,,unverified,,,held_out
+CH082,hindi,Subtract 28 from both sides.,दोनों ओर से 29 घटाइए।,,Incorrect number,unverified,,,held_out
+CH083,hindi,The coefficient of x is positive 26.,x का गुणांक ऋणात्मक 26 है।,,Incorrect numerical sign,unverified,,,held_out
+CH084,hindi,The answer is not 65.,उत्तर 65 नहीं है।,,,unverified,,,held_out
+CH085,hindi,The variable is not equal to 70.,वेरिएबल 70 के बराबर है।,,Missing negation,unverified,,,held_out
+CH086,hindi,Add 15 to both sides.,दोनों तरफ 15 जोड़िए।,,,unverified,,,development
+CH087,hindi,"If x is positive, add 44 to x.",यदि x धनात्मक है तो x में 44 जोड़ें।,,,unverified,,,held_out
+CH088,hindi,Divide both sides by 56.,दोनों ओर 56 से भाग दीजिए और 2 जोड़िए।,,Added information,unverified,,,held_out
+CH089,hindi,Multiply both sides by 18.,दोनों पक्षों को 18 से भाग दें।,,Incorrect operation,unverified,,,development
+CH090,hindi,Divide both sides by 53.,दोनों ओर 53 से भाग दीजिए और 2 जोड़िए।,,Added information,unverified,,,held_out
+CH091,hindi,The answer is not 64.,उत्तर 64 नहीं है।,,,unverified,,,held_out
+CH092,hindi,Multiply both sides by 19.,दोनों पक्षों को 19 से भाग दें।,,Incorrect operation,unverified,,,development
+CH093,hindi,Multiply both sides by 21.,दोनों पक्षों को 21 से भाग दें।,,Incorrect operation,unverified,,,development
+CH094,hindi,Subtract 28 from both sides.,दोनों ओर से 28 घटाइए।,,,unverified,,,held_out
+CH095,hindi,Subtract 29 from both sides.,दोनों ओर से 30 घटाइए।,,Incorrect number,unverified,,,held_out
+CH096,hindi,Subtract 31 from both sides.,दोनों ओर से 32 घटाइए।,,Incorrect number,unverified,,,held_out
+CH097,hindi,The variable is not equal to 69.,वेरिएबल 69 के बराबर नहीं है।,,,unverified,,,held_out
+CH098,hindi,Add 14 to both sides.,दोनों तरफ से 14 घटाइए।,,Incorrect operation,unverified,,,development
+CH099,hindi,Multiply both sides by 20.,दोनों पक्षों को 20 से गुणा करें।,,,unverified,,,development
+CH100,hindi,The left side is 60.,दाएँ पक्ष का मान 60 है।,,Incorrect side of equation,unverified,,,held_out

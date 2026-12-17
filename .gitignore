@@ -9,3 +9,8 @@ my_env/
 frontend/node_modules/
 frontend/dist/
 .impeccable/review/
+benchmark_env/
+translation_benchmark/results/
+translation_benchmark/**/*.bin
+translation_benchmark/**/*.safetensors
+benchmark_env
