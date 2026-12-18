@@ -7,6 +7,24 @@ Source of truth: plan.md §7.6 (explorer) and §7.8 (page). This file turns thos
 
 **Status (Phase 3):** the explorer (`engine/explore.py`) has been run on the real parser's output (`tests/test_parser_integration_explorer.py`); the key logic is implemented in `static/explorer_keys.js`, covered by automated tests (section 9), and wired into the page through the real parse API. Browser keyboard and focus checks have been performed, but **nothing here has been manually tested with NVDA or Orca**. Section 7 lists what still has to be tested with real screen readers. Statements about screen-reader behaviour in sections 5 and 6 remain design intent or expectations until those sessions happen.
 
+## Explanation feedback in both views
+
+After checking, Tab out of the equation field before pressing A. In the tree,
+press A after hearing a part. The current description can be the opening,
+the selected part's quick name, its details (I), its context (C) or the
+whole equation's details (R). The Give feedback button is also in the tab order.
+
+The modal opens on its heading. U rates the explanation good and D rates it
+bad, regardless of the verdict. Tab and Shift+Tab cycle through the two
+ratings and Cancel. Enter and Space activate a button. Escape cancels before
+submission. Background shortcuts resume when focus returns. A, U and D work
+in either case and ignore editing, composition, repeats and Ctrl/Alt/Meta.
+If a screen reader captures letters, use the buttons or focus mode.
+
+Outside the tree, press ? to reach the **Use feedback shortcuts** checkbox
+in Keyboard keys. Uncheck it to disable A, U and D. The browser remembers
+this preference where local storage is available. The other keys are unchanged.
+
 ## 1. Mathematical node roles
 
 From plan.md §7.6. A number is a coefficient only when it multiplies `x`. In `3x + 5`, 3 is a coefficient and 5 is a constant term. This table is the plan's *vocabulary and example wording*, not the explorer's exact output: the full set of 16 role names the code produces (including `group_multiplier`, `base`, `exponent`, `numerator`, `denominator`, `number`) and real example output are in `docs/explorer_contract.md` sections C and D. A negated factor such as the `-3` in `-3x` is one node (`Neg`) with the coefficient role.

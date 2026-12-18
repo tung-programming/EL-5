@@ -13,6 +13,39 @@ All API responses are JSON. Parse and request validation errors return HTTP 400
 with a `detail` message. Mathematical results outside the verifier's supported
 scope return HTTP 200 with `status: "unknown"`.
 
+## Explanation feedback
+
+`POST /api/feedback` takes a JSON object. The API uses the application's
+language codes `en-IN`, `hi-IN` and `kn-IN` for English, Hindi and Kannada.
+The browser sends the selected language. `english_fallback` identifies an
+explanation served in English for another selected language.
+
+The SQLite table `feedback` contains the following TEXT columns.
+
+| Fields | Values |
+|---|---|
+| `feedback_id` | UUIDv4 primary key reused on retry |
+| `explanation_id`, `anonymous_session_id` | Required UUIDv4 values, unique as a pair |
+| `rating`, `language` | Required `good` or `bad`, and a supported language code |
+| `feature`, `explanation_type` | Required `step_checker` or `expression_explorer`, and `quick` or `detailed`. Explorer also supports `opening` and `context` |
+| `verification_verdict`, `operation_type`, `mistake_category` | Optional checker codes from the result and the rules catalogue |
+| `explorer_node_id`, `explorer_node_role` | Explorer requires the structural path such as `n0.1`. The role is optional |
+| `translation_source`, `speech_provider` | Optional `original`, `catalogue` or `english_fallback` and `browser`, `sarvam` or `screen_reader` for the explanation. Unknown playback stays null |
+| `timestamp_utc`, `application_version`, `translation_model` | Server UTC ISO timestamp, FastAPI app version and null for the current fixed catalogues |
+
+Omit server fields. Extra fields and invalid codes return 422. After commit,
+the server returns `{"success":true,"message":"Feedback saved"}`. A repeated
+session and explanation returns `{"success":false,"duplicate":true,"message":"Already submitted"}`
+without changing the original rating. A submission ID collision across different
+instances returns 409. Storage failures return 503.
+
+Send `application/json` with Content-Length up to 4096 bytes. The route rejects
+cross-site browser submissions and limits each process to 60 requests per
+client address and 600 total per minute. Addresses stay in the temporary rate
+limiter only. Configure trusted proxy forwarding and shared limits at the edge
+for a public multi-worker deployment. Anonymous ratings are self-reported and
+cannot prove unique students. There is no public read endpoint.
+
 ## `GET /api/health`
 
 Returns the service status and version.

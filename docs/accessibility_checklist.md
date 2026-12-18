@@ -5,6 +5,31 @@ Related: `docs/keyboard_guide.md` (what the keys should do), plan.md §6 (journe
 
 **Status: manual screen-reader checklist not yet run.** Every box is unchecked. No NVDA or Orca testing has been performed. Browser-level integration checks were run on 13 November 2026; see the results below. Fill in the results table at the bottom only from real screen-reader sessions.
 
+## Explanation feedback acceptance procedure
+
+Use a private test path in `ALGEBRA_FEEDBACK_DB` for the server and reporting
+commands. Repeat in English, Hindi and Kannada, first with Read aloud on,
+then off with NVDA or Orca. Record browser, OS, screen reader, voice, rate
+and language. Browser automation alone cannot verify audible announcements.
+
+- [ ] Check `3x+5=14` followed by `3x=10`. A in the field must type normally.
+  Tab out and press A. Verify one localized question and complete instructions,
+  interruption of earlier speech and neutral heading focus.
+- [ ] Cycle Tab and Shift+Tab. Check focus visibility and scrolling at 200%
+  and 400% zoom and in forced colors. Try Q, E, L and ? inside the dialog.
+- [ ] Press U before speech finishes. Listen for confirmation, check focus
+  restoration and verify the invalid verdict remains. Press A again for the
+  duplicate notice. Rate More detail with D. Check `3x=9`, open and press Esc.
+- [ ] In Explorer, repeat U, D and Esc on different parts and descriptions.
+  Verify the selected part, I, C, R and arrow navigation after each return.
+  Try Enter, Space, the visible buttons and turning off feedback shortcuts in ?.
+- [ ] Confirm Read aloud off produces no app voice. Check the dialog description,
+  names, language changes and status announcements for omissions or repetition.
+  Simulate a failed save, retry, and check missing-voice fallback.
+- [ ] Restart FastAPI. Inspect `python -m feedback.export` and
+  `python -m feedback.summary` for correct counts, node, depth, language,
+  no cancelled records and no raw equations.
+
 ## Phase 3 status (read this first)
 
 **NVDA and Orca testing: NOT YET PERFORMED.** The page (`static/index.html`, `app.js`, `style.css`) is now integrated with the parser API and Member 4's explorer. Browser automation verified tree updates, keyboard handling, focus return, live-region state and step-check responses, but it does not substitute for a screen reader. No OS/browser/screen-reader test session has been recorded; every manual box below stays unchecked. The results table remains reserved for real sessions.

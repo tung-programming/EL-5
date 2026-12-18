@@ -83,7 +83,7 @@ export function cancelSpeech() {
 
 function startTracked(token, track) {
   if (!track) return null;
-  tracked = { token, onProgress: track.onProgress, onDone: track.onDone, finished: false };
+  tracked = { ...track, token, finished: false };
   return tracked;
 }
 
@@ -95,7 +95,10 @@ function finishTracked(t, completed) {
   if (!t || t.finished) return;
   t.finished = true;
   if (tracked === t) tracked = null;
-  if (t.token === speechToken) window.clearInterval(progressTimer);
+  if (t.token === speechToken) {
+    window.clearInterval(progressTimer);
+    if (!completed) t.onUnavailable?.();
+  }
   if (t.onDone) t.onDone(completed);
 }
 
@@ -134,6 +137,7 @@ function speakSentencesInBrowser(text, lang, voice, token, t, from = 0) {
     let exact = false; // this voice reports word boundaries
     utterance.onstart = () => {
       if (token !== speechToken) return;
+      t.onProvider?.("browser");
       began = performance.now();
       reportProgress(t, part.start);
       window.clearInterval(progressTimer);
@@ -178,8 +182,9 @@ function cacheAudio(key, blob) {
   while (audioCache.size > AUDIO_CACHE_SIZE) audioCache.delete(audioCache.keys().next().value);
 }
 
-function speakInBrowser(text, lang, voice) {
+function speakInBrowser(text, lang, voice, onProvider) {
   const utterance = new window.SpeechSynthesisUtterance(text);
+  if (onProvider) utterance.onstart = () => onProvider("browser");
   utterance.lang = lang;
   if (voice) utterance.voice = voice;
   utterance.rate = rate;
@@ -192,11 +197,14 @@ function readingNote(target, voice) {
     : { target, key: "voiceReadingDefault" });
 }
 
-function playBlob(blob, token, onPlay, onBlocked) {
+function playBlob(blob, token, onPlay, onBlocked, onProvider) {
   if (token !== speechToken) return;
   if (audioUrl) URL.revokeObjectURL(audioUrl);
   audioUrl = URL.createObjectURL(blob);
   serverAudio = new Audio(audioUrl);
+  serverAudio.onplaying = () => {
+    if (token === speechToken) onProvider?.("sarvam");
+  };
   onPlay();
   serverAudio.playbackRate = rate;
   serverAudio.play().catch(() => {
@@ -217,7 +225,7 @@ function voiceUnavailable(target, lang, detail = "") {
  *  first clip plays, false if it did not (autoplay blocked, or cancelled
  *  first); `active()` is true while the sequence is still playing;
  *  `cancelled()` is true once other speech or a cancel has replaced it. */
-export function playRecordings(urls) {
+export function playRecordings(urls, onEnd) {
   cancelSpeech();
   const token = speechToken;
   let finished = false;
@@ -228,6 +236,7 @@ export function playRecordings(urls) {
   const next = (i) => {
     if (token !== speechToken || i >= urls.length) {
       finished = true;
+      if (token === speechToken) onEnd?.();
       return;
     }
     const audio = new Audio(urls[i]);
@@ -262,6 +271,12 @@ export function speakTracked(text, lang = "en-IN", track = {}) {
   speakWith(text, lang, "explorer", track || {});
 }
 
+// Same cached multilingual voice as the explorer. A cancellation invalidates
+// the token, whereas an actual playback failure needs a live-region fallback.
+export function speakFeedback(text, lang, onUnavailable) {
+  speakWith(text, lang, "feedback", { onUnavailable });
+}
+
 /** Fetch the Sarvam voice for explorer text that will be said next (the
  *  guided reading's next step), so it plays without a wait. Nothing is said. */
 export function prefetchSpeech(text, lang = "en-IN") {
@@ -280,7 +295,7 @@ function speakWith(text, lang, target, track) {
   lang = ExplorerPage().speechLanguage(text, lang);
   const token = speechToken;
   const t = startTracked(token, track);
-  if (target === "explorer" && !serverVoiceUnavailable) speakWithServer(text, lang, token, target, t);
+  if ((target === "explorer" || target === "feedback") && !serverVoiceUnavailable) speakWithServer(text, lang, token, target, t);
   else speakLocally(text, lang, token, target, t);
 }
 
@@ -379,6 +394,9 @@ function speakWithServer(text, lang, token, target, t) {
         audioUrl = URL.createObjectURL(blob);
         const audio = new Audio(audioUrl);
         serverAudio = audio;
+        audio.onplaying = () => {
+          if (token === speechToken && !handedOver) t?.onProvider?.("sarvam");
+        };
         audio.playbackRate = rate;
         if (i === 0) note({ target, key: "voiceSarvam", values: { lang } });
         reportProgress(t, chunk.start);
@@ -414,24 +432,24 @@ function speakWithServer(text, lang, token, target, t) {
   } else {
     // rapid arrow presses fetch only where the student stops
     window.clearTimeout(serverTimer);
-    serverTimer = window.setTimeout(start, SERVER_VOICE_DELAY);
+    serverTimer = window.setTimeout(start, target === "feedback" ? 0 : SERVER_VOICE_DELAY);
   }
 }
 
 // ---- Checker results ---------------------------------------------------------
 
 /** Read a checker result: Sarvam first, then the browser's voice. */
-export function speakResult(text, lang = "en-IN") {
+export function speakResult(text, lang = "en-IN", onProvider) {
   if (!text) return;
   cancelSpeech();
   const token = speechToken;
   const key = lang + "|" + text;
-  if (audioCache.has(key)) playResult(audioCache.get(key), text, lang, token);
-  else if (resultVoiceUnavailable) speakResultInBrowser(text, lang, token);
-  else fetchResultVoice(text, lang, token, key);
+  if (audioCache.has(key)) playResult(audioCache.get(key), text, lang, token, onProvider);
+  else if (resultVoiceUnavailable) speakResultInBrowser(text, lang, token, onProvider);
+  else fetchResultVoice(text, lang, token, key, onProvider);
 }
 
-async function fetchResultVoice(text, lang, token, key) {
+async function fetchResultVoice(text, lang, token, key, onProvider) {
   const request = new AbortController();
   pendingAudio = request;
   const timer = window.setTimeout(() => request.abort(), RESULT_VOICE_TIMEOUT);
@@ -448,23 +466,23 @@ async function fetchResultVoice(text, lang, token, key) {
     }
     const blob = await response.blob();
     cacheAudio(key, blob);
-    playResult(blob, text, lang, token);
+    playResult(blob, text, lang, token, onProvider);
   } catch {
     // A cancel bumps speechToken (say nothing); a timeout does not (fall back).
-    if (token === speechToken) speakResultInBrowser(text, lang, token);
+    if (token === speechToken) speakResultInBrowser(text, lang, token, onProvider);
   } finally {
     window.clearTimeout(timer);
     if (pendingAudio === request) pendingAudio = null;
   }
 }
 
-function playResult(blob, text, lang, token) {
+function playResult(blob, text, lang, token, onProvider) {
   playBlob(blob, token,
     () => note({ target: "result", key: "voiceSarvam", values: { lang } }),
-    () => speakResultInBrowser(text, lang, token));
+    () => speakResultInBrowser(text, lang, token, onProvider), onProvider);
 }
 
-function speakResultInBrowser(text, lang, token) {
+function speakResultInBrowser(text, lang, token, onProvider) {
   const noVoice = (detail) => note({ target: "result", error: true, key: "voiceNoneResult", values: { lang, detail } });
   if (!speechAvailable()) {
     noVoice("detailNoBrowserVoice");
@@ -480,7 +498,7 @@ function speakResultInBrowser(text, lang, token) {
       return;
     }
     readingNote("result", voice);
-    speakInBrowser(text, lang, voice);
+    speakInBrowser(text, lang, voice, onProvider);
   });
 }
 

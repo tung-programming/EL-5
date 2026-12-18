@@ -49,6 +49,58 @@ Keys, which work everywhere, even while typing in an equation box:
 
 The multilingual experiment runs separately from the web app. For the Sarvam setup, offline English baseline, paid measurements and pronunciation samples, see [Multilingual experiment](docs/i18n_spike.md).
 
+## Explanation feedback
+
+Rate how easy an explanation was to understand in English, Hindi or Kannada.
+An incorrect step can have a good explanation. Ratings never affect the verdict,
+history or next problem.
+
+1. Check a step or listen to an Explorer part. Tab out of any editable field.
+2. Press **A** or activate **Give feedback**. The heading receives focus.
+3. Press **U** for good or **D** for bad. Alternatively use Tab or Shift+Tab,
+   then Enter or Space. **Esc** cancels before submission.
+4. Wait for confirmation. If saving fails, retry or cancel. Closing during a
+   network request cannot recall a write the server has already committed.
+
+The **?** help list outside the tree includes a checkbox for disabling A, U and D.
+The buttons stay available. Read aloud uses the existing cached Sarvam speech
+channel and speed, then a matching browser voice when available. With Read
+aloud off, use the dialog description and status announcements. There is no
+live translation request. Hindi and Kannada copy and pronunciation await
+native-speaker review. See the [keyboard guide](docs/keyboard_guide.md) and
+[manual accessibility checks](docs/accessibility_checklist.md).
+
+### Local developer reports
+
+From the project root, using the backend's Python environment and database
+configuration, run the following commands. The first shows individual rows.
+The second creates a new UTF-8 file and refuses to overwrite an existing one.
+
+```powershell
+python -m feedback.export --format csv
+python -m feedback.export --format csv --output feedback-exports/feedback.csv
+python -m feedback.summary
+```
+
+The write-only `POST /api/feedback` endpoint and these commands open
+`data/feedback.sqlite3` on demand. Use `$env:ALGEBRA_FEEDBACK_DB` to override
+the path for both the server and reports. Use a persistent private volume
+in containers or ephemeral hosting. Restrict access to the database and
+exports. Keep them separate from translation benchmark data. The percentages
+measure perceived clarity and cannot establish mathematical translation accuracy.
+
+The page generates random IDs per visit, check or tree description, and
+submission. Replaying the same description reuses its ID. A fresh check or
+parse creates new instances even for identical text. SQLite enforces one
+rating per visit and explanation. Reloading starts another anonymous visit.
+No login, raw equation, text, audio, IP address or credential goes into the
+dataset. See [schema, request limits and retries](docs/api.md#explanation-feedback).
+
+Run `npm --prefix frontend run test:feedback` with Chrome installed after
+installing frontend dependencies. Set `$env:PYTHON` to the backend interpreter
+if needed. These browser tests use temporary SQLite storage and mocked voice
+responses. Backend tests run with the normal pytest suite.
+
 ## Layout and owners
 | Path | What | Owner |
 |---|---|---|

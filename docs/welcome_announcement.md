@@ -40,11 +40,12 @@ users get.
 | Hindi (`hi-IN`) | `frontend/src/assets/audio/help_hi.mp3` | 39.4 s |
 
 Same voice and settings as the welcome. Each one is the exact text of
-`helpSpeech(lang)` in `frontend/src/lib/keyHelp.js` (keys that work
+`recordedHelp(lang)` in `frontend/src/lib/keyHelp.js` (keys that work
 everywhere, then the step checker's, then the explorer's). Pressing ? plays
-the file for the page's language, with no Sarvam call. Pressing ? again starts
-it over, and Escape or any other spoken action stops it. With Read aloud off,
-the same text goes to the screen reader.
+the file for the page's language, then reads the feedback keys using the
+cached multilingual voice. Pressing ? again starts it over. Escape or any
+other spoken action stops it. With Read aloud off, the complete
+`helpSpeech(lang)` text goes to the screen reader.
 
 `tests/js/key_help.test.js` stores a hash of each recorded text. If the key
 list or its wording changes, that test fails until the language is re-recorded

@@ -14,3 +14,8 @@ translation_benchmark/results/
 translation_benchmark/**/*.bin
 translation_benchmark/**/*.safetensors
 benchmark_env
+feedback*.sqlite*
+feedback*.db*
+feedback*.csv
+feedback*.json
+feedback-exports/
