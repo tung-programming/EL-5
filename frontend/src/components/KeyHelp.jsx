@@ -3,7 +3,7 @@ import { helpGroups } from "../lib/keyHelp.js";
 
 // The visible list ? opens, so the help works without sound too. It is
 // read aloud (or sent to the screen reader) by App; Escape or Close hides it.
-export default function KeyHelp({ lang, onClose }) {
+export default function KeyHelp({ lang, onClose, shortcuts, onShortcuts }) {
   return (
     <section className="key-help" aria-labelledby="key-help-title" lang={lang}>
       <div className="key-help-head">
@@ -13,7 +13,7 @@ export default function KeyHelp({ lang, onClose }) {
         </button>
       </div>
       <p className="key-help-hint">{ui(lang, "helpHint")}</p>
-      {helpGroups().map(([title, keys]) => (
+      {helpGroups(shortcuts).map(([title, keys]) => (
         <div key={title} className="key-help-group">
           <h3>{ui(lang, title)}</h3>
           <dl>
@@ -26,6 +26,10 @@ export default function KeyHelp({ lang, onClose }) {
           </dl>
         </div>
       ))}
+      <label className="feedback-keys">
+        <input type="checkbox" checked={shortcuts} onChange={(event) => onShortcuts(event.target.checked)} />
+        {ui(lang, "feedbackKeys")}
+      </label>
     </section>
   );
 }

@@ -3,11 +3,11 @@ import TopBar from "./components/TopBar.jsx";
 import KeyHelp from "./components/KeyHelp.jsx";
 import CheckerView from "./views/CheckerView.jsx";
 import ExplorerView from "./views/ExplorerView.jsx";
-import { helpSpeech } from "./lib/keyHelp.js";
+import { feedbackHelp, helpSpeech } from "./lib/keyHelp.js";
 import { HELP_AUDIO, WELCOME_AUDIO } from "./lib/recordings.js";
 import { startWelcome } from "./lib/welcome.js";
 import { createRing } from "./lib/languageRing.js";
-import { cancelSpeech, onNote, playRecordings, setRate, speak, writeLive } from "./lib/speech.js";
+import { cancelSpeech, onNote, playRecordings, setRate, speak, speakFeedback, writeLive } from "./lib/speech.js";
 import { noteText, ui } from "./lib/uiText.js";
 
 const TAB_KEYS = { q: "checker", e: "explorer" };
@@ -48,6 +48,7 @@ export default function App() {
   const [rate, setRateState] = useState(() => Number(load("speech-rate", "1")) || 1);
   const [notes, setNotes] = useState({});
   const [helpOpen, setHelpOpen] = useState(false);
+  const [shortcuts, setShortcuts] = useState(() => load("feedback-shortcuts", "on") !== "off");
   const appLive = useRef(null);
 
   useEffect(() => {
@@ -123,23 +124,23 @@ export default function App() {
     cancelSpeech();
   }, []);
 
-  // ? shows every key and plays the list's recording (no Sarvam call), or
+  // ? plays the original recording followed by the new feedback shortcuts, or
   // hands the same text to the screen reader, in the page's language.
   // Pressing ? again starts it over; Escape stops it.
   const showHelp = useCallback(() => {
     setHelpOpen(true);
     const lang = language.code;
     if (mode !== "speech") {
-      writeLive(appLive.current, helpSpeech(lang), lang);
+      writeLive(appLive.current, helpSpeech(lang, shortcuts), lang);
       return;
     }
-    const help = playRecordings([HELP_AUDIO[lang]]);
+    const help = playRecordings([HELP_AUDIO[lang]], () => speakFeedback(feedbackHelp(lang, shortcuts), lang));
     help.started.then((ok) => {
       // Only if the browser refused the file (not if L, Escape … stopped it
       // first): read the same text with the usual voice instead.
-      if (!ok && !help.cancelled()) speak(helpSpeech(lang), lang, "app");
+      if (!ok && !help.cancelled()) speakFeedback(helpSpeech(lang, shortcuts), lang);
     });
-  }, [language, mode]);
+  }, [language, mode, shortcuts]);
 
   const closeHelp = useCallback(() => {
     setHelpOpen(false);
@@ -187,7 +188,7 @@ export default function App() {
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
 
-  const shared = { lang: language.code, mode, focusRequest };
+  const shared = { lang: language.code, mode, focusRequest, shortcuts };
 
   return (
     <>
@@ -201,7 +202,13 @@ export default function App() {
         onToggleMode={toggleMode}
       />
       <div ref={appLive} className="sr-only" aria-live={mode === "screen-reader" ? "assertive" : "off"} aria-atomic="true" />
-      {helpOpen ? <KeyHelp lang={language.code} onClose={closeHelp} /> : null}
+      {helpOpen ? (
+        <KeyHelp lang={language.code} onClose={closeHelp} shortcuts={shortcuts}
+          onShortcuts={(enabled) => {
+            setShortcuts(enabled);
+            save("feedback-shortcuts", enabled ? "on" : "off");
+          }} />
+      ) : null}
       {notes.app?.error ? (
         <p className="app-note" role="status" lang={language.code}>
           {noteText(language.code, notes.app)}

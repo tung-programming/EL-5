@@ -1,5 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Icon from "../components/Icon.jsx";
+import Feedback from "../components/Feedback.jsx";
+import { explanationSet } from "../lib/feedback.js";
 import { CheckerLanguage } from "../lib/legacy.js";
 import { LANGUAGES } from "../lib/languageRing.js";
 import { cancelSpeech, speak, speakResult, writeLive } from "../lib/speech.js";
@@ -83,7 +85,7 @@ async function postJson(url, payload) {
   return data;
 }
 
-export default function CheckerView({ active, focusRequest, lang, mode, note, rate, onRate, onStarted, apiRef }) {
+export default function CheckerView({ active, focusRequest, lang, mode, note, rate, onRate, onStarted, apiRef, shortcuts }) {
   const previousRef = useRef(null);
   const currentRef = useRef(null);
   const newProblemRef = useRef(null);
@@ -108,6 +110,22 @@ export default function CheckerView({ active, focusRequest, lang, mode, note, ra
   const lastCheck = useRef(null);
   const relocalizeRequest = useRef(0);
   const shownLang = useRef(lang);
+  const [context, setContext] = useState(null);
+
+  function describeCheck(data, text) {
+    const told = describe(data, text);
+    const metadata = {
+      verification_verdict: data.status,
+      operation_type: data.inference?.operation,
+      mistake_category: data.mistake?.label,
+    };
+    if (told.textLang !== lang) metadata.translation_source = "english_fallback";
+    const instance = lastCheck.current.instance;
+    if (data.explanation?.concise) told.context = instance(lang, "quick", metadata, mode);
+    if (data.explanation?.detailed) told.detail.context = instance(lang, "detailed", metadata, mode);
+    setContext(told.context);
+    return told;
+  }
 
   if (apiRef) apiRef.current = { hasExplanation: () => Boolean(lastCheck.current) };
 
@@ -123,6 +141,7 @@ export default function CheckerView({ active, focusRequest, lang, mode, note, ra
   useEffect(() => {
     if (lang === shownLang.current) return;
     shownLang.current = lang;
+    setContext(null);
     const pair = lastCheck.current;
     if (!pair) return;
     const request = ++relocalizeRequest.current;
@@ -135,15 +154,15 @@ export default function CheckerView({ active, focusRequest, lang, mode, note, ra
           lang,
         });
         if (request !== relocalizeRequest.current || lastCheck.current !== pair) return;
-        const told = describe(data, pair.current);
+        const told = describeCheck(data, pair.current);
         show(data.status, told.message, told.textLang);
         setJson(JSON.stringify(data, null, 2));
         detail.current = told.detail;
         setCanDetail(Boolean(told.detail.display));
         // On the Explorer tab the result changes language quietly: Repeat
         // reads it there later, and the Explorer does the talking now.
-        if (active) announce(`${name}. ${told.message}`, `${name}. ${told.spoken}`, told.textLang);
-        else latest.current = { display: told.message, spoken: told.spoken, lang: told.textLang };
+        if (active) announce(`${name}. ${told.message}`, `${name}. ${told.spoken}`, told.textLang, told.context);
+        else latest.current = { display: told.message, spoken: told.spoken, lang: told.textLang, context: told.context };
       } catch {
         if (request !== relocalizeRequest.current || !active) return;
         if (mode === "speech") speak(name, lang, "result");
@@ -170,11 +189,17 @@ export default function CheckerView({ active, focusRequest, lang, mode, note, ra
     if (liveRef.current) liveRef.current.setAttribute("aria-live", mode === "screen-reader" ? "polite" : "off");
   }, [mode]);
 
-  function announce(display, spoken = display, textLang = "en-IN") {
+  function announce(display, spoken = display, textLang = "en-IN", instance = null) {
     if (!display) return;
-    latest.current = { display, spoken: spoken || display, lang: textLang };
+    latest.current = { display, spoken: spoken || display, lang: textLang, context: instance };
     setCanRepeat(true);
-    if (mode === "speech") speakResult(spoken || display, textLang);
+    if (instance) {
+      setContext(instance);
+      instance.speech_provider = mode === "screen-reader" ? "screen_reader" : null;
+    }
+    if (mode === "speech") speakResult(spoken || display, textLang, (provider) => {
+      if (instance) instance.speech_provider = provider;
+    });
     else writeLive(liveRef.current, display, textLang);
   }
 
@@ -190,7 +215,7 @@ export default function CheckerView({ active, focusRequest, lang, mode, note, ra
   function showResult(data, previousText, currentText) {
     // The whole announcement is in the explanation's language: English when
     // the server had no complete translation.
-    const told = describe(data, currentText);
+    const told = describeCheck(data, currentText);
 
     // Move focus before announcing: focusing an input cancels page speech.
     if (data.status === "valid") {
@@ -210,7 +235,7 @@ export default function CheckerView({ active, focusRequest, lang, mode, note, ra
     setJson(JSON.stringify(data, null, 2));
     detail.current = told.detail;
     setCanDetail(Boolean(told.detail.display));
-    announce(told.message, told.spoken, told.textLang);
+    announce(told.message, told.spoken, told.textLang, told.context);
   }
 
   async function onSubmit(event) {
@@ -218,6 +243,9 @@ export default function CheckerView({ active, focusRequest, lang, mode, note, ra
     // Only a successful check sets this again: a blank box or a failed check
     // shows its own message, which L must not swap for an older explanation.
     lastCheck.current = null;
+    setContext(null);
+    detail.current = null;
+    setCanDetail(false);
     const previousText = previous.trim();
     const currentText = current.trim();
     if (!previousText || !currentText) {
@@ -238,7 +266,7 @@ export default function CheckerView({ active, focusRequest, lang, mode, note, ra
         lang,
       });
       setLocked(true);
-      lastCheck.current = { previous: previousText, current: currentText };
+      lastCheck.current = { previous: previousText, current: currentText, instance: explanationSet("step_checker") };
       showResult(data, previousText, currentText);
     } catch (error) {
       // Parse errors come back in the chosen language; a network error or an
@@ -258,6 +286,7 @@ export default function CheckerView({ active, focusRequest, lang, mode, note, ra
 
   function startNewProblem() {
     cancelSpeech();
+    setContext(null);
     lastCheck.current = null;
     setHistory([]);
     setLocked(false);
@@ -282,12 +311,12 @@ export default function CheckerView({ active, focusRequest, lang, mode, note, ra
 
   function repeat() {
     const l = latest.current;
-    if (l) announce(l.display, l.spoken, l.lang);
+    if (l) announce(l.display, l.spoken, l.lang, l.context);
   }
 
   function moreDetail() {
     const d = detail.current;
-    if (d) announce(d.display, d.spoken, d.lang);
+    if (d) announce(d.display, d.spoken, d.lang, d.context);
   }
 
   const draft = say(lang, "DRAFT");
@@ -393,6 +422,8 @@ export default function CheckerView({ active, focusRequest, lang, mode, note, ra
             {t("detail")}
           </button>
         ) : null}
+        {active && <Feedback key={lang} context={context?.language === lang ? context : null}
+          lang={lang} mode={mode} shortcuts={shortcuts} />}
         {mode === "speech" ? (
           <>
             <button type="button" className="button small" onClick={cancelSpeech}>

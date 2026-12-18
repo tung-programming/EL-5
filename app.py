@@ -26,6 +26,7 @@ from engine.parser import ParseError, parse
 from engine.speak import to_words
 from engine.spoken import speakable, spoken_explanation
 from engine.verifier import verify_step
+from feedback.api import router as feedback_router
 
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -44,6 +45,7 @@ app = FastAPI(
 
 app.include_router(explorer_speech_router)
 app.include_router(check_speech_router)
+app.include_router(feedback_router)
 
 app.add_middleware(
 	CORSMiddleware,

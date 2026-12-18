@@ -1,8 +1,8 @@
 // The ? key's help: every key the app handles, grouped by where it works.
-// The same list is shown on screen (components/KeyHelp.jsx) and played as a
-// pre-recorded MP3 (assets/audio/help_*.mp3, no Sarvam call), in the page's
-// language. helpSpeech() is the exact text that was recorded: it is still
-// what screen readers get, and tests/js/key_help.test.js fails if it changes
+// The original list is a pre-recorded MP3 (assets/audio/help_*.mp3).
+// The cached speech channel adds feedbackHelp() in the page's language.
+// recordedHelp() is the exact text that was recorded, before
+// the feedback keys. tests/js/key_help.test.js fails if it changes
 // without the recordings being redone (docs/welcome_announcement.md).
 // Descriptions live in lib/uiText.js.
 //
@@ -42,18 +42,21 @@ const SPOKEN = {
   "Shift+Tab": "spokenShiftTab",
 };
 
-/** [titleKey, [[key, descriptionKey], …]] groups: keys that work everywhere,
- *  then the step checker's, then the explorer's. A fixed order, so one
- *  recording per language matches it. */
-export function helpGroups() {
-  return [EVERYWHERE, CHECKER, EXPLORER];
+const FEEDBACK = ["helpFeedback", [
+  ["U", "feedbackGood"],
+  ["D", "feedbackBad"],
+  ["Esc", "keyCancelFeedback"],
+]];
+
+export function helpGroups(shortcuts = true) {
+  if (!shortcuts) return [EVERYWHERE, CHECKER, EXPLORER];
+  return [[EVERYWHERE[0], [...EVERYWHERE[1], ["A", "keyA"]]], CHECKER, EXPLORER, FEEDBACK];
 }
 
-/** The whole list as one text to read aloud in `lang`. */
-export function helpSpeech(lang) {
+export function recordedHelp(lang) {
   const end = lang === "hi-IN" ? "।" : ".";
   const parts = [ui(lang, "helpIntro")];
-  for (const [title, keys] of helpGroups()) {
+  for (const [title, keys] of helpGroups(false)) {
     parts.push(ui(lang, title) + end);
     for (const [key, id] of keys) {
       const name = SPOKEN[key] ? ui(lang, SPOKEN[key]) : key;
@@ -61,4 +64,19 @@ export function helpSpeech(lang) {
     }
   }
   return parts.join(" ");
+}
+
+export function feedbackHelp(lang, shortcuts = true) {
+  const t = (key) => ui(lang, key);
+  if (!shortcuts) return t("feedbackTitle") + ". " + t("feedbackTab");
+  return [
+    t("spokenA") + ". " + t("keyA"),
+    t("helpFeedback"),
+    ...FEEDBACK[1].map(([key, label]) => t(key === "Esc" ? "spokenEscape" : "spoken" + key) + ". " + t(label)),
+    "",
+  ].join(lang === "hi-IN" ? "। " : ". ").trim();
+}
+
+export function helpSpeech(lang, shortcuts = true) {
+  return recordedHelp(lang) + " " + feedbackHelp(lang, shortcuts);
 }

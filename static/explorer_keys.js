@@ -481,6 +481,7 @@
    *   openingText() optional; replaces the opening announcement
    *   extraHelpItems [[key, what it does], ...] the page's own keys, appended to
    *                 the visible key list (the page speaks them through HELP)
+   *   onDescription({nodeId, field}) for node text in either announcement mode
    *   onTour(id)    optional; P in "speech" mode calls it with the selected
    *                 part's id to play the guided reading. Without it, or in
    *                 "screen-reader" mode, P says TOUR_NEEDS_SPEECH.
@@ -618,6 +619,7 @@
     function say(t, key, about) {
       if (options.localizeAnnouncement) t = options.localizeAnnouncement(t, key || null);
       if (!t || destroyed) return;
+      if (!key && about && options.onDescription) options.onDescription(about);
       if (mode === "speech") {
         try {
           if (options.cancelSpeech) options.cancelSpeech();

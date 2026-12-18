@@ -1,6 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import EquationBoard from "../components/EquationBoard.jsx";
 import Icon from "../components/Icon.jsx";
+import Feedback from "../components/Feedback.jsx";
+import { explanationSet } from "../lib/feedback.js";
+import { feedbackHelp } from "../lib/keyHelp.js";
 import { createHighlighter } from "../lib/highlight.js";
 import { ExplorerKeys, ExplorerLanguage, ExplorerNarration } from "../lib/legacy.js";
 import { cancelSpeech, prefetchSpeech, speak, speakTracked, speechTurn, writeLive } from "../lib/speech.js";
@@ -103,7 +106,7 @@ function mathText(node) {
   }
 }
 
-export default function ExplorerView({ active, focusRequest, lang, mode, note, onStarted }) {
+export default function ExplorerView({ active, focusRequest, lang, mode, note, onStarted, shortcuts }) {
   const inputRef = useRef(null);
   const treeRef = useRef(null);
   const liveRef = useRef(null);
@@ -120,6 +123,9 @@ export default function ExplorerView({ active, focusRequest, lang, mode, note, o
   const [busy, setBusy] = useState(false);
   const [open, setOpen] = useState(false);
   const [boardTree, setBoardTree] = useState(null);
+  const [context, setContext] = useState(null);
+  const shortcutsRef = useRef(shortcuts);
+  shortcutsRef.current = shortcuts;
 
   // Live state the keyboard module reads from; refs, not React state, because
   // the module owns the tree's DOM.
@@ -129,8 +135,23 @@ export default function ExplorerView({ active, focusRequest, lang, mode, note, o
     if (active) inputRef.current?.focus();
   }, [active, focusRequest]);
 
-  function announce(text, textLang) {
+  function presented(nodeId, field) {
+    const st = s.current;
+    const node = st.nodes.get(nodeId);
+    if (!node || !st.instance) return null;
+    st.presented = st.instance(st.lang, field, {
+      explorer_node_id: node.id, explorer_node_role: node.role,
+    }, mode);
+    setContext(st.presented);
+    return st.presented;
+  }
+
+  function announce(text, textLang, instance) {
     if (!text) return;
+    if (instance && mode === "speech") {
+      speakTracked(text, textLang, { onProvider: (provider) => { instance.speech_provider = provider; } });
+      return;
+    }
     if (mode === "speech") speak(text, textLang || s.current.lang, "explorer");
     else writeLive(liveRef.current, text, textLang || s.current.lang);
   }
@@ -138,11 +159,14 @@ export default function ExplorerView({ active, focusRequest, lang, mode, note, o
   // Say `text` and light each part as the voice reaches it. `segments` is
   // [[text, target], ...] (static/explorer_narration.js), or null for a
   // message about nothing in particular. onDone(completed) once it ends.
-  function narrate(text, segments, onDone) {
+  function narrate(text, segments, onDone, instance) {
     const N = ExplorerNarration();
     const line = segments && N.joined(segments) === text ? N.timeline(segments) : null;
     highlight.current.speaking(null);
     speakTracked(text, s.current.lang, {
+      onProvider: (provider) => {
+        if (instance) instance.speech_provider = provider;
+      },
       onProgress: (i) => {
         if (line) highlight.current.speaking(N.targetAt(line, i));
       },
@@ -160,7 +184,7 @@ export default function ExplorerView({ active, focusRequest, lang, mode, note, o
     const segments = node && node["spoken_" + about.field] === text
       ? ExplorerNarration().segmentsOf(node, about.field, s.current.nodes)
       : null;
-    narrate(text, segments);
+    narrate(text, segments, null, about && s.current.presented);
   }
 
   // The guided reading: the whole equation, then every part by name, moving
@@ -175,6 +199,8 @@ export default function ExplorerView({ active, focusRequest, lang, mode, note, o
     const step = (i) => {
       if (run !== st.tour || !st.view || i >= steps.length) return;
       if (!st.view.select(steps[i].select)) return; // the student has left the tree
+      const id = steps[i].select;
+      const instance = i === steps.length - 1 ? null : presented(id, id === st.tree.id ? "opening" : "quick");
       narrate(steps[i].text, steps[i].segments, (completed) => {
         if (!completed) return;
         const turn = speechTurn();
@@ -182,7 +208,7 @@ export default function ExplorerView({ active, focusRequest, lang, mode, note, o
         window.setTimeout(() => {
           if (turn === speechTurn()) step(i + 1);
         }, TOUR_GAP);
-      });
+      }, instance);
       // the Sarvam voice for the next step is fetched while this one plays
       if (steps[i + 1]) prefetchSpeech(steps[i + 1].text, st.lang);
     };
@@ -191,6 +217,11 @@ export default function ExplorerView({ active, focusRequest, lang, mode, note, o
 
   function onTreeFocus(event) {
     const id = event.target?.getAttribute?.("data-node-id");
+    // Returning from a modal to the same item must keep I, C or R's description.
+    if (id && id !== s.current.focused) {
+      s.current.focused = id;
+      presented(id, "quick");
+    }
     if (id) highlight.current.selected(id);
   }
 
@@ -218,6 +249,10 @@ export default function ExplorerView({ active, focusRequest, lang, mode, note, o
 
   function destroy() {
     cancelSpeech();
+    setContext(null);
+    s.current.switchRequest++;
+    s.current.instance = null;
+    s.current.focused = null;
     s.current.tour++;
     highlight.current.clear();
     setBoardTree(null);
@@ -243,6 +278,7 @@ export default function ExplorerView({ active, focusRequest, lang, mode, note, o
     s.current.view = ExplorerKeys().createView(treeRef.current, tree, {
       onExit: () => {
         treeRef.current.hidden = true;
+        setContext(null);
         setOpen(false);
         inputRef.current?.focus();
       },
@@ -251,8 +287,13 @@ export default function ExplorerView({ active, focusRequest, lang, mode, note, o
       helpPanel: helpRef.current,
       mode: mode === "speech" ? "speech" : "screen-reader",
       speak: speakAbout,
+      onDescription: ({ nodeId, field }) => presented(nodeId, field),
       onTour: playTour,
-      localizeAnnouncement: (text, key) => ExplorerLanguage().announce(s.current.lang, text, key),
+      localizeAnnouncement: (text, key) => {
+        const code = s.current.lang;
+        const line = ExplorerLanguage().announce(code, text, key);
+        return key?.id === "HELP" ? line + " " + feedbackHelp(code, shortcutsRef.current) : line;
+      },
       // Read aloud opens with the guided reading instead (playTour below).
       openingText: () => (reading ? "" : ExplorerLanguage().opening(tree, treeLang)),
       extraHelpItems: ExplorerLanguage().EXTRA_HELP,
@@ -264,6 +305,7 @@ export default function ExplorerView({ active, focusRequest, lang, mode, note, o
     if (!opened.focused) throw new Error("The browser could not move focus into the explorer.");
     highlight.current.selected(tree.id);
     if (reading) playTour(null);
+    else presented(tree.id, "opening");
   }
 
   async function onSubmit(event) {
@@ -276,6 +318,7 @@ export default function ExplorerView({ active, focusRequest, lang, mode, note, o
       const tree = await fetchTree(expression, lang);
       if (request !== s.current.request) return;
       s.current.tree = tree;
+      s.current.instance = explanationSet("expression_explorer");
       s.current.expression = expression;
       s.current.texts = new Map([[lang, textsOf(tree)]]);
       setStatus({ kind: "ready", key: "explorerReady" });
@@ -304,13 +347,15 @@ export default function ExplorerView({ active, focusRequest, lang, mode, note, o
   // keyboard module reads the same node objects, so focus does not move.
   useEffect(() => {
     const st = s.current;
-    if (!st.view || !st.tree || lang === st.lang) return;
     const request = ++st.switchRequest;
+    if (!st.view || !st.tree || lang === st.lang) return;
+    st.tour++;
     (async () => {
       let texts = st.texts.get(lang);
       try {
         if (!texts) {
           texts = textsOf(await fetchTree(st.expression, lang));
+          if (request !== st.switchRequest) return;
           st.texts.set(lang, texts);
         }
       } catch (error) {
@@ -332,7 +377,10 @@ export default function ExplorerView({ active, focusRequest, lang, mode, note, o
       st.lang = lang;
       treeRef.current.lang = liveRef.current.lang = lang;
       const current = st.nodes.get(st.view.controller.getFocusId());
-      announce(ExplorerLanguage().name(lang) + ". " + (current?.spoken_quick || ""), lang);
+      if (!treeRef.current.hidden && current) {
+        const instance = presented(current.id, "quick");
+        if (active) announce(ExplorerLanguage().name(lang) + ". " + current.spoken_quick, lang, instance);
+      }
     })();
   }, [lang]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -435,7 +483,11 @@ export default function ExplorerView({ active, focusRequest, lang, mode, note, o
         onFocus={onTreeFocus}
         hidden
       />
-      <div ref={helpRef} className="explorer-keys" hidden />
+      <div ref={helpRef} className="explorer-keys" hidden>
+        {shortcuts && <p lang={lang}>A — {t("keyA")}</p>}
+      </div>
+      {active && <Feedback key={lang} context={open && context?.language === lang ? context : null}
+        lang={lang} mode={mode} shortcuts={shortcuts} />}
 
       {open ? null : (
         <section className="key-guide" aria-labelledby="key-guide-title">
